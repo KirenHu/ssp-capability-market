@@ -2,3 +2,8 @@
 ._*
 *.log
 .tmp/
+.monthly-run/
+pipeline/audit-tools/.cache/
+__pycache__/
+*.pyc
+

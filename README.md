@@ -41,6 +41,18 @@
 │   ├── manifest.schema.json  # manifest.json JSON Schema
 │   └── Dockerfile.runner     # 无头 Linux（Node 22 + Python 3.11 glibc）双架构实测基础镜像
 ├── harness/                  # 共享沙箱（sandbox.mjs）、MCP 封装（mcp_server.mjs）、依赖打包与双架构实测脚本
+├── state/
+│   ├── registry_state.jsonl.gz   # 76,164 项全量已审计基线状态台账（按 ID+版本 去重）
+│   └── baseline_meta.json        # 基线守恒统计、SHA-256 校验与月度更新记录
+├── pipeline/                 # 月度增量摄入与合规重算流水线（零重复审计、无增量零 Token）
+│   ├── 01_harvest_and_diff.mjs   # 阶段一：官方/社区市场与 npm 索引拉取及 4 桶增量 Diff（0 Token）
+│   ├── 02_static_hard_filter.mjs # 阶段二：死链/宿主耦合/非 Linux/纯提示词/递归许可硬过滤（0 Token）
+│   ├── precheck_monthly.sh       # 月度定时预检门禁（有有效增量退出 0，无增量退出 10 跳过 LLM）
+│   ├── 03_monthly_orchestrate.md # 阶段三：增量入库、双架构断网实测与月度 PR 作业手册
+│   ├── build_baseline_state.mjs  # 基线状态构建与增量写回脚本
+│   ├── generate_compliance_excel.py  # 3-Sheet 全量合规台账自动重算脚本
+│   ├── audit-tools/              # 自包含静态与递归许可审计引擎（audit_package.mjs）
+│   └── tests/test_monthly_pipeline.mjs # 端到端流水线自动化验收测试
 └── reports/
     ├── executive-summary.html                 # 一页式管理汇报图（过程与真实储量）
     └── DSH全市场可复用能力储量报告与候选总账.md  # 阶段一全市场扫描与去重完整报告
@@ -210,3 +222,40 @@ node harness/docker_dual_arch_test.mjs --pkg-dir packages/ssp-cap-cn-einvoice-ex
 
 - 本仓库纳管的 175 项标准能力及全部 625 项直接与传递依赖均已核验为宽松商用开源协议（MIT / Apache-2.0 / BSD-2-Clause / BSD-3-Clause / ISC / PSF-2.0 / 0BSD / Unlicense / MIT-CMU），**零 GPL / AGPL / LGPL / MPL / 非商用 / 闭源依赖，零“待核”项**。
 - 每个独立服务包的 `licenses/` 目录下均完整随包附带主协议原文（`LICENSE`）、第三方汇总声明（`THIRD_PARTY_NOTICES.txt`）、逐依赖协议文件（`licenses/deps/`）及机器可审计清单（`recursive_deps_manifest.json`）。
+
+## 月度增量更新流程
+
+本仓库内置自包含的**「代码优先、模型兜底」月度增量更新流水线**（`pipeline/` + `state/`），每月定期拉取上游生态增量，仅对净新增包、可修复项的新版本与已保留白名单的版本升级触发评估，绝不重复审计历史存量。
+
+### 三阶段流水线与零消耗去重
+
+1. **阶段一 · 索引拉取与基线 Diff（`pipeline/01_harvest_and_diff.mjs`，0 LLM Token）**
+   - 加载 `state/registry_state.jsonl.gz` 全量已审计基线（当前 **76,164** 项唯一 ID，守恒：`175` 保留 + `107` 合并 + `75,882` 淘汰）。
+   - 并行拉取官方源、社区市场与 npm 索引，按规范 ID 与版本号分为 4 桶：
+     - `unchanged_skipped`：同 ID 同版本（或永久淘汰项的版本更新）直接跳过，**零下载、零审计、零 Token**；
+     - `whitelist_version_bumps`：已保留能力（175 项）的上游新版本；
+     - `former_elim_recheck`：曾因可修复原因（如缺失 LICENSE 或单个依赖协议）淘汰且发布了新版本的包；
+     - `brand_new`：基线未收录的全新包。
+2. **阶段二 · 静态硬过滤与递归许可审计（`pipeline/02_static_hard_filter.mjs`，0 LLM Token）**
+   - 仅处理非跳过增量，自动淘汰死链/空包、DSH/Cordis 宿主 UI 与平台底座、macOS/Windows/本地 Office/WPS 依赖、纯提示词壳，并通过 `pipeline/audit-tools/audit_package.mjs` 执行递归依赖商用许可校验。
+   - 输出守恒判决 `hard_filter_results.json` 与极简候选清单 `shortlist_for_llm.json`。
+3. **阶段三 · 门禁触发、双架构实测与月度 PR（`pipeline/precheck_monthly.sh` -> `pipeline/03_monthly_orchestrate.md`）**
+   - 每月定时任务先执行 `pipeline/precheck_monthly.sh`：
+     - 退出码 **`10`**：无通过硬过滤的新增候选且无白名单升级，自动跳过模型调用（**0 LLM Token**）；
+     - 退出码 **`0`**：存在有效增量，按 `pipeline/03_monthly_orchestrate.md` 执行 85 分 LLM 替代评估、横向去重、Linux `x86_64`/`ARM64` 断网容器实测、将全部新审计结果写回 `state/registry_state.jsonl.gz`、重算 3-Sheet 合规 Excel，并提交 `monthly/YYYY-MM` PR 等待人工合并（永不自动合并）。
+
+### 常用命令
+
+```bash
+# 运行月度预检（默认输出至 .monthly-run/<YYYY-MM>/；无增量返回退出码 10）
+bash pipeline/precheck_monthly.sh
+
+# 使用本地 Fixture 离线演练预检门禁
+bash pipeline/precheck_monthly.sh --fixture path/to/delta_fixture.json
+
+# 运行流水线自动化验收测试（基线守恒 + 零增量跳过 + 混合增量硬过滤）
+node pipeline/tests/test_monthly_pipeline.mjs
+
+# 基于 state/registry_state.jsonl.gz 与 packages/ 重算 3-Sheet 合规 Excel 台账
+python3 pipeline/generate_compliance_excel.py --strict-packaged --verify-readback
+```

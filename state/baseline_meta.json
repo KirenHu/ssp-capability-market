@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-29T03:48:11.809Z",
+  "state_file": "state/registry_state.jsonl.gz",
+  "state_file_bytes": 1537523,
+  "state_file_sha256": "13422bf35faecac22390fc88edc8a2e320a4c3a4bfdb31a4a9c6187f82313ccc",
+  "uncompressed_bytes": 19334540,
+  "uncompressed_sha256": "88a2cf80329c7ab8fcda3e17f4033414a7638d8abc599399be0051c450acb6ee",
+  "counts": {
+    "total": 76164,
+    "unique_ids": 76164,
+    "retained": 175,
+    "merged": 107,
+    "eliminated": 75882,
+    "official": 616,
+    "community": 75548,
+    "recheck_eligible_eliminated": 17437,
+    "permanent_eliminated": 58445,
+    "conservation_verified": true
+  },
+  "by_redline_code": {
+    "NONE": 175,
+    "R1_LICENSE": 9918,
+    "R2_HOST_COUPLED_OR_INCOMPLETE": 37275,
+    "R3_DUPLICATE_MERGED": 107,
+    "R3_LLM_NATIVE_85PLUS": 6252,
+    "R3_PLATFORM_BASE_OR_LLM_NATIVE": 19135,
+    "R4_NOT_LINUX_HEADLESS": 3302
+  },
+  "last_monthly_run": null,
+  "history": [
+    {
+      "run_id": "phase1-baseline",
+      "audited_at": "2026-12-29T03:48:11.809Z",
+      "added": 76164,
+      "updated": 0
+    }
+  ]
+}
