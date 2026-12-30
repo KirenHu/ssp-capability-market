@@ -1,0 +1,35 @@
+FROM node:22-bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+# Headless Linux runtime dependencies only (Node 22 + Python 3.11 + pip/venv + common manylinux runtime libs).
+# Explicitly ZERO desktop GUI, ZERO X11, ZERO LibreOffice/WPS/Office binaries.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    python3 \
+    python3-pip \
+    python3-venv \
+    sqlite3 \
+    zlib1g \
+    libffi8 \
+    libssl3 \
+    libxml2 \
+    libxslt1.1 \
+    libexpat1 \
+    libsqlite3-0 \
+    libgomp1 \
+    libjpeg62-turbo \
+    libpng16-16 \
+    libfreetype6 \
+    && rm -rf /var/lib/apt/lists/* \
+    && node -v \
+    && python3 --version \
+    && pip3 --version
+
+WORKDIR /workspace
+CMD ["bash"]

@@ -1,0 +1,57 @@
+{
+  "output_xlsx": "excel/SSP企业级官方能力市场-能力盘点与全量合规台账.xlsx",
+  "file_size_bytes": 6659531,
+  "scope": "all_175",
+  "dry_run_sheet3": false,
+  "strict_packaged": true,
+  "generation_seconds": 4.407,
+  "counts": {
+    "total_ecosystem": 76164,
+    "sheet1_retained_rows": 175,
+    "sheet1_packaged_rows": 175,
+    "sheet1_red_highlighted_rows": 175,
+    "sheet1_local_mock_rows": 74,
+    "sheet2_dep_rows": 625,
+    "sheet3_total_rows": 75989,
+    "sheet3_deferred_rows": 0,
+    "sheet3_merged_rows": 107,
+    "sheet3_official_eliminated_rows": 616,
+    "sheet3_community_eliminated_rows": 75266,
+    "conservation_sum": 76164,
+    "conservation_verified": true
+  },
+  "readback_verification": {
+    "readback_seconds": 5.198,
+    "sheet_names": [
+      "保留能力总表",
+      "全量递归依赖明细",
+      "淘汰与合并去向总账"
+    ],
+    "headers_exact_match": true,
+    "data_row_counts": {
+      "保留能力总表": 175,
+      "全量递归依赖明细": 625,
+      "淘汰与合并去向总账": 75989
+    },
+    "conservation_sum": 76164,
+    "formula_cells": 0,
+    "sheet1_forbidden_leaks": 0,
+    "sheet1_sheet2_daihe_markers": 0,
+    "sheet3_by_ecosystem": {
+      "社区": 75373,
+      "官方": 616
+    },
+    "sheet3_by_disposition": {
+      "合并归并": 107,
+      "红线淘汰": 75882
+    },
+    "sheet3_by_redline": {
+      "R3_DUPLICATE_MERGED": 107,
+      "R1_LICENSE": 9918,
+      "R2_HOST_COUPLED_OR_INCOMPLETE": 37275,
+      "R3_LLM_NATIVE_85PLUS": 6252,
+      "R3_PLATFORM_BASE_OR_LLM_NATIVE": 19135,
+      "R4_NOT_LINUX_HEADLESS": 3302
+    }
+  }
+}

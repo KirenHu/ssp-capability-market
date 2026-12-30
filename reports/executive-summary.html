@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSH 能力市场摸底汇报</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{
+    margin:0;padding:0;
+    background:var(--background,#ffffff);
+    color:var(--foreground,#0f172a);
+    font-family:var(--font-sans,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif);
+    font-size:14px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{display:flex;flex-direction:column;gap:24px}
+
+  /* Header */
+  .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--border,#e2e8f0)}
+  .top h1{margin:0;font-size:22px;font-weight:750;letter-spacing:-0.02em}
+  .top .meta{font-size:13px;color:var(--muted-foreground,#64748b)}
+
+  /* Hero Conclusion Strip */
+  .hero-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  @media(max-width:680px){.hero-nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .metric{padding:16px 18px;border-radius:var(--radius,10px);background:var(--card,#f8fafc);border:1px solid var(--border,#e2e8f0)}
+  .metric.em{border-color:var(--primary,#2563eb);background:color-mix(in srgb,var(--primary,#2563eb) 5%,var(--card,#f8fafc))}
+  .metric .k{font-size:12.5px;color:var(--muted-foreground,#64748b);font-weight:500}
+  .metric .v{font-size:32px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin-top:6px;font-variant-numeric:tabular-nums}
+  .metric.em .v{color:var(--primary,#2563eb)}
+  .metric .s{font-size:12.5px;color:var(--muted-foreground,#64748b);margin-top:6px}
+  .metric .s b{color:var(--foreground,#0f172a);font-weight:600}
+
+  /* Section label */
+  .sec-lbl{font-size:15px;font-weight:700;margin:0 0 12px 0;letter-spacing:-0.01em}
+
+  /* Funnel Flow */
+  .funnel-card{padding:20px;border-radius:var(--radius,10px);background:var(--card,#f8fafc);border:1px solid var(--border,#e2e8f0)}
+  .svg-wrap{width:100%;overflow-x:auto}
+  svg.funnel-svg{display:block;width:100%;min-width:620px;height:auto}
+
+  /* Elimination Strip */
+  .cut-wrap{margin-top:18px;padding-top:16px;border-top:1px solid var(--border,#e2e8f0)}
+  .cut-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:8px}
+  .cut-head span{color:var(--muted-foreground,#64748b)}
+  .cut-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;gap:2px;background:var(--muted,#e2e8f0)}
+  .cut-list{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px}
+  .c-item{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted-foreground,#475569)}
+  .c-item i{display:inline-block;width:8px;height:8px;border-radius:2px}
+  .c-item b{color:var(--foreground,#0f172a);font-variant-numeric:tabular-nums}
+
+  /* Bottom 2-Col Results */
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .box{padding:20px;border-radius:var(--radius,10px);background:var(--card,#f8fafc);border:1px solid var(--border,#e2e8f0);display:flex;flex-direction:column;gap:16px}
+
+  /* Pools */
+  .pool{display:flex;flex-direction:column;gap:6px;padding-bottom:16px;border-bottom:1px solid var(--border,#e2e8f0)}
+  .pool:last-of-type{padding-bottom:0;border-bottom:none}
+  .p-head{display:flex;justify-content:space-between;align-items:baseline}
+  .p-title{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .p-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+  .p-dot.a{background:var(--primary,#2563eb)}
+  .p-dot.b{background:#64748b}
+  .p-num{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .p-num.a{color:var(--primary,#2563eb)}
+  .p-sub{font-size:12.5px;color:var(--muted-foreground,#64748b)}
+  .p-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .tag{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--background,#ffffff);border:1px solid var(--border,#e2e8f0);color:var(--foreground,#334155)}
+  .pool-foot{display:flex;gap:18px;font-size:12.5px;color:var(--muted-foreground,#64748b);padding-top:12px;border-top:1px dashed var(--border,#cbd5e1)}
+  .pool-foot b{color:var(--foreground,#0f172a)}
+
+  /* Domain Bars */
+  .d-head{display:flex;justify-content:space-between;align-items:center}
+  .d-leg{display:flex;gap:14px;font-size:12px;color:var(--muted-foreground,#64748b)}
+  .d-leg span{display:inline-flex;align-items:center;gap:5px}
+  .d-list{display:flex;flex-direction:column;gap:13px}
+  .d-row{display:grid;grid-template-columns:138px minmax(0,1fr) 74px;align-items:center;gap:12px}
+  @media(max-width:480px){.d-row{grid-template-columns:110px minmax(0,1fr) 68px;gap:8px}}
+  .d-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .d-track{height:10px;border-radius:999px;background:var(--muted,#e2e8f0);overflow:hidden}
+  .d-fill{height:100%;display:flex;border-radius:999px;overflow:hidden}
+  .d-a{background:var(--primary,#2563eb);height:100%}
+  .d-b{background:#64748b;height:100%}
+  .d-val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .d-val b{font-size:14px;font-weight:750;margin-right:6px}
+  .d-val span{font-size:11.5px;color:var(--muted-foreground,#64748b)}
+
+  /* Next Step Footer */
+  .foot{
+    padding:14px 18px;border-radius:var(--radius,10px);
+    background:color-mix(in srgb,var(--primary,#2563eb) 6%,var(--card,#f8fafc));
+    border-left:3px solid var(--primary,#2563eb);
+    font-size:13.5px;font-weight:500;
+  }
+  .foot b{color:var(--primary,#2563eb);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <h1>DSH 生态能力摸底：筛选过程与真实储量</h1>
+    <div class="meta">适用目标：SSP 闭源商用 · 无头 Linux（x86_64 / ARM64）· 零桌面依赖</div>
+  </div>
+
+  <div class="hero-nums">
+    <div class="metric">
+      <div class="k">全市场扫描总量</div>
+      <div class="v">76,164</div>
+      <div class="s">官方 <b>616</b> · 社区 <b>75,548</b></div>
+    </div>
+    <div class="metric em">
+      <div class="k">可用能力真实储量</div>
+      <div class="v">175</div>
+      <div class="s">转化率 <b>0.23%</b> · 全部来自社区</div>
+    </div>
+    <div class="metric">
+      <div class="k">官方组件可复用</div>
+      <div class="v">0 / 616</div>
+      <div class="s">均为底座、宿主壳或协议受限</div>
+    </div>
+    <div class="metric">
+      <div class="k">核心 P0 级能力</div>
+      <div class="v">66</div>
+      <div class="s">开箱即用 <b>35</b> · 外部闭环 <b>31</b></div>
+    </div>
+  </div>
+
+  <div class="funnel-card">
+    <h2 class="sec-lbl">筛选与核验流程</h2>
+    <div class="svg-wrap">
+      <svg class="funnel-svg" viewBox="0 0 920 146" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Connectors -->
+        <path d="M210 73 L236 73" stroke="currentColor" stroke-opacity="0.3" stroke-width="2" stroke-linecap="round"/>
+        <path d="M231 68 L237 73 L231 78" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M446 73 L472 73" stroke="currentColor" stroke-opacity="0.3" stroke-width="2" stroke-linecap="round"/>
+        <path d="M467 68 L473 73 L467 78" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M682 73 L708 73" stroke="currentColor" stroke-opacity="0.3" stroke-width="2" stroke-linecap="round"/>
+        <path d="M703 68 L709 73 L703 78" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Step 1 -->
+        <rect x="2" y="8" width="208" height="130" rx="10" fill="var(--background,#ffffff)" stroke="var(--border,#cbd5e1)" stroke-width="1.2"/>
+        <text x="18" y="34" fill="var(--primary,#2563eb)" font-size="12" font-weight="700">01 全量拉通</text>
+        <text x="18" y="72" fill="var(--foreground,#0f172a)" font-size="28" font-weight="800">76,164</text>
+        <text x="18" y="98" fill="var(--muted-foreground,#64748b)" font-size="12">官方仓 + 8 大社区市场去重</text>
+        <text x="18" y="118" fill="var(--muted-foreground,#64748b)" font-size="12">覆盖 29 个企业业务大类</text>
+
+        <!-- Step 2 -->
+        <rect x="238" y="8" width="208" height="130" rx="10" fill="var(--background,#ffffff)" stroke="var(--border,#cbd5e1)" stroke-width="1.2"/>
+        <text x="254" y="34" fill="var(--primary,#2563eb)" font-size="12" font-weight="700">02 源码与依赖排雷</text>
+        <text x="254" y="72" fill="var(--foreground,#0f172a)" font-size="28" font-weight="800">-75,882</text>
+        <text x="254" y="98" fill="var(--muted-foreground,#64748b)" font-size="12">逐一核验源码与 1,930 个依赖</text>
+        <text x="254" y="118" fill="var(--muted-foreground,#64748b)" font-size="12">仅留宽松商用许可与无头 Linux</text>
+
+        <!-- Step 3 -->
+        <rect x="474" y="8" width="208" height="130" rx="10" fill="var(--background,#ffffff)" stroke="var(--border,#cbd5e1)" stroke-width="1.2"/>
+        <text x="490" y="34" fill="var(--primary,#2563eb)" font-size="12" font-weight="700">03 同类源码去重</text>
+        <text x="490" y="72" fill="var(--foreground,#0f172a)" font-size="28" font-weight="800">-107</text>
+        <text x="490" y="98" fill="var(--muted-foreground,#64748b)" font-size="12">同场景横向比对源码质量</text>
+        <text x="490" y="118" fill="var(--muted-foreground,#64748b)" font-size="12">每类只保留最优 1 项</text>
+
+        <!-- Step 4 -->
+        <rect x="710" y="8" width="208" height="130" rx="10" fill="color-mix(in srgb,var(--primary,#2563eb) 6%,var(--background,#ffffff))" stroke="var(--primary,#2563eb)" stroke-width="1.6"/>
+        <text x="726" y="34" fill="var(--primary,#2563eb)" font-size="12" font-weight="700">04 独立复核定稿</text>
+        <text x="726" y="72" fill="var(--primary,#2563eb)" font-size="28" font-weight="800">175 项</text>
+        <text x="726" y="98" fill="var(--foreground,#334155)" font-size="12">340 项淘汰抽检复核 · 0 漏杀</text>
+        <text x="726" y="118" fill="var(--foreground,#334155)" font-size="12">许可 0 待核 · 账目 100% 守恒</text>
+      </svg>
+    </div>
+
+    <div class="cut-wrap">
+      <div class="cut-head">
+        <strong>淘汰去向（75,882 项，占 99.63%）</strong>
+        <span>175 保留 + 107 合并 + 75,882 淘汰 = 76,164</span>
+      </div>
+      <div class="cut-bar"><div style="width:48.94%;background:#334155"></div><div style="width:25.12%;background:#64748b"></div><div style="width:13.02%;background:#dc2626"></div><div style="width:8.21%;background:#94a3b8"></div><div style="width:4.34%;background:#cbd5e1"></div></div>
+      <div class="cut-list"><div class="c-item"><i style="background:#334155"></i><span>宿主耦合 / 死链空壳</span><b>48.9%</b></div><div class="c-item"><i style="background:#64748b"></i><span>平台底座能力</span><b>25.1%</b></div><div class="c-item"><i style="background:#dc2626"></i><span>商用许可不合规</span><b>13.0%</b></div><div class="c-item"><i style="background:#94a3b8"></i><span>大模型原生可替代</span><b>8.2%</b></div><div class="c-item"><i style="background:#cbd5e1"></i><span>非无头 Linux / 桌面依赖</span><b>4.3%</b></div></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="box">
+      <h2 class="sec-lbl" style="margin-bottom:0">能力双池结构</h2>
+
+      <div class="pool">
+        <div class="p-head">
+          <div class="p-title"><span class="p-dot a"></span>A 池 · 开箱即用（零外部账号）</div>
+          <div class="p-num a">101 项</div>
+        </div>
+        <div class="p-sub">P0 35 项 · P1 50 项 · P2 16 项</div>
+        <div class="p-tags">
+          <span class="tag">Word / Excel / PPT 原生编辑</span>
+          <span class="tag">跨表对账与三单匹配</span>
+          <span class="tag">数电票解析查重</span>
+          <span class="tag">财务勾稽与 12 城算薪</span>
+          <span class="tag">离线文档脱敏</span>
+          <span class="tag">代码 / SQL 安全校验</span>
+          <span class="tag">EDA / 国标流程图</span>
+        </div>
+      </div>
+
+      <div class="pool">
+        <div class="p-head">
+          <div class="p-title"><span class="p-dot b"></span>B 池 · 外部系统授权闭环</div>
+          <div class="p-num">74 项</div>
+        </div>
+        <div class="p-sub">P0 31 项 · P1 33 项 · P2 10 项</div>
+        <div class="p-tags">
+          <span class="tag">飞书文档与多维表</span>
+          <span class="tag">SAP / 金蝶 / ERP 读写</span>
+          <span class="tag">企业邮件网关</span>
+          <span class="tag">MinerU 文档 OCR</span>
+          <span class="tag">K8s / GitLab / Jira / 禅道</span>
+          <span class="tag">多数据库受控查询</span>
+        </div>
+      </div>
+
+      <div class="pool-foot">
+        <span>无状态即用即毁 <b>110 项</b></span>
+        <span>租户隔离存储 <b>65 项</b></span>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="d-head">
+        <h2 class="sec-lbl" style="margin:0">六大企业板块分布（共 175 项）</h2>
+        <div class="d-leg">
+          <span><i class="p-dot a" style="display:inline-block"></i>A 池</span>
+          <span><i class="p-dot b" style="display:inline-block"></i>B 池</span>
+        </div>
+      </div>
+      <div class="d-list"><div class="d-row">
+    <div class="d-name">研发测试与安全审计</div>
+    <div class="d-track">
+      <div class="d-fill" style="width:100.0%">
+        <div class="d-a" style="width:47.9%"></div>
+        <div class="d-b" style="width:52.1%"></div>
+      </div>
+    </div>
+    <div class="d-val"><b>48</b><span>P0 20</span></div>
+  </div><div class="d-row">
+    <div class="d-name">数据治理与数理图表</div>
+    <div class="d-track">
+      <div class="d-fill" style="width:62.5%">
+        <div class="d-a" style="width:76.7%"></div>
+        <div class="d-b" style="width:23.3%"></div>
+      </div>
+    </div>
+    <div class="d-val"><b>30</b><span>P0 10</span></div>
+  </div><div class="d-row">
+    <div class="d-name">财税法务采购与算薪</div>
+    <div class="d-track">
+      <div class="d-fill" style="width:56.3%">
+        <div class="d-a" style="width:88.9%"></div>
+        <div class="d-b" style="width:11.1%"></div>
+      </div>
+    </div>
+    <div class="d-val"><b>27</b><span>P0 9</span></div>
+  </div><div class="d-row">
+    <div class="d-name">企业协同与通用工具</div>
+    <div class="d-track">
+      <div class="d-fill" style="width:52.1%">
+        <div class="d-a" style="width:28.0%"></div>
+        <div class="d-b" style="width:72.0%"></div>
+      </div>
+    </div>
+    <div class="d-val"><b>25</b><span>P0 9</span></div>
+  </div><div class="d-row">
+    <div class="d-name">办公文档与多媒体</div>
+    <div class="d-track">
+      <div class="d-fill" style="width:50.0%">
+        <div class="d-a" style="width:62.5%"></div>
+        <div class="d-b" style="width:37.5%"></div>
+      </div>
+    </div>
+    <div class="d-val"><b>24</b><span>P0 7</span></div>
+  </div><div class="d-row">
+    <div class="d-name">制造 ERP 与垂直行业</div>
+    <div class="d-track">
+      <div class="d-fill" style="width:43.8%">
+        <div class="d-a" style="width:42.9%"></div>
+        <div class="d-b" style="width:57.1%"></div>
+      </div>
+    </div>
+    <div class="d-val"><b>21</b><span>P0 11</span></div>
+  </div></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <b>下一步建议：</b>优先对 <b>核心 P0（66 项）</b> 启动 Linux 双架构封装与实测，或先以 <b>开箱即用 P0（35 项）</b> 打样上架。
+  </div>
+
+</div>
+</body>
+</html>
