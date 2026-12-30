@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-ldap-ad-directory-query
+Service Name: 企业LDAP与AD目录查询引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] ldap-ad-directory-query-core@1.0.0 | SPDX: MIT | License: licenses/deps/ldap-ad-directory-query-core@1.0.0-LICENSE | Status: GREEN_PERMISSIVE

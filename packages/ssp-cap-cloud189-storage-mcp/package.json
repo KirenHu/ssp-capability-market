@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-cloud189-storage-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "天翼云盘（Cloud189）企业网盘标准 MCP 文件检索与存储操作服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-cloud189-storage-mcp": "./bin/cli.mjs"
+  }
+}

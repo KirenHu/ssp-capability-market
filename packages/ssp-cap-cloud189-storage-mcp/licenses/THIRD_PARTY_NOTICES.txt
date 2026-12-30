@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-cloud189-storage-mcp
+Service Name: 天翼云盘（Cloud189）企业网盘标准 MCP 文件检索与存储操作服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] cloud189-storage-mcp-core@0.2.10 | SPDX: MIT | License: licenses/deps/cloud189-storage-mcp-core@0.2.10-LICENSE | Status: GREEN_PERMISSIVE

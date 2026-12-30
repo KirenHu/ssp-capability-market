@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-cn-enterprise-credit-dossier",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "中国企业工商与 11 维风险尽调查询服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-cn-enterprise-credit-dossier": "./bin/cli.mjs"
+  }
+}

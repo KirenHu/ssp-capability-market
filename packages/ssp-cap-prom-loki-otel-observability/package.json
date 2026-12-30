@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-prom-loki-otel-observability",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-prom-loki-otel-observability": "./bin/cli.mjs",
+    "ssp-cap-prom-loki-otel-observability-mcp": "./bin/mcp.mjs"
+  }
+}

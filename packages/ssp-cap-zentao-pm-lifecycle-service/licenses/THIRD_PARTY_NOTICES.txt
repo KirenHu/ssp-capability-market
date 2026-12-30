@@ -1,0 +1,131 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-zentao-pm-lifecycle-service
+Service Name: 禅道项目管理与缺陷流转服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 121 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] zentao-pm-lifecycle-core@0.5.0 | SPDX: MIT | License: licenses/deps/zentao-pm-lifecycle-core@0.5.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @hono/node-server@2.2.0 | SPDX: MIT | License: licenses/deps/hono__node-server@2.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @mixmark-io/domino@2.3.0 | SPDX: (BSD-2-Clause AND MIT) | License: licenses/deps/mixmark-io__domino@2.3.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @modelcontextprotocol/sdk@1.32.3 | SPDX: MIT | License: licenses/deps/modelcontextprotocol__sdk@1.32.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] accepts@2.0.0 | SPDX: MIT | License: licenses/deps/accepts@2.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ajv@8.21.0 | SPDX: MIT | License: licenses/deps/ajv@8.21.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ajv-formats@3.0.1 | SPDX: MIT | License: licenses/deps/ajv-formats@3.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] argparse@2.0.1 | SPDX: Python-2.0 | License: licenses/deps/argparse@2.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] async-function@1.0.0 | SPDX: MIT | License: licenses/deps/async-function@1.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] async-generator-function@1.0.0 | SPDX: MIT | License: licenses/deps/async-generator-function@1.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] atomically@2.1.1 | SPDX: MIT | License: licenses/deps/atomically@2.1.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] body-parser@2.4.0 | SPDX: MIT | License: licenses/deps/body-parser@2.4.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] content-type@2.1.0 | SPDX: MIT | License: licenses/deps/content-type@2.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] bytes@3.1.2 | SPDX: MIT | License: licenses/deps/bytes@3.1.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] call-bind-apply-helpers@1.0.2 | SPDX: MIT | License: licenses/deps/call-bind-apply-helpers@1.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] call-bound@1.0.4 | SPDX: MIT | License: licenses/deps/call-bound@1.0.4-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] commander@13.1.0 | SPDX: MIT | License: licenses/deps/commander@13.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] configstore@7.1.0 | SPDX: BSD-2-Clause | License: licenses/deps/configstore@7.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] content-disposition@2.0.1 | SPDX: MIT | License: licenses/deps/content-disposition@2.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] content-type@1.0.5 | SPDX: MIT | License: licenses/deps/content-type@1.0.5-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] cookie@0.7.2 | SPDX: MIT | License: licenses/deps/cookie@0.7.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] cookie-signature@1.2.2 | SPDX: MIT | License: licenses/deps/cookie-signature@1.2.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] cors@2.8.6 | SPDX: MIT | License: licenses/deps/cors@2.8.6-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] cross-spawn@7.1.2 | SPDX: MIT | License: licenses/deps/cross-spawn@7.1.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] debug@4.4.3 | SPDX: MIT | License: licenses/deps/debug@4.4.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] depd@2.0.0 | SPDX: MIT | License: licenses/deps/depd@2.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] dot-prop@9.0.0 | SPDX: MIT | License: licenses/deps/dot-prop@9.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] dunder-proto@1.0.1 | SPDX: MIT | License: licenses/deps/dunder-proto@1.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ee-first@1.1.1 | SPDX: MIT | License: licenses/deps/ee-first@1.1.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] encodeurl@2.0.3 | SPDX: MIT | License: licenses/deps/encodeurl@2.0.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] entities@4.5.0 | SPDX: BSD-2-Clause | License: licenses/deps/entities@4.5.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] es-define-property@1.0.1 | SPDX: MIT | License: licenses/deps/es-define-property@1.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] es-errors@1.3.0 | SPDX: MIT | License: licenses/deps/es-errors@1.3.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] es-object-atoms@1.1.2 | SPDX: MIT | License: licenses/deps/es-object-atoms@1.1.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] escape-html@1.0.3 | SPDX: MIT | License: licenses/deps/escape-html@1.0.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] eslint-visitor-keys@3.4.3 | SPDX: Apache-2.0 | License: licenses/deps/eslint-visitor-keys@3.4.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] etag@1.8.1 | SPDX: MIT | License: licenses/deps/etag@1.8.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] eventsource@3.0.7 | SPDX: MIT | License: licenses/deps/eventsource@3.0.7-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] eventsource-parser@3.1.2 | SPDX: MIT | License: licenses/deps/eventsource-parser@3.1.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] express@5.3.0 | SPDX: MIT | License: licenses/deps/express@5.3.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] express-rate-limit@8.7.6 | SPDX: MIT | License: licenses/deps/express-rate-limit@8.7.6-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] fast-deep-equal@3.1.5 | SPDX: MIT | License: licenses/deps/fast-deep-equal@3.1.5-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] fast-uri@3.1.9 | SPDX: BSD-3-Clause | License: licenses/deps/fast-uri@3.1.9-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] finalhandler@2.1.1 | SPDX: MIT | License: licenses/deps/finalhandler@2.1.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] forwarded@0.2.0 | SPDX: MIT | License: licenses/deps/forwarded@0.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] fresh@2.0.0 | SPDX: MIT | License: licenses/deps/fresh@2.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] function-bind@1.1.2 | SPDX: MIT | License: licenses/deps/function-bind@1.1.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] generator-function@2.0.1 | SPDX: MIT | License: licenses/deps/generator-function@2.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] get-intrinsic@1.3.2 | SPDX: MIT | License: licenses/deps/get-intrinsic@1.3.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] get-proto@1.0.1 | SPDX: MIT | License: licenses/deps/get-proto@1.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] gopd@1.2.0 | SPDX: MIT | License: licenses/deps/gopd@1.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] graceful-fs@4.2.12 | SPDX: BlueOak-1.0.0 | License: licenses/deps/graceful-fs@4.2.12-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] has-symbols@1.1.0 | SPDX: MIT | License: licenses/deps/has-symbols@1.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] hasown@2.0.4 | SPDX: MIT | License: licenses/deps/hasown@2.0.4-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] hono@4.13.28 | SPDX: MIT | License: licenses/deps/hono@4.13.28-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] http-errors@2.0.1 | SPDX: MIT | License: licenses/deps/http-errors@2.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] iconv-lite@0.7.4 | SPDX: MIT | License: licenses/deps/iconv-lite@0.7.4-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] inherits@2.0.4 | SPDX: ISC | License: licenses/deps/inherits@2.0.4-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ip-address@10.7.8 | SPDX: MIT | License: licenses/deps/ip-address@10.7.8-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ipaddr.js@1.9.1 | SPDX: MIT | License: licenses/deps/ipaddr.js@1.9.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] is-promise@4.0.0 | SPDX: MIT | License: licenses/deps/is-promise@4.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] isexe@2.0.0 | SPDX: ISC | License: licenses/deps/isexe@2.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] jose@6.3.1 | SPDX: MIT | License: licenses/deps/jose@6.3.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] json-schema-traverse@1.0.0 | SPDX: MIT | License: licenses/deps/json-schema-traverse@1.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] json-schema-typed@8.0.2 | SPDX: BSD-2-Clause | License: licenses/deps/json-schema-typed@8.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] linkify-it@5.0.5 | SPDX: MIT | License: licenses/deps/linkify-it@5.0.5-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] markdown-it@14.4.1 | SPDX: MIT | License: licenses/deps/markdown-it@14.4.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] math-intrinsics@1.1.0 | SPDX: MIT | License: licenses/deps/math-intrinsics@1.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] mdurl@2.1.0 | SPDX: MIT | License: licenses/deps/mdurl@2.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] media-typer@1.1.1 | SPDX: MIT | License: licenses/deps/media-typer@1.1.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] merge-descriptors@2.0.0 | SPDX: MIT | License: licenses/deps/merge-descriptors@2.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] mime-db@1.54.0 | SPDX: MIT | License: licenses/deps/mime-db@1.54.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] mime-types@3.0.2 | SPDX: MIT | License: licenses/deps/mime-types@3.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ms@2.1.3 | SPDX: MIT | License: licenses/deps/ms@2.1.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] negotiator@1.1.0 | SPDX: MIT | License: licenses/deps/negotiator@1.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] object-assign@4.1.1 | SPDX: MIT | License: licenses/deps/object-assign@4.1.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] object-inspect@1.14.0 | SPDX: MIT | License: licenses/deps/object-inspect@1.14.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] on-finished@2.4.2 | SPDX: MIT | License: licenses/deps/on-finished@2.4.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] once@1.4.0 | SPDX: ISC | License: licenses/deps/once@1.4.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] parse5@7.3.0 | SPDX: MIT | License: licenses/deps/parse5@7.3.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] entities@6.0.1 | SPDX: BSD-2-Clause | License: licenses/deps/entities@6.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] parseurl@1.3.3 | SPDX: MIT | License: licenses/deps/parseurl@1.3.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] path-key@3.1.1 | SPDX: MIT | License: licenses/deps/path-key@3.1.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] path-to-regexp@8.4.2 | SPDX: MIT | License: licenses/deps/path-to-regexp@8.4.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] pkce-challenge@5.0.2 | SPDX: MIT | License: licenses/deps/pkce-challenge@5.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] proxy-addr@2.0.8 | SPDX: MIT | License: licenses/deps/proxy-addr@2.0.8-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] punycode.js@2.3.1 | SPDX: MIT | License: licenses/deps/punycode.js@2.3.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] qs@6.17.2 | SPDX: BSD-3-Clause | License: licenses/deps/qs@6.17.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] range-parser@1.3.0 | SPDX: MIT | License: licenses/deps/range-parser@1.3.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] raw-body@3.0.2 | SPDX: MIT | License: licenses/deps/raw-body@3.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] require-from-string@2.0.2 | SPDX: MIT | License: licenses/deps/require-from-string@2.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] router@2.3.0 | SPDX: MIT | License: licenses/deps/router@2.3.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] safer-buffer@2.1.2 | SPDX: MIT | License: licenses/deps/safer-buffer@2.1.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] send@1.2.1 | SPDX: MIT | License: licenses/deps/send@1.2.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] serve-static@2.2.1 | SPDX: MIT | License: licenses/deps/serve-static@2.2.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] setprototypeof@1.2.0 | SPDX: ISC | License: licenses/deps/setprototypeof@1.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] shebang-command@2.0.0 | SPDX: MIT | License: licenses/deps/shebang-command@2.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] shebang-regex@3.0.0 | SPDX: MIT | License: licenses/deps/shebang-regex@3.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] side-channel@1.1.1 | SPDX: MIT | License: licenses/deps/side-channel@1.1.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] side-channel-list@1.0.1 | SPDX: MIT | License: licenses/deps/side-channel-list@1.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] side-channel-map@1.0.1 | SPDX: MIT | License: licenses/deps/side-channel-map@1.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] side-channel-weakmap@1.0.2 | SPDX: MIT | License: licenses/deps/side-channel-weakmap@1.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] statuses@2.0.2 | SPDX: MIT | License: licenses/deps/statuses@2.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] stubborn-fs@2.0.0 | SPDX: MIT | License: licenses/deps/stubborn-fs@2.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] stubborn-utils@1.0.2 | SPDX: MIT | License: licenses/deps/stubborn-utils@1.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] toidentifier@1.0.1 | SPDX: MIT | License: licenses/deps/toidentifier@1.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] toml-eslint-parser@0.10.1 | SPDX: MIT | License: licenses/deps/toml-eslint-parser@0.10.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] turndown@7.2.5 | SPDX: MIT | License: licenses/deps/turndown@7.2.5-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] type-fest@4.41.0 | SPDX: (MIT OR CC0-1.0) | License: licenses/deps/type-fest@4.41.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] type-is@2.1.0 | SPDX: MIT | License: licenses/deps/type-is@2.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] uc.micro@2.1.0 | SPDX: MIT | License: licenses/deps/uc.micro@2.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] unpipe@1.0.0 | SPDX: MIT | License: licenses/deps/unpipe@1.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] vary@1.1.2 | SPDX: MIT | License: licenses/deps/vary@1.1.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] when-exit@2.1.5 | SPDX: MIT | License: licenses/deps/when-exit@2.1.5-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] which@2.0.2 | SPDX: ISC | License: licenses/deps/which@2.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] wrappy@1.0.2 | SPDX: ISC | License: licenses/deps/wrappy@1.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] xdg-basedir@5.1.0 | SPDX: MIT | License: licenses/deps/xdg-basedir@5.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] zentao-api@0.9.7 | SPDX: MIT | License: licenses/deps/zentao-api@0.9.7-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] zentao-cli@0.5.3 | SPDX: MIT | License: licenses/deps/zentao-cli@0.5.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] zod@4.6.7 | SPDX: MIT | License: licenses/deps/zod@4.6.7-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] zod-to-json-schema@3.25.2 | SPDX: ISC | License: licenses/deps/zod-to-json-schema@3.25.2-LICENSE | Status: GREEN_PERMISSIVE

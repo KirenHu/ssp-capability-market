@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-redis-resp-inspector
+Service Name: Redis 原生 RESP2 协议只读探查与键值诊断服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] redis-resp-inspector-core@0.1.3 | SPDX: MIT | License: licenses/deps/redis-resp-inspector-core@0.1.3-LICENSE | Status: GREEN_PERMISSIVE

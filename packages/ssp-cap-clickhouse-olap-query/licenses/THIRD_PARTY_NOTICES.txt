@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-clickhouse-olap-query
+Service Name: ClickHouse OLAP 实时数仓只读分析与表诊断服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] clickhouse-olap-query-core@0.2.3 | SPDX: MIT | License: licenses/deps/clickhouse-olap-query-core@0.2.3-LICENSE | Status: GREEN_PERMISSIVE

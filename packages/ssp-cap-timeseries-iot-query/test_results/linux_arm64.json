@@ -1,0 +1,132 @@
+{
+  "service_id": "ssp-cap-timeseries-iot-query",
+  "version": "1.0.0",
+  "uname_m": "aarch64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [],
+  "tested_at": "2026-12-29T15:43:38.098Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "aarch64",
+      "actual_uname_m": "aarch64",
+      "node_arch": "arm64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 35,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-timeseries-iot-query",
+        "version": "1.0.0",
+        "arch": "arm64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 2
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 1,
+      "tool_names": [
+        "timeseries_iot_query_and_report"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 25,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-timeseries-iot-query",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 1,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": "(node:57) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)"
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 148,
+      "report": {
+        "service_id": "ssp-cap-timeseries-iot-query",
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "dirty_data_cases": 3,
+        "cases": [
+          {
+            "name": "e2e_loopback_tdengine_jsonata_and_sqlite_store",
+            "dirty_data": false,
+            "passed": true,
+            "duration_ms": 36
+          },
+          {
+            "name": "W2D30_T1_sql_readonly_blocks_drop_insert",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 1
+          },
+          {
+            "name": "W2D30_T2_jsonata_worker_syntax_error_and_timeout",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 23
+          },
+          {
+            "name": "W2D30_T3_sqlite_store_isolated_and_401_redaction",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 17
+          }
+        ]
+      },
+      "stderr": "(node:64) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)"
+    }
+  },
+  "docker_image": "ssp-linux-runner:arm64",
+  "platform": "linux/arm64",
+  "expected_uname_m": "aarch64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 515,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 2,
+    "leak_hits": []
+  }
+}

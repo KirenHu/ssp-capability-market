@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-jenkins-gated-release-ops",
+    "service_name": "Jenkins CI/CD 流水线构建查询与门禁发版控制服务",
+    "ecosystem": "npm",
+    "pkg": "zod",
+    "version": "4.6.7",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/zod@4.6.7-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

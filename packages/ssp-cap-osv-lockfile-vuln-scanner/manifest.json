@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-osv-lockfile-vuln-scanner",
+  "service_name": "多生态依赖锁文件解析与 OSV 实时 CVE 漏洞情报扫描服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.1",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "SECURITY_SAST_SBOM_CRYPTO",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态锁文件扫描服务，所有仓库目录遍历严格限定在 --data <dir> 沙箱内，自动跳过逃逸符号链接与 node_modules/.git，并对 OSV 漏洞摘要执行非信任提示注入检测。"
+  },
+  "capability": {
+    "product_summary": "零外部依赖的多生态依赖锁文件解析与 OSV v1 批量 CVE 扫描服务：覆盖 npm/pnpm/yarn/PyPI/Go/Cargo/Maven/Gradle/NuGet/RubyGems 11 类锁文件，按 250 包/批并发查询 OSV `/v1/querybatch` 与 `/v1/vulns/:id`，支持 SemVer 预发布区间匹配、最早修复版本计算、单文件损坏隔离及 5xx 自动重试。",
+    "usable_boundaries": "适用于扫描租户工作区内的多语言依赖锁文件并对接公网 OSV.dev 或企业内网 OSV 镜像端点（通过 osv_base_url 或 OSV_API_BASE 指定）；无网环境若未配置内网 OSV 镜像则显式暴露 transport_failures 绝不伪造 0 漏洞。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：无网双架构容器测试通过 127.0.0.1 回环模拟 OSV v1 API 验证多生态锁文件解析、251 包自动分片、503 重试与 500 失败显式告警，生产扫描需联网访问 api.osv.dev 或企业内网 OSV 镜像。",
+      "未锁定精确版本号的动态范围依赖（如裸 >=）仅能依据锁文件解析出的确切版本参与查询。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离 lib/index.js、lib/tools/ 与全部 4 个宿主依赖包，成为零外部运行时依赖的纯 Node 22 ESM 包。",
+      "扩展 osv-client.js::queryOsvBatch 支持自定义 batchUrl / vulnBaseUrl，适配企业内网 OSV 镜像与 127.0.0.1 回环验真。",
+      "新增沙箱内递归目录遍历、逃逸符号链接跳过计数、损坏锁文件单文件隔离与非信任漏洞描述提示注入标记。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "osv_scan_lockfiles",
+      "description": "递归扫描租户沙箱目录内的多生态依赖锁文件并批量查询 OSV v1 漏洞情报，返回按严重级别过滤的 CVE/GHSA 清单、最早修复版本、损坏文件告警与传输失败明细。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的待扫描仓库目录或单个锁文件路径（默认 '.'）"
+          },
+          "osv_base_url": {
+            "type": "string",
+            "description": "可选自定义 OSV API 根地址（默认读取 OSV_API_BASE 或 https://api.osv.dev）"
+          },
+          "min_severity": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "critical"],
+            "default": "low"
+          },
+          "timeout_ms": { "type": "integer", "minimum": 500, "maximum": 60000 },
+          "max_attempts": { "type": "integer", "minimum": 1, "maximum": 5 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "lockfiles_scanned", "packages_found", "vulnerabilities"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "repo_dir": { "type": "string" },
+          "lockfiles_scanned": { "type": "integer" },
+          "packages_found": { "type": "integer" },
+          "vulnerability_count": { "type": "integer" },
+          "vulnerabilities": { "type": "array" },
+          "parse_errors": { "type": "array" },
+          "skipped_symlinks": { "type": "array" },
+          "transport_failures": { "type": "array" },
+          "all_failed": { "type": "boolean" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["json", "txt", "mod", "lock", "xml", "yaml"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

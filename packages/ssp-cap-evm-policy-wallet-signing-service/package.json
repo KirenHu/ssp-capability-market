@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-evm-policy-wallet-signing-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "EVM 链上钱包托管与策略门禁签名服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-evm-policy-wallet-signing-service": "./bin/cli.mjs"
+  }
+}

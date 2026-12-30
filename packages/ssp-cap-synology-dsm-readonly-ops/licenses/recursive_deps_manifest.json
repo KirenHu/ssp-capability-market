@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-synology-dsm-readonly-ops",
+    "service_name": "群晖（Synology DSM）企业级 NAS 存储健康巡检与只读运维服务",
+    "ecosystem": "bundled",
+    "pkg": "synology-dsm-readonly-ops-core",
+    "version": "0.5.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/synology-dsm-readonly-ops-core@0.5.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

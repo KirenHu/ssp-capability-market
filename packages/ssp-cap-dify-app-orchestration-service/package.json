@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-dify-app-orchestration-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dify 企业应用目录同步与工作流调用服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-dify-app-orchestration-service": "./bin/cli.mjs"
+  }
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-dify-app-orchestration-service",
+    "service_name": "Dify 企业应用目录同步与工作流调用服务",
+    "ecosystem": "bundled",
+    "pkg": "dify-app-orchestration-service-core",
+    "version": "0.4.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/dify-app-orchestration-service-core@0.4.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

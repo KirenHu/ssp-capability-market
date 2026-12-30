@@ -1,0 +1,189 @@
+[
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "bundled",
+    "pkg": "slack-workspace-messaging-core",
+    "version": "0.7.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/slack-workspace-messaging-core@0.7.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "@slack/logger",
+    "version": "5.0.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/slack__logger@5.0.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "@slack/socket-mode",
+    "version": "3.2.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/slack__socket-mode@3.2.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "@slack/types",
+    "version": "3.6.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/slack__types@3.6.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "@slack/web-api",
+    "version": "8.10.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/slack__web-api@8.10.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "@types/node",
+    "version": "26.6.12",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/types__node@26.6.12-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "@types/retry",
+    "version": "0.12.5",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/types__retry@0.12.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "eventemitter3",
+    "version": "5.0.4",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/eventemitter3@5.0.4-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "p-finally",
+    "version": "1.0.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/p-finally@1.0.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "p-queue",
+    "version": "6.6.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/p-queue@6.6.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "eventemitter3",
+    "version": "4.0.7",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/eventemitter3@4.0.7-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "p-retry",
+    "version": "4.6.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/p-retry@4.6.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "@types/retry",
+    "version": "0.12.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/types__retry@0.12.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "p-timeout",
+    "version": "3.2.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/p-timeout@3.2.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "retry",
+    "version": "0.13.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/retry@0.13.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "undici",
+    "version": "8.14.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/undici@8.14.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-slack-workspace-messaging-service",
+    "service_name": "Slack 企业工作区消息与文件协作服务",
+    "ecosystem": "npm",
+    "pkg": "undici-types",
+    "version": "8.9.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/undici-types@8.9.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

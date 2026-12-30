@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-comfyui-workflow-generation-service",
+  "service_name": "ComfyUI 工作流编排与图像生成服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.7",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "MEDIA_IMAGE_AUDIO_VIDEO_SUBTITLE",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Bind all generated image outputs & repro artifacts strictly inside --data/comfyui; removed legacy host home and cwd fallbacks; sanitize ComfyUI response filenames against path traversal."
+  },
+  "capability": {
+    "product_summary": "面向 ComfyUI API 的无头节点/模型清单探测、自定义工作流提交（/prompt）、历史查询与安全图像落盘服务。",
+    "usable_boundaries": "支持可配置 COMFYUI_URL、系统状态与 checkpoints/loras/vae/controlnet 模型查询、显式 workflow_json 提交流程及输出图像安全下载至 --data/comfyui。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "不含桌面端预览面板及第三方角色检索/预设目录，调用方需显式传入 workflow_json。",
+      "服务端返回的图像文件名经严格路径净化，拒绝含目录穿越字符的输出路径。"
+    ],
+    "upstream_fixes_applied": [
+      "Patched lib/env.js to remove homedir() and legacy host home/cwd lookups; bound output/state directories dynamically under --data/comfyui.",
+      "Patched lib/comfyui.js to support dynamic comfyuiUrl override and scrubbed host identifiers.",
+      "Stripped preset/, tools/, lib/tools/, lib/plugin.js, lib/danbooru.js, and lib/guard.js; added strict HTTP(S) URL validation and traversal guard on output image filenames."
+    ]
+  },
+  "tools": [
+    {
+      "name": "comfyui_workflow_ops",
+      "description": "Inspect ComfyUI system stats and installed model checkpoints/LoRAs, submit ComfyUI prompt graphs, poll history, and save output PNGs strictly inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "comfyui_url": {
+            "type": "string",
+            "description": "ComfyUI base URL (or env COMFYUI_URL)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "system_stats",
+              "list_models",
+              "queue_prompt",
+              "get_history"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "checkpoints",
+              "loras",
+              "vae",
+              "controlnet"
+            ],
+            "default": "checkpoints"
+          },
+          "workflow_json": {
+            "type": "object"
+          },
+          "prompt_id": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "png"
+        ],
+        "produced_formats": [
+          "json",
+          "png"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

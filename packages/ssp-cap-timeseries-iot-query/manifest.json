@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-timeseries-iot-query",
+  "service_name": "时序数据库（IoT/工业监控）多引擎查询与仪表板编排服务",
+  "version": "1.0.0",
+  "upstream_version": "0.2.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "SQL_DATABASE_BI_ANALYTICS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Binds SQLite store strictly to <dataDir>/iot-studio/store.sqlite via Node 22 built-in node:sqlite (flag --experimental-sqlite on older Node 22.x), executes JSONata transforms in isolated worker_threads, and injects TDengine/InfluxDB secrets via runtime env."
+  },
+  "capability": {
+    "product_summary": "面向工业物联网（IoT）时序数据库（TDengine / InfluxDB 3）的只读 SQL 词法校验、查询执行、JSONata 物模型转换与隔离 SQLite 状态存储服务。",
+    "usable_boundaries": "支持只读时序 SQL 校验与执行、隔离 Worker 线程 JSONata 物模型脚本求值及租户级 SQLite 连接与报表元数据存储（Node 22 内置 node:sqlite，低版本 Node 22 可按需加 --experimental-sqlite）。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "严格只读 SQL 护栏，拒绝 DROP/DELETE/INSERT/ALTER/UPDATE 等写操作以及无界全表扫描。",
+      "使用 Node 22 内置 node:sqlite（在 Node 22.24+ 默认免标志启用，旧版 Node 22 需 --experimental-sqlite）。"
+    ],
+    "upstream_fixes_applied": [
+      "Stripped @deepseek-ai/schemastery from lib/store.js and removed all host-home default directory fallbacks.",
+      "Scrubbed legacy host credential scope constants and debug env names in lib/thing-models.js, diagnostics.js, and shared/*.js.",
+      "Wired lib/thing-model-script-worker.js to vendored jsonata@2.3.3 (MIT) in vendor/node_modules for 100% offline worker execution.",
+      "Added credential redaction on TDengine/InfluxDB HTTP auth errors and silenced node:sqlite ExperimentalWarning."
+    ]
+  },
+  "tools": [
+    {
+      "name": "timeseries_iot_query_and_report",
+      "description": "Validate and execute read-only time-series SQL queries against IoT database adapters (TDengine/InfluxDB/IoTDB HTTP), transform Thing-Model JSON via JSONata worker, and persist tenant reports inside --data SQLite.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "sql",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "validate_sql",
+              "execute_query",
+              "eval_thing_model_jsonata",
+              "list_saved_connections",
+              "save_connection"
+            ]
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "tdengine",
+              "influxdb",
+              "iotdb",
+              "http"
+            ],
+            "default": "tdengine"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "database": {
+            "type": "string",
+            "default": "iot"
+          },
+          "username": {
+            "type": "string",
+            "default": "root"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sql": {
+            "type": "string"
+          },
+          "jsonata_expr": {
+            "type": "string"
+          },
+          "sample_payload": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

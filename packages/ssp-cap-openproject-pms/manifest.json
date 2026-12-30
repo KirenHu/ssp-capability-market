@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-openproject-pms",
+  "service_name": "OpenProject 项目管理、工作包、工时与成员全量 API 服务",
+  "version": "1.0.0",
+  "upstream_version": "1.1.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Inject OPENPROJECT_BASE_URL and OPENPROJECT_API_TOKEN via env/params; confine attachment uploads strictly inside --data."
+  },
+  "capability": {
+    "product_summary": "面向 OpenProject HAL+JSON API v3 的无头项目、工作包、工时记录、成员管理与沙箱附件上传协同服务。",
+    "usable_boundaries": "支持通过 OPENPROJECT_BASE_URL 与 OPENPROJECT_API_TOKEN 查询项目/工作包/工时记录、执行审批门控的工作包创建以及严格限定在 --data 沙箱内的附件上传。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟 OpenProject HAL+JSON v3 服务端完成，生产部署需由宿主注入 OPENPROJECT_BASE_URL 与 OPENPROJECT_API_TOKEN。",
+      "已剥离宿主入口及 process.cwd() 附件路径回退，附件读写严格限定在 --data 租户沙箱目录内。",
+      "写操作（create_work_package、upload_attachment）强制要求显式传入 approved: true。"
+    ],
+    "upstream_fixes_applied": [
+      "Removed process.cwd() fallback from src/core/lib/tools/attachments.js and enforced strict --data sandbox confinement.",
+      "Stripped host index.js and locale/ glue; scrubbed all host/comment identifiers across src/core/lib/*.",
+      "Added Basic apikey token redaction on HTTP 401/5xx errors, URL validation, and approved: true gate on write actions."
+    ]
+  },
+  "tools": [
+    {
+      "name": "openproject_pms_ops",
+      "description": "Manage OpenProject projects, work packages, members, time entries, and sandboxed attachments via OpenProject HAL+JSON API v3.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "any"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "description": "OpenProject base URL (or env OPENPROJECT_BASE_URL)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_projects",
+              "list_work_packages",
+              "get_work_package",
+              "create_work_package",
+              "list_time_entries",
+              "upload_attachment"
+            ]
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "work_package_id": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "payload": {
+            "type": "object"
+          },
+          "file_path": {
+            "type": "string",
+            "description": "Relative path inside --data for upload_attachment"
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

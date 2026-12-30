@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-dynamics365-dataverse-ops",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Microsoft Dynamics 365 / Dataverse 企业治理与安全运维服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-dynamics365-dataverse-ops": "./bin/cli.mjs"
+  }
+}

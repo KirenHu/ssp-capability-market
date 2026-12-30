@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-yuque-kb-openapi
+Service Name: 语雀（Yuque）企业知识库与文档 OpenAPI 读写检索服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] yuque-kb-openapi-core@0.1.0 | SPDX: MIT | License: licenses/deps/yuque-kb-openapi-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-firefly-iii-bookkeeping-api
+Service Name: Firefly III 财务账本受控读写服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] firefly-iii-bookkeeping-api-core@0.3.0 | SPDX: MIT | License: licenses/deps/firefly-iii-bookkeeping-api-core@0.3.0-LICENSE | Status: GREEN_PERMISSIVE

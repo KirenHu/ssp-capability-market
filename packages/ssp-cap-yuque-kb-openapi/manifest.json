@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-yuque-kb-openapi",
+  "service_name": "语雀（Yuque）企业知识库与文档 OpenAPI 读写检索服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Stateless Yuque OpenAPI v2 client: injects YUQUE_TOKEN and optional YUQUE_BASE_URL via runtime environment/params, validates namespace/slug segments against REST traversal, enforces approved:true on mutations, and redacts X-Auth-Token from all errors."
+  },
+  "capability": {
+    "product_summary": "面向语雀（Yuque）企业知识库与文档的零依赖 OpenAPI v2 检索、读取及审批门禁写入服务。",
+    "usable_boundaries": "支持用户信息查询、知识库列表、文档目录与正文读取、全文检索以及显式 approved:true 门禁控制的文档创建与更新。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "创建、更新等写操作默认拦截，须显式传入 approved: true 方可提交。",
+      "非回环地址仅允许 HTTPS 协议，防止明文传输令牌。"
+    ],
+    "upstream_fixes_applied": [
+      "Stripped dist/index.js and dist/tools/* host wrappers to wrap pure zero-dep dist/client.js::YuqueClient directly.",
+      "Replaced legacy User-Agent header and added automatic X-Auth-Token redaction plus structured status/retryable codes on 401/429/502 errors.",
+      "Added strict namespace/slug segment validator rejecting ../ traversal with E_INVALID_INPUT and explicit approved:true write gate."
+    ]
+  },
+  "tools": [
+    {
+      "name": "yuque_kb_ops",
+      "description": "Query Yuque user profile, list knowledge repositories and documents, read Markdown content, search docs, and execute approval-gated doc creation/updates via Yuque OpenAPI v2.",
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json",
+          "md"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "description": "Yuque API base URL (default https://www.yuque.com/api/v2 or env YUQUE_BASE_URL)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "get_user",
+              "list_repos",
+              "list_docs",
+              "get_doc",
+              "search",
+              "create_doc",
+              "update_doc"
+            ]
+          },
+          "login": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

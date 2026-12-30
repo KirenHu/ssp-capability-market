@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-enterprise-erp-bidirectional-bridge
+Service Name: 企业 ERP 双向集成服务（Odoo/HTTP 网关与审批回写）
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] enterprise-erp-bidirectional-bridge-core@0.1.0 | SPDX: MIT | License: licenses/deps/enterprise-erp-bidirectional-bridge-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

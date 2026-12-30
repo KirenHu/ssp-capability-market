@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-global-disaster-alert-feed",
+    "service_name": "全球地震海啸与气象灾害实时预警引擎",
+    "ecosystem": "bundled",
+    "pkg": "global-disaster-alert-feed-core",
+    "version": "1.0.3",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/global-disaster-alert-feed-core@1.0.3-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

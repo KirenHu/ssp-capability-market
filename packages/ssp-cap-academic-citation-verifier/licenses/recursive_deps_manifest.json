@@ -1,0 +1,24 @@
+[
+  {
+    "service_id": "ssp-cap-academic-citation-verifier",
+    "service_name": "多源学术引文真伪核验与国标参考文献导出服务",
+    "ecosystem": "bundled",
+    "pkg": "academic-citation-verifier-core",
+    "version": "0.2.21",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/academic-citation-verifier-core@0.2.21-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-academic-citation-verifier",
+    "service_name": "多源学术引文真伪核验与国标参考文献导出服务",
+    "ecosystem": "bundled",
+    "pkg": "evidence-store-core",
+    "version": "0.1.24",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/evidence-store-core@0.1.24-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

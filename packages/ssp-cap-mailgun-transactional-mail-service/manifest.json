@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-mailgun-transactional-mail-service",
+  "service_name": "Mailgun 事务邮件投递与追踪分析服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.8",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Stateless Mailgun API v3 client; inject MAILGUN_API_KEY, MAILGUN_DOMAIN, MAILGUN_REGION, or MAILGUN_API_BASE via env/params with zero disk persistence."
+  },
+  "capability": {
+    "product_summary": "面向 Mailgun HTTP API v3 的无头发送域名查询、投递事件追踪与审批门控事务邮件发送服务。",
+    "usable_boundaries": "支持 US/EU 区域或自定义端点覆写、发信域名与投递事件查询，并对事务邮件投递强制执行 approved: true 门控、域名防穿越与邮件头 CRLF 注入校验。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟 Mailgun v3 服务端完成，生产部署需由宿主注入 MAILGUN_API_KEY 与 MAILGUN_DOMAIN。",
+      "已彻底剥离宿主设置界面、本地账户文件与第三方 Schema 依赖，实现零外部 npm 依赖无状态运行。",
+      "发信动作（send_message）强制要求显式传入 approved: true，防止未授权外发邮件。"
+    ],
+    "upstream_fixes_applied": [
+      "Removed host schema library imports from src/core/lib/config.js and src/core/lib/accounts.js (0 external npm deps).",
+      "Replaced host credential store with strictly env-based MAILGUN_API_KEY resolution and added api_base override for loopback testing.",
+      "Added Basic auth & API key error redaction, domain traversal guard, CRLF email header injection guard, and approved: true gate on send_message.",
+      "Stripped lib/client.js, lib/index.js, lib/settings-web.js, lib/store.js, lib/tools.js, assets/, docs/, and locale/."
+    ]
+  },
+  "tools": [
+    {
+      "name": "mailgun_transactional_ops",
+      "description": "Query Mailgun domains, delivery events, suppressions, and send approval-gated transactional emails via Mailgun HTTP API v3.",
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "api_base": {
+            "type": "string",
+            "description": "Optional Mailgun API base override (default us/eu api.mailgun.net/v3)"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "us",
+              "eu"
+            ],
+            "default": "us"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_domains",
+              "list_events",
+              "send_message"
+            ]
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

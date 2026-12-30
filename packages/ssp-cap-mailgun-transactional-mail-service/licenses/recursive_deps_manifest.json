@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-mailgun-transactional-mail-service",
+    "service_name": "Mailgun 事务邮件投递与追踪分析服务",
+    "ecosystem": "bundled",
+    "pkg": "mailgun-transactional-mail-service-core",
+    "version": "0.1.8",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/mailgun-transactional-mail-service-core@0.1.8-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

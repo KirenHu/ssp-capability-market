@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-aviation-dispatch-preflight",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "航空签派航前气象与备降场分析引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-aviation-dispatch-preflight": "./bin/cli.mjs"
+  }
+}

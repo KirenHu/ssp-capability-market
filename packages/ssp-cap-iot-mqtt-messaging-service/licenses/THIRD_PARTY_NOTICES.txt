@@ -1,0 +1,63 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-iot-mqtt-messaging-service
+Service Name: 工业物联网 MQTT 消息收发与代理服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 53 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] iot-mqtt-messaging-service-core@0.3.15 | SPDX: MIT | License: licenses/deps/iot-mqtt-messaging-service-core@0.3.15-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @babel/runtime@7.29.20 | SPDX: MIT | License: licenses/deps/babel__runtime@7.29.20-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @types/node@26.6.12 | SPDX: MIT | License: licenses/deps/types__node@26.6.12-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @types/readable-stream@4.0.25 | SPDX: MIT | License: licenses/deps/types__readable-stream@4.0.25-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @types/ws@8.18.2 | SPDX: MIT | License: licenses/deps/types__ws@8.18.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] abort-controller@3.0.0 | SPDX: MIT | License: licenses/deps/abort-controller@3.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] aedes@1.3.0 | SPDX: MIT | License: licenses/deps/aedes@1.3.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] aedes-packet@4.0.1 | SPDX: MIT | License: licenses/deps/aedes-packet@4.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] aedes-persistence@11.0.0 | SPDX: MIT | License: licenses/deps/aedes-persistence@11.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] base64-js@1.5.1 | SPDX: MIT | License: licenses/deps/base64-js@1.5.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] bl@6.1.6 | SPDX: MIT | License: licenses/deps/bl@6.1.6-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] broker-factory@3.1.16 | SPDX: MIT | License: licenses/deps/broker-factory@3.1.16-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] buffer@6.0.3 | SPDX: MIT | License: licenses/deps/buffer@6.0.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] buffer-from@1.1.2 | SPDX: MIT | License: licenses/deps/buffer-from@1.1.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] commist@3.2.0 | SPDX: MIT | License: licenses/deps/commist@3.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] concat-stream@2.0.0 | SPDX: MIT | License: licenses/deps/concat-stream@2.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] readable-stream@3.6.2 | SPDX: MIT | License: licenses/deps/readable-stream@3.6.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] debug@4.4.3 | SPDX: MIT | License: licenses/deps/debug@4.4.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] event-target-shim@5.0.1 | SPDX: MIT | License: licenses/deps/event-target-shim@5.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] events@3.3.0 | SPDX: MIT | License: licenses/deps/events@3.3.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] fast-unique-numbers@9.0.27 | SPDX: MIT | License: licenses/deps/fast-unique-numbers@9.0.27-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] fastparallel@2.4.1 | SPDX: ISC | License: licenses/deps/fastparallel@2.4.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] help-me@5.0.0 | SPDX: MIT | License: licenses/deps/help-me@5.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ieee754@1.2.1 | SPDX: BSD-3-Clause | License: licenses/deps/ieee754@1.2.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] inherits@2.0.4 | SPDX: ISC | License: licenses/deps/inherits@2.0.4-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ip-address@10.7.8 | SPDX: MIT | License: licenses/deps/ip-address@10.7.8-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] lru-cache@10.4.3 | SPDX: ISC | License: licenses/deps/lru-cache@10.4.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] minimist@1.2.8 | SPDX: MIT | License: licenses/deps/minimist@1.2.8-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] mqemitter@7.2.0 | SPDX: ISC | License: licenses/deps/mqemitter@7.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] mqtt@5.18.1 | SPDX: MIT | License: licenses/deps/mqtt@5.18.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] mqtt-packet@9.0.2 | SPDX: MIT | License: licenses/deps/mqtt-packet@9.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ms@2.1.3 | SPDX: MIT | License: licenses/deps/ms@2.1.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] process@0.11.10 | SPDX: MIT | License: licenses/deps/process@0.11.10-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] process-nextick-args@2.0.1 | SPDX: MIT | License: licenses/deps/process-nextick-args@2.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] qlobber@8.0.1 | SPDX: MIT | License: licenses/deps/qlobber@8.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] readable-stream@4.8.0 | SPDX: MIT | License: licenses/deps/readable-stream@4.8.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] reusify@1.1.0 | SPDX: MIT | License: licenses/deps/reusify@1.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] rfdc@1.4.1 | SPDX: MIT | License: licenses/deps/rfdc@1.4.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] safe-buffer@5.2.1 | SPDX: MIT | License: licenses/deps/safe-buffer@5.2.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] smart-buffer@4.2.0 | SPDX: MIT | License: licenses/deps/smart-buffer@4.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] socks@2.8.11 | SPDX: MIT | License: licenses/deps/socks@2.8.11-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] split2@4.2.0 | SPDX: ISC | License: licenses/deps/split2@4.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] string_decoder@1.4.0 | SPDX: MIT | License: licenses/deps/string_decoder@1.4.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] tslib@2.9.1 | SPDX: 0BSD | License: licenses/deps/tslib@2.9.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] typedarray@0.0.6 | SPDX: MIT | License: licenses/deps/typedarray@0.0.6-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] undici-types@8.9.0 | SPDX: MIT | License: licenses/deps/undici-types@8.9.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] util-deprecate@1.0.2 | SPDX: MIT | License: licenses/deps/util-deprecate@1.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] worker-factory@7.0.51 | SPDX: MIT | License: licenses/deps/worker-factory@7.0.51-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] worker-timers@8.0.36 | SPDX: MIT | License: licenses/deps/worker-timers@8.0.36-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] worker-timers-broker@8.0.19 | SPDX: MIT | License: licenses/deps/worker-timers-broker@8.0.19-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] worker-timers-worker@9.0.16 | SPDX: MIT | License: licenses/deps/worker-timers-worker@9.0.16-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ws@8.23.4 | SPDX: MIT | License: licenses/deps/ws@8.23.4-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] xtend@4.0.2 | SPDX: MIT | License: licenses/deps/xtend@4.0.2-LICENSE | Status: GREEN_PERMISSIVE

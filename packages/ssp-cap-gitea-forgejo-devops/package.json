@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-gitea-forgejo-devops",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-gitea-forgejo-devops": "./bin/cli.mjs",
+    "ssp-cap-gitea-forgejo-devops-mcp": "./bin/mcp.mjs"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-google-drive-file-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Google Drive企业云盘读写服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-google-drive-file-service": "./bin/cli.mjs"
+  }
+}

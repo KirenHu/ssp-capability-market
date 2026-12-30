@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-mineru-doc-ocr-parser",
+    "service_name": "MinerU 复杂文档版面解析与公式表格 OCR 服务",
+    "ecosystem": "bundled",
+    "pkg": "mineru-doc-ocr-parser-core",
+    "version": "0.1.22",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/mineru-doc-ocr-parser-core@0.1.22-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

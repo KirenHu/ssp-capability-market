@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-enterprise-mail-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "企业多协议邮件（IMAP/SMTP/Microsoft Graph）读写与草稿协同服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-enterprise-mail-gateway": "./bin/cli.mjs"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-synology-dsm-readonly-ops",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "群晖（Synology DSM）企业级 NAS 存储健康巡检与只读运维服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-synology-dsm-readonly-ops": "./bin/cli.mjs"
+  }
+}

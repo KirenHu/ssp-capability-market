@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-feishu-cloud-docs",
+    "service_name": "飞书云文档、电子表格与多维表格协同读写服务",
+    "ecosystem": "bundled",
+    "pkg": "feishu-cloud-docs-core",
+    "version": "0.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/feishu-cloud-docs-core@0.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

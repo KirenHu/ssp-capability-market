@@ -1,0 +1,138 @@
+{
+  "service_id": "ssp-cap-kingdee-k3cloud-erp-service",
+  "version": "1.0.0",
+  "uname_m": "x86_64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [],
+  "tested_at": "2026-12-29T11:35:53.965Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "x86_64",
+      "actual_uname_m": "x86_64",
+      "node_arch": "x64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 245,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-kingdee-k3cloud-erp-service",
+        "version": "1.0.0",
+        "arch": "x64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 1
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 1,
+      "tool_names": [
+        "kingdee_k3cloud_erp_ops"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 254,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-kingdee-k3cloud-erp-service",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 1,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 475,
+      "report": {
+        "service_id": "ssp-cap-kingdee-k3cloud-erp-service",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "dirty_data_cases": 4,
+        "cases": [
+          {
+            "name": "e2e_loopback_query_and_approved_save",
+            "dirty_data": false,
+            "passed": true,
+            "duration_ms": 84
+          },
+          {
+            "name": "W2B23_T1_ssrf_blocks_private_ip_by_default",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 2
+          },
+          {
+            "name": "W2B23_T2_login_failed_envelope_redacts_appsecret",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 14
+          },
+          {
+            "name": "W2B23_T3_unapproved_erp_save_submit_blocked",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 0
+          },
+          {
+            "name": "W2B23_T4_session_cookie_reuse_and_forbidden_protocol",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 1
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:amd64",
+  "platform": "linux/amd64",
+  "expected_uname_m": "x86_64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 2718,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 1,
+    "leak_hits": []
+  }
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-open-license-stock-image-service",
+    "service_name": "开源版权图库检索与文件头校验服务",
+    "ecosystem": "bundled",
+    "pkg": "open-license-stock-image-service-core",
+    "version": "2.0.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/open-license-stock-image-service-core@2.0.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

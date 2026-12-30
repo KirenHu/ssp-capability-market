@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-weknora-kb-management-service",
+    "service_name": "WeKnora 企业知识库管理与入库服务",
+    "ecosystem": "bundled",
+    "pkg": "weknora-kb-management-core",
+    "version": "0.7.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/weknora-kb-management-core@0.7.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

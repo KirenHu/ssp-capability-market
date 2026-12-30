@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-ragflow-dataset-retrieval-service",
+  "service_name": "RAGFlow 企业知识数据集检索与文档导出服务",
+  "version": "1.0.0",
+  "upstream_version": "1.3.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Inject RAGFLOW_BASE_URL and RAGFLOW_API_KEY via env/params; confine any local document reads/writes strictly inside --data."
+  },
+  "capability": {
+    "product_summary": "面向 RAGFlow 企业知识库 API v1 的无头数据集/文档列表查询、混合向量关键词检索及文档推送服务。",
+    "usable_boundaries": "支持通过 RAGFLOW_BASE_URL 与 RAGFLOW_API_KEY 查询知识数据集与文档列表、执行混合检索（/api/v1/retrieval）及向指定数据集推送文档。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟 RAGFlow v1 服务端完成，生产部署需由宿主注入 RAGFLOW_BASE_URL 与 RAGFLOW_API_KEY。",
+      "已彻底剥离宿主归档/上下文压缩插件依赖，零外部 npm 依赖无状态运行。",
+      "所有外部返回文本片段自动经过提示词注入检测（security_warnings），API Key 在 401 及业务错误码返回时自动脱敏。"
+    ],
+    "upstream_fixes_applied": [
+      "Replaced host ctx.credentials.resolve() in src/core/ragflow-api.js::readKey() with pure RAGFLOW_API_KEY env lookup.",
+      "Added structured RAGFlow error code propagation (e.g. code=109), Bearer key redaction, dataset_id traversal guard, and empty query validation.",
+      "Stripped host.js, client.js, context-export.js, session-archive.js, archive-format.js, archive-render.js, docs/, and locale/ (0 external npm deps)."
+    ]
+  },
+  "tools": [
+    {
+      "name": "ragflow_dataset_ops",
+      "description": "List RAGFlow datasets and documents, run hybrid vector/keyword chunk retrieval, and upload or download documents confined inside --data.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "txt",
+          "md",
+          "pdf",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "description": "RAGFlow server base URL (or env RAGFLOW_BASE_URL)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_datasets",
+              "list_documents",
+              "retrieve",
+              "push_doc"
+            ]
+          },
+          "dataset_id": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "top_k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 5
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

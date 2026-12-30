@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-biomedical-evidence-verifier",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Deterministic biomedical literature, clinical trial, GEO/SRA, UniProt, and US patent evidence verifier with durable audit ledger.",
+  "license": "MIT",
+  "bin": {
+    "ssp-cap-biomedical-evidence-verifier": "bin/cli.mjs",
+    "ssp-cap-biomedical-evidence-verifier-mcp": "bin/mcp.mjs"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-siyuan-knowledge-archive-service",
+  "service_name": "思源笔记知识库读写与结构化归档服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.1",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P2",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Binds SiYuan archive config & per-notebook ACL strictly inside <dataDir>/siyuan-archive/config.json, injects SIYUAN_BASE_URL and SIYUAN_TOKEN via env, escapes SQL queries, enforces per-notebook ACL + approved:true on archive writes, and redacts SIYUAN_TOKEN from errors."
+  },
+  "capability": {
+    "product_summary": "面向思源笔记（SiYuan）内核 API 的知识库列表、转义 SQL 块检索、Markdown 导出及逐笔记本权限控制归档服务。",
+    "usable_boundaries": "支持笔记本查询、防注入 SQL 块搜索、文档正文导出、租户隔离逐笔记本读写权限持久化及审批门禁文档归档。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "思源接口统一返回 HTTP 200，本服务严格以响应体 code === 0 判成功，非 0 一律返回脱敏错误。",
+      "归档写入需同时满足笔记本具备写权限（w: true）及显式 approved: true。"
+    ],
+    "upstream_fixes_applied": [
+      "Removed host-home default config lookup and legacy plugin webServer/tools mount from lib/index.js; bound config strictly to <dataDir>/siyuan-archive/config.json.",
+      "Stripped lib/client.js React UI and scrubbed all legacy host tokens across lib/index.js.",
+      "Added SIYUAN_TOKEN redaction on SiYuanError, SQL single-quote escaping via sqlEscape(), and combined per-notebook ACL + approved:true write gate."
+    ]
+  },
+  "tools": [
+    {
+      "name": "siyuan_knowledge_archive_ops",
+      "description": "List SiYuan notebooks, search blocks via SQL, read document Markdown, and archive structured notes with per-notebook permission enforcement.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "md",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "description": "SiYuan kernel URL (or env SIYUAN_BASE_URL)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_notebooks",
+              "search_blocks",
+              "read_doc",
+              "archive_doc",
+              "set_permissions"
+            ]
+          },
+          "notebook_id": {
+            "type": "string"
+          },
+          "doc_id": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "markdown": {
+            "type": "string"
+          },
+          "permissions": {
+            "type": "object"
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

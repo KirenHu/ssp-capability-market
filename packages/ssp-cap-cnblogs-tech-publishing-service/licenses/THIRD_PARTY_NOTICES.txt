@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-cnblogs-tech-publishing-service
+Service Name: 博客园技术内容发布与素材管理服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] cnblogs-tech-publishing-service-core@0.2.0 | SPDX: MIT | License: licenses/deps/cnblogs-tech-publishing-service-core@0.2.0-LICENSE | Status: GREEN_PERMISSIVE

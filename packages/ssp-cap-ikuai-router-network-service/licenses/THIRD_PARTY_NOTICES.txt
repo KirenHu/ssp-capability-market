@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-ikuai-router-network-service
+Service Name: 爱快企业路由器网络状态与配置服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] ikuai-router-network-service-core@0.1.1 | SPDX: MIT | License: licenses/deps/ikuai-router-network-service-core@0.1.1-LICENSE | Status: GREEN_PERMISSIVE

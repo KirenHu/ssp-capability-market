@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-influxdb2-timeseries-gateway",
+    "service_name": "InfluxDB时序数据库查询与写入服务",
+    "ecosystem": "bundled",
+    "pkg": "influxdb2-timeseries-gateway-core",
+    "version": "1.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/influxdb2-timeseries-gateway-core@1.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

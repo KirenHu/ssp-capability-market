@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-multi-rdbms-explorer",
+  "version": "1.0.0",
+  "description": "Compliance-hardened read-only multi-RDBMS schema explorer, data profiler, relationship inferrer, and guarded SQL query engine (SQLite built-in + optional MySQL/SQLServer; Oracle & Postgres removed per R1 compliance).",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-multi-rdbms-explorer": "./bin/cli.mjs",
+    "ssp-multi-rdbms-explorer-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

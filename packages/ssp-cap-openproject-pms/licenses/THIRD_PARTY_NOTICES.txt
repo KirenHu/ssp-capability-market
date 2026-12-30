@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-openproject-pms
+Service Name: OpenProject 项目管理、工作包、工时与成员全量 API 服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] openproject-pms-core@1.1.0 | SPDX: MIT | License: licenses/deps/openproject-pms-core@1.1.0-LICENSE | Status: GREEN_PERMISSIVE

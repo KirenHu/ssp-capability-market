@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-llm-inference-endpoint-deployer
+Service Name: AI 推理服务容器部署与自动降级运维引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] llm-inference-endpoint-deployer-core@0.1.7 | SPDX: MIT | License: licenses/deps/llm-inference-endpoint-deployer-core@0.1.7-LICENSE | Status: GREEN_PERMISSIVE

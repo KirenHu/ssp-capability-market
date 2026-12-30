@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-mineru-doc-ocr-parser
+Service Name: MinerU 复杂文档版面解析与公式表格 OCR 服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] mineru-doc-ocr-parser-core@0.1.22 | SPDX: MIT | License: licenses/deps/mineru-doc-ocr-parser-core@0.1.22-LICENSE | Status: GREEN_PERMISSIVE

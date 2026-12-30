@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-ai-video-generation-service",
+  "service_name": "多厂商 AI 文生与图生视频生成服务",
+  "version": "1.0.0",
+  "upstream_version": "0.2.4",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "MEDIA_IMAGE_AUDIO_VIDEO_SUBTITLE",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Inject provider API keys (DASHSCOPE_API_KEY / ARK_API_KEY / GEMINI_API_KEY / OPENAI_API_KEY) via env; confine source_image_path and out_path strictly inside --data with approved=true billing gate."
+  },
+  "capability": {
+    "product_summary": "面向 DashScope、火山方舟、Google Veo 与 OpenAI 的无头多厂商 AI 文生/图生视频任务提交、异步状态轮询与安全落盘服务。",
+    "usable_boundaries": "支持可配置厂商端点（https 或本地回环地址）、参考图魔数与沙箱路径校验、显式审批门控计费提交、任务轮询及 MP4 结果安全下载至 --data。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "不含桌面端设置页面与画廊预览 UI；计费类 submit_video 强制要求 approved=true 方可调用远端厂商接口。",
+      "生产使用需由宿主按厂商注入对应 API Key 环境变量。"
+    ],
+    "upstream_fixes_applied": [
+      "Removed host SDK imports, schema builder, and web route registration from lib/index.js to create a zero-dependency pure ESM multi-provider client.",
+      "Added explicit approved=true cost gate before video submission, API key redaction on HTTP errors, and strict --data confinement for reference images and downloaded MP4 outputs.",
+      "Scrubbed all host identifiers across lib/{index,reference-image,shared}.js."
+    ]
+  },
+  "tools": [
+    {
+      "name": "ai_video_generate_and_poll",
+      "description": "Submit text-to-video or image-to-video generation jobs across DashScope/Volcengine/Google/OpenAI providers, poll job status, and save output MP4 strictly inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "provider",
+          "action"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "dashscope",
+              "volcengine",
+              "google",
+              "openai"
+            ]
+          },
+          "endpoint_base": {
+            "type": "string",
+            "description": "Optional provider API base URL override"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "submit_video",
+              "poll_task",
+              "validate_reference_image"
+            ]
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "source_image_path": {
+            "type": "string",
+            "description": "Optional relative path inside --data"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "out_path": {
+            "type": "string"
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "provider",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "png",
+          "jpg",
+          "webp",
+          "json"
+        ],
+        "produced_formats": [
+          "mp4",
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

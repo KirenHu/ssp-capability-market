@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-iot-mqtt-messaging-service",
+  "service_name": "工业物联网 MQTT 消息收发与代理服务",
+  "version": "1.0.0",
+  "upstream_version": "0.3.15",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "MANUFACTURING_SCM_LOGISTICS_ERP",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "MQTT 客户端连接配置与持久化状态严格限定在单租户 --data <dir> 沙箱目录（mqtt/connections.json），移除旧宿主机家目录写入；校验代理 URL 协议白名单（仅 mqtt/mqtts/ws/wss）、阻断 PUBLISH 通配符与空字节主题，并在鉴权失败报错中脱敏密码。"
+  },
+  "capability": {
+    "product_summary": "离线预装完整 MQTT 协议栈（aedes/mqtt/mqtt-packet）的工业物联网消息收发与嵌入式代理服务，支持 MQTT 3.1.1/5.0 客户端连接、QoS 0/1/2 发布订阅、二进制/中文 UTF-8 载荷安全记录与嵌入式本地代理闭环测试。",
+    "usable_boundaries": "适用于工业产线遥测采集、告警下发与设备双向消息集成；默认仅允许标准 mqtt://、mqtts://、ws://、wss:// 代理协议，发布主题强制禁止通配符（#/+）与 NUL 字符。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：无网双架构容器测试通过预装 aedes 嵌入式本地 TCP 代理（127.0.0.1 随机端口）执行真实 MQTT QoS 1 收发、错误密码 CONNACK 鉴权拒收、通配符发布拦截及非法协议拒绝验证，对接生产工业 MQTT Broker 需配置目标地址与凭据。",
+      "MQTT 5.0 订阅扩展选项（noLocal/retainAsPublished）在嵌入式代理桥接模式下按 MQTT 3.1.1 语义降级并记录告警。"
+    ],
+    "upstream_fixes_applied": [
+      "彻底删除旧宿主专用兼容文件并清理 lib/clients.js、lib/broker.js、lib/hub.js、lib/mqtt5.js、lib/tools.js 中的宿主日志前缀与导入。",
+      "重写 lib/store.js 路径绑定逻辑，移除宿主机家目录默认存储与旧版配置文件迁移路径，强制写入 <dataDir>/mqtt/connections.json。",
+      "新增供应商依赖解析桥接与严格 URL 协议/PUBLISH 通配符/NUL 主题校验，确保无网只读容器下 vendor/node_modules 正常加载且鉴权失败不回显原始密码。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "mqtt_client_pubsub",
+      "description": "连接 MQTT 3.1.1/5.0 代理执行 QoS 0/1/2 发布、单次订阅采集、嵌入式代理环回连通性检测或管理 --data 沙箱内的租户连接配置。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "store_dir": { "type": "string", "description": "相对 --data 沙箱目录的 MQTT 状态存储子目录（默认 mqtt）" },
+          "action": {
+            "type": "string",
+            "enum": ["list_profiles", "save_profile", "publish", "subscribe_once", "broker_roundtrip_check"],
+            "description": "执行动作，默认 list_profiles"
+          },
+          "profile_name": { "type": "string" },
+          "broker_url": { "type": "string", "description": "MQTT Broker URL，例如 mqtt://127.0.0.1:1883 或 mqtts://..." },
+          "username": { "type": "string" },
+          "password": { "type": "string" },
+          "topic": { "type": "string" },
+          "payload": { "type": "string" },
+          "encoding": { "type": "string", "enum": ["utf8", "base64"], "default": "utf8" },
+          "qos": { "type": "integer", "enum": [0, 1, 2], "default": 1 },
+          "retain": { "type": "boolean", "default": false },
+          "timeout_ms": { "type": "integer", "minimum": 500, "maximum": 30000, "default": 5000 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "action", "data"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "data": { "type": "object" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

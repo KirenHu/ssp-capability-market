@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-openproject-pms",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenProject 项目管理、工作包、工时与成员全量 API 服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-openproject-pms": "./bin/cli.mjs"
+  }
+}

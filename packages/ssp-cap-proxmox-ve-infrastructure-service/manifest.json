@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-proxmox-ve-infrastructure-service",
+  "service_name": "Proxmox VE 虚拟化集群运维服务",
+  "version": "1.0.0",
+  "upstream_version": "0.2.3",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态 Proxmox VE 运维服务，所有写操作（POST/PUT/DELETE 与存储上传）强制要求显式 approved=true 审批门禁，ISO/模板上传文件严格限定在租户 --data <dir> 沙箱目录内，拒绝内嵌凭据 URL 与路径穿越注入，所有错误自动脱敏 PVEAPIToken。"
+  },
+  "capability": {
+    "product_summary": "面向 Proxmox VE 虚拟化基础设施集群的无状态 REST API 与镜像上传服务，支持集群资源总览、节点状态、QEMU 虚拟机与 LXC 容器查询及受审批保护的运维操作（如重启、配置变更、ISO/容器模板上传），内置 8MB 响应限流、响应敏感字段递归脱敏与 HTML 错误页安全解析。",
+    "usable_boundaries": "适用于启用标准 /api2/json REST API 并配置 PVEAPIToken 的 Proxmox VE 集群；所有非 GET 请求和上传动作必须显式传入 approved=true，镜像上传文件须位于租户 --data 沙箱目录内。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：当前离线双架构容器验收基于 127.0.0.1 本地模拟 Proxmox VE /api2/json HTTP 服务完成，连接真实 PVE 集群时需由调用方注入 PVE_BASE_URL 与 PVE_API_TOKEN。",
+      "自签名证书场景需按需显式设置 allow_insecure_tls=true，默认开启严格 TLS 证书校验。",
+      "单次 API 响应硬上限为 8MB，超出上限将主动断开并返回 E_RESPONSE_TOO_LARGE。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离单文件入口顶部宿主 Schema 与工具注册框架依赖，抽离纯净零依赖 PVE2 HTTP 与 Multipart 上传引擎（src/core/pve.mjs）。",
+      "强化写操作安全门禁：所有 POST/PUT/DELETE 及存储上传均须显式传入 approved=true，否则本地直接拦截返回 E_APPROVAL_REQUIRED。",
+      "加固 api_path 校验与 storage upload 沙箱路径解析，拦截路径穿越及宿主机系统路径；统一对 401/502 非 JSON HTML 错误响应执行 PVEAPIToken 脱敏与结构化封装。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "pve_api_call",
+      "description": "Invoke Proxmox VE /api2/json/* endpoints (nodes, qemu VMs, lxc containers, cluster resources, storage) with PVEAPIToken auth and mandatory approval guard on mutating calls.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "description": "PVE server origin (or env PVE_BASE_URL)"
+          },
+          "method": {
+            "type": "string",
+            "enum": ["GET", "POST", "PUT", "DELETE"],
+            "default": "GET"
+          },
+          "api_path": {
+            "type": "string",
+            "description": "PVE2 path starting with /, e.g., /nodes or /cluster/resources"
+          },
+          "params": {
+            "type": "object"
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false,
+            "description": "Required true for POST/PUT/DELETE"
+          },
+          "allow_insecure_tls": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "status", "data"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "status": { "type": "integer" },
+          "data": { "type": ["object", "array", "string", "null"] },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json"]
+      }
+    },
+    {
+      "name": "pve_storage_upload",
+      "description": "Upload an ISO or container template file located strictly inside --data to a Proxmox VE storage node via multipart form upload.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["node", "storage", "content", "file_path", "approved"],
+        "properties": {
+          "base_url": { "type": "string" },
+          "node": { "type": "string" },
+          "storage": { "type": "string" },
+          "content": { "type": "string", "enum": ["iso", "vztmpl"] },
+          "file_path": { "type": "string", "description": "Relative path inside --data" },
+          "approved": { "type": "boolean" },
+          "allow_insecure_tls": { "type": "boolean", "default": false }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "upid"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "upid": { "type": "string" },
+          "status": { "type": "integer" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["iso", "tar.gz", "zst"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

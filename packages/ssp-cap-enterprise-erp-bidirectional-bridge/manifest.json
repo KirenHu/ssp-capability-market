@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-enterprise-erp-bidirectional-bridge",
+  "service_name": "企业 ERP 双向集成服务（Odoo/HTTP 网关与审批回写）",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "MANUFACTURING_SCM_LOGISTICS_ERP",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "单租户状态隔离 ERP 桥接服务，所有入站/出站幂等 JSONL 账本与密钥文件严格限定在 <dataDir>/erp-bridge/ 沙箱内；默认开启私有网络 SSRF 防护，禁用 mock 适配器并强制审批后方可提交回写。"
+  },
+  "capability": {
+    "product_summary": "零外部依赖的企业 ERP 双向集成网关，支持 Odoo JSON-RPC 2.0 与自定义 HTTP Gateway 两种生产适配器，提供白名单实体查询、草稿创建、审批门禁提交（approved=true）、JSONL 幂等事件账本去重与 32 字符强 HMAC 密钥校验。",
+    "usable_boundaries": "适用于对接企业 Odoo 或 REST HTTP Gateway 包装的 ERP 系统；生产环境默认关闭私有网络访问（私有化内网需显式开启 allow_private_network=true），且禁止使用已剥离的 mock 适配器。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：无网双架构容器测试通过 127.0.0.1 回环模拟 Odoo JSON-RPC 2.0 与 HTTP Gateway 服务端验证实体白名单、幂等账本、审批拦截与密钥脱敏，生产联调需配置实际 ERP 端点与凭据。",
+      "未列入实体白名单（models/entities）的模型或字段将被本地拦截，不会向目标 ERP 发出越权请求。"
+    ],
+    "upstream_fixes_applied": [
+      "永久剥离 lib/adapters/mock.js 与宿主 lib/ingress.js，重写 lib/adapters/index.js 与 lib/config.js 禁止生产配置落回 mock 适配器并移除宿主机家目录路径与外部环境变量回退。",
+      "修复 http-gateway.js 与 odoo.js 默认硬编码 allowPrivateNetwork=true 的问题，改为默认 false 执行严格 SSRF 拦截并仅在显式配置时开放内网访问。",
+      "全面清理 outbox/tools/config/secrets 中的外部宿主标识与请求头前缀，新增提交回写 approved=true 硬门禁与异常密钥脱敏。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "erp_bridge_query_and_draft",
+      "description": "通过 Odoo JSON-RPC 或 HTTP Gateway 执行白名单实体查询（query/get）、草稿创建（create_draft）、审批后提交（commit，须 approved=true）、幂等入站事件入账（ingest_event）或本地状态查询（status）。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "adapter": { "type": "string", "description": "ERP 适配器类型（http-gateway 或 odoo；禁止 mock）" },
+          "endpoint_url": { "type": "string" },
+          "action": {
+            "type": "string",
+            "enum": ["status", "health", "query", "get", "create_draft", "commit", "ingest_event"],
+            "description": "执行动作，默认 status"
+          },
+          "entity": { "type": "string" },
+          "record_id": { "type": ["string", "integer"] },
+          "draft_id": { "type": ["string", "integer"] },
+          "delivery_id": { "type": "string" },
+          "filter": { "type": "object" },
+          "payload": { "type": "object" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 500 },
+          "db": { "type": "string" },
+          "username": { "type": "string" },
+          "password_ref": { "type": "string" },
+          "auth_ref": { "type": "string" },
+          "secret_ref": { "type": "string" },
+          "allow_private_network": { "type": "boolean", "default": false },
+          "approved": { "type": "boolean", "default": false },
+          "timeout_ms": { "type": "integer", "minimum": 1000, "maximum": 120000 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "adapter": { "type": "string" },
+          "action": { "type": "string" },
+          "result": {},
+          "deduplicated": { "type": "boolean" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["json", "jsonl"],
+        "produced_formats": ["json", "jsonl"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

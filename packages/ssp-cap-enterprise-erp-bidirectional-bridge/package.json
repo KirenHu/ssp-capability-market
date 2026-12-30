@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-enterprise-erp-bidirectional-bridge",
+  "version": "1.0.0",
+  "description": "Zero-dependency headless enterprise ERP bidirectional bridge (Odoo JSON-RPC 2.0 and HTTP Gateway) with idempotent JSONL ledgers, HMAC secrets, SSRF guard, and approval-gated commits.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-enterprise-erp-bridge": "./bin/cli.mjs",
+    "ssp-enterprise-erp-bridge-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

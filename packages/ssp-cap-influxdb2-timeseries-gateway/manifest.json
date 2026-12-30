@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-influxdb2-timeseries-gateway",
+  "service_name": "InfluxDB时序数据库查询与写入服务",
+  "version": "1.0.0",
+  "upstream_version": "1.1.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "SQL_DATABASE_BI_ANALYTICS",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "外部时序库客户端，连接配置 JSON 严格限定从租户 --data <dir> 沙箱内读取，认证 Token 仅由命名环境变量（tokenEnv）注入并在异常中脱敏，默认禁止写入（allowWrite=false）。"
+  },
+  "capability": {
+    "product_summary": "零外部依赖的 InfluxDB 2.x 时序数据库查询、Schema 探查（buckets/measurements/fields/tags/tagValues）、Flux 语法分析与受控 Line Protocol 写入服务，内置 Flux 字符串防注入转义、多表注解 CSV 安全解析（含 maxRows 封顶）与双重写入保护（allowWrite + approved）。",
+    "usable_boundaries": "适用于对接 InfluxDB 2.x HTTP `/api/v2/*` 接口；连接信息通过 `<dataDir>/influx-config.json` 配置且 Token 经由环境变量注入，写入操作须同时满足租户配置 `allowWrite: true` 与调用参数 `approved: true`。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：无网双架构容器测试通过 127.0.0.1 回环模拟 InfluxDB 2.x 服务端验证 Flux 查询、Schema 探查、写保护拦截、Token 脱敏与多表 CSV 截断，生产联调需配置企业 InfluxDB 2.x 地址与 Token 环境变量。",
+      "不支持 InfluxDB 1.x InfluxQL 协议，仅支持 InfluxDB 2.x Flux 与 Line Protocol v2 接口。"
+    ],
+    "upstream_fixes_applied": [
+      "重命名 mcp-server.mjs 中 SERVER_INFO.name 为 ssp-cap-influxdb2-timeseries-gateway 并清理全部宿主注释与环境变量名。",
+      "修复原版 fluxString() 漏转义换行符（\\n/\\r）、制表符与空字节导致的 Flux 查询字符串逃逸隐患。",
+      "将配置文件加载严格约束于租户 --data 沙箱内并拦截路径穿越与逃逸符号链接，同时为写入操作叠加 allowWrite=true 与 approved=true 双重门禁及异常 Token 脱敏。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "influxdb2_query_and_schema",
+      "description": "查询 InfluxDB 2.x 元数据（buckets/measurements/fields/tags/tagValues）、执行 Flux 查询（query）、校验 Flux 语法（analyze）或查询本地连接配置状态（status）。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "config_path": { "type": "string", "description": "相对 --data 沙箱目录的连接配置 JSON 文件或目录路径" },
+          "connection": { "type": "string", "description": "连接 ID（默认使用配置中的 default 连接）" },
+          "action": {
+            "type": "string",
+            "enum": ["status", "buckets", "measurements", "fields", "tags", "tagValues", "query", "analyze"],
+            "description": "操作类型，默认 status"
+          },
+          "org": { "type": "string" },
+          "bucket": { "type": "string" },
+          "measurement": { "type": "string" },
+          "tag": { "type": "string" },
+          "flux": { "type": "string" },
+          "max_rows": { "type": "integer", "minimum": 1, "maximum": 2000 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "result": {},
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json"]
+      }
+    },
+    {
+      "name": "influxdb2_write_line_protocol",
+      "description": "向 InfluxDB 2.x 写入 Line Protocol 时序数据点；仅当租户配置开启 allowWrite=true 且显式传入 approved=true 时放行。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["bucket", "lines"],
+        "properties": {
+          "config_path": { "type": "string" },
+          "connection": { "type": "string" },
+          "org": { "type": "string" },
+          "bucket": { "type": "string" },
+          "precision": { "type": "string", "enum": ["ns", "us", "ms", "s"], "default": "ns" },
+          "lines": { "type": "string" },
+          "approved": { "type": "boolean", "default": false }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "result": { "type": "object" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["json", "txt"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

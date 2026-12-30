@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-lcsc-electronic-bom-sourcing-service
+Service Name: 立创商城电子元器件选型与 BOM 成本核验服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] lcsc-electronic-bom-sourcing-service-core@0.6.0 | SPDX: MIT | License: licenses/deps/lcsc-electronic-bom-sourcing-service-core@0.6.0-LICENSE | Status: GREEN_PERMISSIVE

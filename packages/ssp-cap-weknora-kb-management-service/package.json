@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-weknora-kb-management-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "WeKnora 企业知识库管理与入库服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-weknora-kb-management-service": "./bin/cli.mjs"
+  }
+}

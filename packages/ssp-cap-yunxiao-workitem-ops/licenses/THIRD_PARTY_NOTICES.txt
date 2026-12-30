@@ -1,0 +1,12 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-yunxiao-workitem-ops
+Service Name: 阿里云云效 DevOps 缺陷与工作项查询、流转及更新服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 2 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] yunxiao-workitem-ops-core@0.1.0 | SPDX: MIT | License: licenses/deps/yunxiao-workitem-ops-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] yaml@2.9.1 | SPDX: ISC | License: licenses/deps/yaml@2.9.1-LICENSE | Status: GREEN_PERMISSIVE

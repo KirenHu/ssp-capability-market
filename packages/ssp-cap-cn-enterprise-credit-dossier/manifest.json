@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-cn-enterprise-credit-dossier",
+  "service_name": "中国企业工商与 11 维风险尽调查询服务",
+  "version": "1.0.0",
+  "upstream_version": "2.1.2",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "LEGAL_CONTRACT_COMPLIANCE",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Stateless Riskbird/Fengniao HTTP client with in-memory TTL cache namespaced by API key fingerprint; RISKBIRD_API_KEY / FENGNIAO_API_KEY injected strictly via env/params."
+  },
+  "capability": {
+    "product_summary": "面向中国企业的无头工商主体检索与 11 维股权、高管、投资变更及司法经营风险尽调报告服务。",
+    "usable_boundaries": "支持企业名称/信用代码模糊检索、11 个标准工商与司法风险维度查询、按 Key 指纹隔离的内存 TTL 缓存及结构化尽调报告渲染。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "不含桌面端 113KB React 查询卡片与宿主凭据存储，凭据需通过环境变量注入。",
+      "生产查询消耗企业风鸟 API 额度，失败请求不自动重试以免重复扣费。"
+    ],
+    "upstream_fixes_applied": [
+      "Replaced host ctx.credentials lookup in src/host/credentials.js with pure env/param lookup (RISKBIRD_API_KEY / FENGNIAO_API_KEY) and scrubbed host UI references.",
+      "Scrubbed host plugin IDs and comments in src/shared/constants.js, src/host/config.js, and src/host/fengniao-client.js.",
+      "Added strict Object.hasOwn(DIMENSIONS, ...) validation against prototype pollution and prompt-injection scanning on untrusted enterprise descriptions."
+    ]
+  },
+  "tools": [
+    {
+      "name": "cn_enterprise_credit_dossier",
+      "description": "Search Chinese enterprises by name/USCC, query Riskbird credit/litigation/equity dimensions, and render structured due-diligence dossiers.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "description": "Optional Riskbird API base URL override"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "search_company",
+              "query_dimension",
+              "build_dossier"
+            ]
+          },
+          "keyword": {
+            "type": "string"
+          },
+          "credit_code": {
+            "type": "string"
+          },
+          "dimension": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string"
+            ]
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json",
+          "md"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

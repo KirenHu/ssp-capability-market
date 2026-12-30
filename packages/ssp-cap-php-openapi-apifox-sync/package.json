@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-php-openapi-apifox-sync",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-php-openapi-apifox-sync": "./bin/cli.mjs",
+    "ssp-cap-php-openapi-apifox-sync-mcp": "./bin/mcp.mjs"
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-open-license-stock-image-service",
+  "service_name": "开源版权图库检索与文件头校验服务",
+  "version": "1.0.0",
+  "upstream_version": "2.0.2",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P2",
+  "enterprise_domain": "MARKETING_CONTENT_POSTER_DESIGN",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Confines all downloaded image files strictly inside --data via sandbox.resolve, enforces SSRF blocking against cloud metadata (169.254.169.254) and private IPs, and verifies binary image magic headers via sniffImage before saving."
+  },
+  "capability": {
+    "product_summary": "面向 Wikimedia Commons 与 Openverse 开源版权图库的零依赖图库检索、CC 许可元数据提取与魔数校验下载服务。",
+    "usable_boundaries": "支持开源版权图片检索（保留 CC0/CC-BY 许可与作者署名元数据）以及防 SSRF、防 HTML 伪装、严格隔离在 --data 内的二进制图像校验下载。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "默认拒绝一切内网与云元数据地址（如 169.254.169.254）下载请求，仅本地模拟测试时允许显式开启 127.0.0.1 回环。",
+      "下载时强制执行二进制文件头魔数校验，HTML/错误页伪装的图像链接会被拒绝且不落盘。"
+    ],
+    "upstream_fixes_applied": [
+      "Stripped lib/index.js host wrapper and exposed configurable WIKIMEDIA_API_BASE / OPENVERSE_API_BASE overrides in image-scout.mjs.",
+      "Confined all image downloads strictly inside --data via tenant sandbox and enforced binary magic-header verification via sniffImage().",
+      "Hard-blocked 169.254.169.254 cloud metadata and non-public hosts against SSRF (allowing 127.0.0.1 only when allow_loopback_mock=true)."
+    ]
+  },
+  "tools": [
+    {
+      "name": "open_license_image_scout",
+      "description": "Search Wikimedia Commons and Openverse for open-license images with explicit SPDX/CC license metadata and download validated images strictly inside --data.",
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json",
+          "png",
+          "jpg",
+          "webp"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "search",
+              "download"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "wikimedia",
+              "openverse"
+            ],
+            "default": "wikimedia"
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "default": 5
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "out_path": {
+            "type": "string",
+            "description": "Relative path inside --data"
+          },
+          "endpoint_overrides": {
+            "type": "object"
+          },
+          "allow_loopback_mock": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

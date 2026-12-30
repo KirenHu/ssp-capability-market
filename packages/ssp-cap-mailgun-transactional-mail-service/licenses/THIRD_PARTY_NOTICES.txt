@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-mailgun-transactional-mail-service
+Service Name: Mailgun 事务邮件投递与追踪分析服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] mailgun-transactional-mail-service-core@0.1.8 | SPDX: MIT | License: licenses/deps/mailgun-transactional-mail-service-core@0.1.8-LICENSE | Status: GREEN_PERMISSIVE

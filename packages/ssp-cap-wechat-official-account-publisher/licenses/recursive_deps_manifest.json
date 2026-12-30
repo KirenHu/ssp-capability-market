@@ -1,0 +1,24 @@
+[
+  {
+    "service_id": "ssp-cap-wechat-official-account-publisher",
+    "service_name": "微信公众号排版与图文发布服务",
+    "ecosystem": "bundled",
+    "pkg": "wechat-official-account-publisher-core",
+    "version": "0.1.6",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/wechat-official-account-publisher-core@0.1.6-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-wechat-official-account-publisher",
+    "service_name": "微信公众号排版与图文发布服务",
+    "ecosystem": "PyPI",
+    "pkg": "pillow",
+    "version": "13.0.0",
+    "spdx": "MIT-CMU",
+    "license_rel_path": "licenses/deps/pillow@13.0.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

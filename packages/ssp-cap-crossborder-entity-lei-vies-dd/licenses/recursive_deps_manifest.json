@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-crossborder-entity-lei-vies-dd",
+    "service_name": "跨境交易对手 GLEIF LEI 与欧盟 VIES 税号核验服务",
+    "ecosystem": "bundled",
+    "pkg": "crossborder-entity-lei-vies-dd-core",
+    "version": "0.0.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/crossborder-entity-lei-vies-dd-core@0.0.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

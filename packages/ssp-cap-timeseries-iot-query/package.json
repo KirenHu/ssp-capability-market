@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-timeseries-iot-query",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "时序数据库（IoT/工业监控）多引擎查询与仪表板编排服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-timeseries-iot-query": "./bin/cli.mjs"
+  }
+}

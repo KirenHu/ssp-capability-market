@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-cnblogs-tech-publishing-service",
+  "service_name": "博客园技术内容发布与素材管理服务",
+  "version": "1.0.0",
+  "upstream_version": "0.2.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P2",
+  "enterprise_domain": "MARKETING_CONTENT_POSTER_DESIGN",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Confines state.json and Markdown/image inputs strictly inside --data (<dataDir>/cnblogs-state), removes host-home config/state fallbacks and process.cwd() reads, redacts CNBLOGS_ACCESS_TOKEN on errors, and gates save_post with approved:true."
+  },
+  "capability": {
+    "product_summary": "面向博客园（CNBlogs）技术内容发布的零依赖账号校验、博文检索、YAML Frontmatter 解析与审批门禁发布服务。",
+    "usable_boundaries": "支持租户隔离 Markdown 源文件与 Frontmatter 解析、账号与博文查询以及显式 approved:true 门禁控制的草稿/发布提交。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "禁用宿主机主目录状态路径探测，状态与 Markdown 输入路径均严格限定在租户 --data 目录内。",
+      "保存或发布博文默认拦截，须显式传入 approved: true。"
+    ],
+    "upstream_fixes_applied": [
+      "Kept only the 8 pure lib/types/* core modules and stripped host/MCP wrappers, eliminating all 4 upstream npm deps (0 external npm deps).",
+      "Removed @deepseek-ai/schemastery and host-home directory fallbacks from lib/types/config.js; bound stateDir strictly inside --data.",
+      "Removed process.cwd() default from lib/types/posts.js, added CNBLOGS_ACCESS_TOKEN support & error redaction, and enforced approved:true on save_post."
+    ]
+  },
+  "tools": [
+    {
+      "name": "cnblogs_tech_publishing_ops",
+      "description": "Query CNBlogs account/blog posts, parse Markdown frontmatter, and execute approval-gated post draft/publish operations via CNBlogs OpenAPI.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "md",
+          "json",
+          "png"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "api_base": {
+            "type": "string",
+            "description": "Optional CNBlogs API base URL override"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "account_info",
+              "list_posts",
+              "get_post",
+              "parse_frontmatter",
+              "save_post"
+            ]
+          },
+          "post_id": {
+            "type": "integer"
+          },
+          "markdown_path": {
+            "type": "string",
+            "description": "Relative path inside --data"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "is_published": {
+            "type": "boolean",
+            "default": false
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

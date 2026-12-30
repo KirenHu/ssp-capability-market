@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-algorithm-problem-judge",
+  "service_name": "算法题库构造、数据压测、本地评测与 OJ 打包发布引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.8.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "VERTICAL_INDUSTRY_SCIENCE_EDU_MED",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.11.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Force AHO_HOME=<dataDir>/aho-home, AHO_ROOT=<dataDir>/workspace, HOME=<dataDir>; removed ~/.algohone and process.cwd() fallbacks; stripped desktop xdg-open, panel server, and self-updater."
+  },
+  "capability": {
+    "product_summary": "面向算法竞赛与教学评测的无头题库构造、数据合法性检查、本地 Python 标准库校验及 HOJ/DOMjudge 外部评测机同步服务。",
+    "usable_boundaries": "支持严格隔离在 --data 内的题目工作区状态诊断、题目元数据与测试数据校验、纯 Python 标准库无依赖评测及 HOJ/DOMjudge 接口对接。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "已永久移除桌面端 Web 面板、xdg-open 浏览器拉起及在线自更新模块，无头容器调用 panel/desktop/update 均安全拒绝。",
+      "外部 OJ 同步需由宿主提供目标 HOJ/DOMjudge 地址与凭据；默认离线测试仅连接 127.0.0.1 回环模拟 OJ 服务。"
+    ],
+    "upstream_fixes_applied": [
+      "Stripped lib/mcp.js, lib/vendor/mcp-sdk.js, lib/api/{desktop,routes,update,update-source}.js, lib/{client,index,panel,server,skill}.js, and panels/; retained lines.json, lib/vendor/markdown.js, NOTICE.md, and lib/THIRD_PARTY_LICENSES.txt.",
+      "Patched lib/api/service.js and lib/cli.js to replace stripped desktop/updater modules with headless-safe refusal stubs.",
+      "Patched lib/api/environments.js, lib/api/legacy.js, and skills/algohone/generator/legacy.py to force AHO_HOME/AHO_ROOT strictly inside --data with zero homedir fallback, and scrubbed legacy host comments."
+    ]
+  },
+  "tools": [
+    {
+      "name": "algo_problem_judge_ops",
+      "description": "Inspect algorithm problem workspace status, validate test-case data/constraints, execute local Python stdlib judging/batch-check workflows inside --data, and interact with HOJ/DOMjudge APIs.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "status",
+              "doctor",
+              "check_problem",
+              "list_environments",
+              "judge_sync"
+            ]
+          },
+          "workspace_dir": {
+            "type": "string",
+            "default": "workspace",
+            "description": "Relative path inside --data"
+          },
+          "problem_id": {
+            "type": "string"
+          },
+          "oj_base_url": {
+            "type": "string",
+            "description": "Optional HOJ/DOMjudge API URL"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "yaml",
+          "py",
+          "txt"
+        ],
+        "produced_formats": [
+          "json",
+          "zip"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

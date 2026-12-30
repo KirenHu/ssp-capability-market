@@ -1,0 +1,112 @@
+[
+  {
+    "service_id": "ssp-cap-evm-policy-wallet-signing-service",
+    "service_name": "EVM 链上钱包托管与策略门禁签名服务",
+    "ecosystem": "bundled",
+    "pkg": "evm-policy-wallet-signing-service-core",
+    "version": "0.6.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/evm-policy-wallet-signing-service-core@0.6.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-evm-policy-wallet-signing-service",
+    "service_name": "EVM 链上钱包托管与策略门禁签名服务",
+    "ecosystem": "npm",
+    "pkg": "@adraffy/ens-normalize",
+    "version": "1.11.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/adraffy__ens-normalize@1.11.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-evm-policy-wallet-signing-service",
+    "service_name": "EVM 链上钱包托管与策略门禁签名服务",
+    "ecosystem": "npm",
+    "pkg": "@noble/curves",
+    "version": "1.2.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/noble__curves@1.2.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-evm-policy-wallet-signing-service",
+    "service_name": "EVM 链上钱包托管与策略门禁签名服务",
+    "ecosystem": "npm",
+    "pkg": "@noble/hashes",
+    "version": "1.3.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/noble__hashes@1.3.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-evm-policy-wallet-signing-service",
+    "service_name": "EVM 链上钱包托管与策略门禁签名服务",
+    "ecosystem": "npm",
+    "pkg": "@types/node",
+    "version": "22.7.5",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/types__node@22.7.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-evm-policy-wallet-signing-service",
+    "service_name": "EVM 链上钱包托管与策略门禁签名服务",
+    "ecosystem": "npm",
+    "pkg": "aes-js",
+    "version": "4.0.0-beta.5",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/aes-js@4.0.0-beta.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-evm-policy-wallet-signing-service",
+    "service_name": "EVM 链上钱包托管与策略门禁签名服务",
+    "ecosystem": "npm",
+    "pkg": "ethers",
+    "version": "6.18.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/ethers@6.18.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-evm-policy-wallet-signing-service",
+    "service_name": "EVM 链上钱包托管与策略门禁签名服务",
+    "ecosystem": "npm",
+    "pkg": "tslib",
+    "version": "2.7.0",
+    "spdx": "0BSD",
+    "license_rel_path": "licenses/deps/tslib@2.7.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-evm-policy-wallet-signing-service",
+    "service_name": "EVM 链上钱包托管与策略门禁签名服务",
+    "ecosystem": "npm",
+    "pkg": "undici-types",
+    "version": "6.19.8",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/undici-types@6.19.8-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-evm-policy-wallet-signing-service",
+    "service_name": "EVM 链上钱包托管与策略门禁签名服务",
+    "ecosystem": "npm",
+    "pkg": "ws",
+    "version": "8.23.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/ws@8.23.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

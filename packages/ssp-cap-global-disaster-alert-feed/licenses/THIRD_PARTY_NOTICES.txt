@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-global-disaster-alert-feed
+Service Name: 全球地震海啸与气象灾害实时预警引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] global-disaster-alert-feed-core@1.0.3 | SPDX: MIT | License: licenses/deps/global-disaster-alert-feed-core@1.0.3-LICENSE | Status: GREEN_PERMISSIVE

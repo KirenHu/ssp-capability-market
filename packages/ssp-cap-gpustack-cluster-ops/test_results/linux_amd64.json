@@ -1,0 +1,127 @@
+{
+  "service_id": "ssp-cap-gpustack-cluster-ops",
+  "version": "1.0.0",
+  "uname_m": "x86_64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [],
+  "tested_at": "2026-12-29T11:44:28.453Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "x86_64",
+      "actual_uname_m": "x86_64",
+      "node_arch": "x64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 327,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-gpustack-cluster-ops",
+        "version": "1.0.0",
+        "arch": "x64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 0
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 2,
+      "tool_names": [
+        "gpustack_cluster_inspect",
+        "gpustack_model_spec_and_deploy"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 341,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-gpustack-cluster-ops",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 2,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 2676,
+      "report": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "results": [
+          {
+            "id": "E2E_gpustack_probe_workers_models_deploy_audit",
+            "passed": true
+          },
+          {
+            "id": "W2B04_T1_api_key_redaction_and_gcm_roundtrip",
+            "passed": true
+          },
+          {
+            "id": "W2B04_T2_readonly_mutation_permission_gate",
+            "passed": true
+          },
+          {
+            "id": "W2B04_T3_oversized_response_cap",
+            "passed": true
+          },
+          {
+            "id": "W2B04_T4_invalid_backend_params_and_traversal",
+            "passed": true
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:amd64",
+  "platform": "linux/amd64",
+  "expected_uname_m": "x86_64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 5663,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 0,
+    "leak_hits": []
+  }
+}

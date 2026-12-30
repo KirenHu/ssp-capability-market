@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-siyuan-knowledge-archive-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "思源笔记知识库读写与结构化归档服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-siyuan-knowledge-archive-service": "./bin/cli.mjs"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-yunxiao-workitem-ops",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "阿里云云效 DevOps 缺陷与工作项查询、流转及更新服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-yunxiao-workitem-ops": "./bin/cli.mjs"
+  }
+}

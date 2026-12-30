@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-llm-inference-endpoint-deployer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI 推理服务容器部署与自动降级运维引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-llm-inference-endpoint-deployer": "./bin/cli.mjs"
+  }
+}

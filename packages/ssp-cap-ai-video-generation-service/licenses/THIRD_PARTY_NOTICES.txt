@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-ai-video-generation-service
+Service Name: 多厂商 AI 文生与图生视频生成服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] ai-video-generation-service-core@0.2.4 | SPDX: MIT | License: licenses/deps/ai-video-generation-service-core@0.2.4-LICENSE | Status: GREEN_PERMISSIVE

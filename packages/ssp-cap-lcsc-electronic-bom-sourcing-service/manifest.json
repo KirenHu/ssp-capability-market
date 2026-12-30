@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-lcsc-electronic-bom-sourcing-service",
+  "service_name": "立创商城电子元器件选型与 BOM 成本核验服务",
+  "version": "1.0.0",
+  "upstream_version": "0.6.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "MANUFACTURING_SCM_LOGISTICS_ERP",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "纯无头零桌面浏览器服务，所有 BOM CSV 输入与数据手册 PDF 下载输出严格限定在单租户 --data <dir> 沙箱目录内，彻底禁用 Chrome 渲染回退并拦截路径穿越、文件名分隔符与符号链接逃逸。"
+  },
+  "capability": {
+    "product_summary": "零外部依赖的电子元器件选型、BOM 多格式 CSV 阶梯价核算与数据手册 PDF 魔数校验下载服务：支持 JLCPCB/LCSC 器件搜索与详情拉取、不混币种阶梯价成本汇总、WAF 挑战体面降级、%PDF- 魔数防伪拦截与沙箱内原子落盘。",
+    "usable_boundaries": "适用于带 C 编号的电子元器件选型、标准/自定义表头 BOM CSV（UTF-8/BOM）核价与直连 HTTP(S) 数据手册下载；无头容器默认禁用国内站 Chrome 渲染回退，遇 WAF 挑战显式返回 SourceBlockedError。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：无网双架构容器测试通过 127.0.0.1 回环模拟 JLCPCB/LCSC/PDF 接口验证完整搜索、核价、WAF 降级与数据手册下载流程，生产联调需开放外网访问官方目录端点或配置企业内网代理。",
+      "已永久剥离 Chrome/Chromium 渲染桥（cn.js）并将 cnRender 与 datasheetChromeFallback 锁定为 false，受国内站阿里云 WAF 拦截的页面将直接返回降级原因而不会启动浏览器。"
+    ],
+    "upstream_fixes_applied": [
+      "将 data.js 中 DEFAULT_CONFIG.cnRender 与 datasheetChromeFallback 默认值从 true 强制改为 false 并永久删除 cn.js，杜绝无头 Linux 环境拉起桌面浏览器。",
+      "为 createLcscService 新增可注入 endpoints 配置以支持企业代理与 127.0.0.1 回环测试，并修复 parseBomCsvDetailed 首行 UTF-8 BOM 处理。",
+      "重写 datasheet.js::resolveOutDir 移除 os.homedir() (~) 与 process.cwd() 回退，强制全部 PDF 写入收口于 --data 沙箱并拦截路径穿越与文件名分隔符。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "lcsc_bom_sourcing_audit",
+      "description": "执行电子元器件搜索（search）、料号详情查询（part）、BOM 解析与阶梯价核验（parse_bom / bom_check）及防伪校验数据手册下载（download_datasheet）。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "bom_csv_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的 BOM CSV 文件或目录路径"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["status", "search", "part", "parse_bom", "bom_check", "download_datasheet"],
+            "description": "操作类型"
+          },
+          "base_url": { "type": "string", "description": "可选自定义目录代理/回环地址（如 http://127.0.0.1:<port>）" },
+          "query": { "type": "string" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "bom_csv": { "type": "string" },
+          "items": { "type": "array", "items": { "type": "object" } },
+          "boards_count": { "type": "integer", "minimum": 1 },
+          "lcsc_code": { "type": "string" },
+          "dest_dir": { "type": "string", "description": "相对 --data 沙箱目录的数据手册输出目录（默认 datasheets）" },
+          "filename": { "type": "string" },
+          "overwrite": { "type": "boolean" },
+          "retries": { "type": "integer", "minimum": 0, "maximum": 3 },
+          "timeout_ms": { "type": "integer", "minimum": 500, "maximum": 60000 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "rows": { "type": "array" },
+          "skipped": { "type": "array" },
+          "part": { "type": "object" },
+          "file_path": { "type": "string" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["csv"],
+        "produced_formats": ["json", "pdf"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

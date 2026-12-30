@@ -1,0 +1,20 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-php-openapi-apifox-sync
+Service Name: PHP 框架 AST 接口文档提取、OpenAPI 3.0 校验与 Apifox 同步服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 10 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [npm] @apidevtools/openapi-schemas@2.1.0 | SPDX: MIT | License: licenses/deps/apidevtools__openapi-schemas@2.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ajv@8.21.0 | SPDX: MIT | License: licenses/deps/ajv@8.21.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ajv-draft-04@1.0.0 | SPDX: MIT | License: licenses/deps/ajv-draft-04@1.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ajv-formats@3.0.1 | SPDX: MIT | License: licenses/deps/ajv-formats@3.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] fast-deep-equal@3.1.5 | SPDX: MIT | License: licenses/deps/fast-deep-equal@3.1.5-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] fast-uri@3.1.9 | SPDX: BSD-3-Clause | License: licenses/deps/fast-uri@3.1.9-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] json-schema-traverse@1.0.0 | SPDX: MIT | License: licenses/deps/json-schema-traverse@1.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] php-parser@3.7.0 | SPDX: BSD-3-Clause | License: licenses/deps/php-parser@3.7.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] picomatch@4.0.7 | SPDX: MIT | License: licenses/deps/picomatch@4.0.7-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] require-from-string@2.0.2 | SPDX: MIT | License: licenses/deps/require-from-string@2.0.2-LICENSE | Status: GREEN_PERMISSIVE

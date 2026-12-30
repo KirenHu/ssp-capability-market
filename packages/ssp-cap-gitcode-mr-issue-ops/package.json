@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-gitcode-mr-issue-ops",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GitCode 代码仓合并请求（MR）、Issue、评论与附件上传 API 服务",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-gitcode-mr-issue-ops": "./bin/cli.mjs"
+  }
+}

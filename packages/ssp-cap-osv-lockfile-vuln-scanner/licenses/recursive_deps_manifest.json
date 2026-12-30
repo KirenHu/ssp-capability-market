@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-osv-lockfile-vuln-scanner",
+    "service_name": "多生态依赖锁文件解析与 OSV 实时 CVE 漏洞情报扫描服务",
+    "ecosystem": "bundled",
+    "pkg": "osv-lockfile-vuln-scanner-core",
+    "version": "0.1.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/osv-lockfile-vuln-scanner-core@0.1.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

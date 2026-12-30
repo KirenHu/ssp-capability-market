@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-gpustack-cluster-ops",
+  "service_name": "GPUStack 企业 AI 算力集群管理、模型部署与压测运维服务",
+  "version": "1.0.0",
+  "upstream_version": "1.2.2",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "站点元数据、操作审计日志（audit.jsonl）与可选 AES-256-GCM 加密凭据库严格限定在 --data/gpustack 目录内，默认仅通过环境变量 GPUSTACK_API_KEY 注入且写操作总开关 allow_writes 默认关闭，响应流受字节上限保护并自动脱敏已注册密钥。"
+  },
+  "capability": {
+    "product_summary": "面向 GPUStack AI 算力集群的运维与模型编排服务，支持网关健康探测（/healthz、/v2/users/me、/v1/models）、Worker/GPU 与模型实例盘点、后端部署参数校验（vLLM/SGLang/llama-box）、受权限门禁保护的模型部署与扩缩容、AES-256-GCM 凭据加密与全链路密钥脱敏。",
+    "usable_boundaries": "适用于标准 GPUStack v1/v2 REST API 集群；默认只读模式（allow_writes=false），执行模型部署或扩缩容必须显式开启 allow_writes=true，拒绝跟随 3xx 重定向防止 API Key 跨源泄漏。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：当前离线双架构容器验收基于 127.0.0.1 本地模拟 GPUStack v1/v2 HTTP 服务完成，连接生产算力集群时需注入真实 GPUSTACK_URL 与 GPUSTACK_API_KEY。",
+      "服务端重定向会被主动拒绝（REDIRECT_REFUSED），避免 API Key 转发至未知来源。",
+      "单次 JSON 响应受 maxResponseBytes 字节上限约束（默认 8MB，最低 64KB），超限将主动中止并返回 RESPONSE_TOO_LARGE。"
+    ],
+    "upstream_fixes_applied": [
+      "移除 lib/config.js::resolveDataDir() 回退至宿主机用户目录的逻辑，强制绑定租户 --data/gpustack 目录，并将 secretsBackend 默认设为 env、allowWrites 默认设为 false。",
+      "修复 lib/http.js::httpError 未对上游报错体执行 redactText 脱敏的隐患，确保 401/403 响应与审计日志绝不回显 GPUSTACK_API_KEY。",
+      "修复 lib/spec.js::buildModelSpec 未校验负数 replicas 与 NaN/非正数 gpu_count 的参数边界缺陷，并统一清理上游宿主标识与过期版本常量。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "gpustack_cluster_inspect",
+      "description": "Probe GPUStack v2 cluster health, list workers/GPUs, list deployed models/instances, and inspect cluster usage.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "description": "GPUStack server URL (or env GPUSTACK_URL)"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["probe", "list_workers", "list_models", "list_model_instances", "get_usage"]
+          },
+          "cluster_id": { "type": "integer" },
+          "model_id": { "type": "integer" },
+          "per_page": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "action", "data"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "data": { "type": ["object", "array"] },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json", "jsonl"]
+      }
+    },
+    {
+      "name": "gpustack_model_spec_and_deploy",
+      "description": "Validate GPUStack model deployment backend parameters (vLLM/SGLang/llama-box), check permissions, and submit controlled model deployment requests.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "base_url": { "type": "string" },
+          "action": {
+            "type": "string",
+            "enum": ["validate_spec", "deploy_model", "scale_model"]
+          },
+          "allow_writes": { "type": "boolean", "default": false },
+          "spec": { "type": "object" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "action", "result"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "result": { "type": "object" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json", "jsonl"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

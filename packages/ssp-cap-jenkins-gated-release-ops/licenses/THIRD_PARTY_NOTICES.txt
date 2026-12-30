@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-jenkins-gated-release-ops
+Service Name: Jenkins CI/CD 流水线构建查询与门禁发版控制服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [npm] zod@4.6.7 | SPDX: MIT | License: licenses/deps/zod@4.6.7-LICENSE | Status: GREEN_PERMISSIVE

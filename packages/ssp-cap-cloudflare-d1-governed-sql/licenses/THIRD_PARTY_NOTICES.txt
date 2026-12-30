@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-cloudflare-d1-governed-sql
+Service Name: Cloudflare D1 数据库只读优先词法护栏与审批写入服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] cloudflare-d1-governed-sql-core@0.1.0 | SPDX: MIT | License: licenses/deps/cloudflare-d1-governed-sql-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-rss-feed-monitoring-alert-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "企业 RSS 资讯订阅监控与邮件预警服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-rss-feed-monitoring-alert-service": "./bin/cli.mjs"
+  }
+}

@@ -1,0 +1,20 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-evm-policy-wallet-signing-service
+Service Name: EVM 链上钱包托管与策略门禁签名服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 10 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] evm-policy-wallet-signing-service-core@0.6.1 | SPDX: MIT | License: licenses/deps/evm-policy-wallet-signing-service-core@0.6.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @adraffy/ens-normalize@1.11.1 | SPDX: MIT | License: licenses/deps/adraffy__ens-normalize@1.11.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @noble/curves@1.2.0 | SPDX: MIT | License: licenses/deps/noble__curves@1.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @noble/hashes@1.3.2 | SPDX: MIT | License: licenses/deps/noble__hashes@1.3.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @types/node@22.7.5 | SPDX: MIT | License: licenses/deps/types__node@22.7.5-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] aes-js@4.0.0-beta.5 | SPDX: MIT | License: licenses/deps/aes-js@4.0.0-beta.5-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ethers@6.18.0 | SPDX: MIT | License: licenses/deps/ethers@6.18.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] tslib@2.7.0 | SPDX: 0BSD | License: licenses/deps/tslib@2.7.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] undici-types@6.19.8 | SPDX: MIT | License: licenses/deps/undici-types@6.19.8-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ws@8.23.1 | SPDX: MIT | License: licenses/deps/ws@8.23.1-LICENSE | Status: GREEN_PERMISSIVE

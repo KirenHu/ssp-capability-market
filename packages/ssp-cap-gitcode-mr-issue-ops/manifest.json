@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-gitcode-mr-issue-ops",
+  "service_name": "GitCode 代码仓合并请求（MR）、Issue、评论与附件上传 API 服务",
+  "version": "1.0.0",
+  "upstream_version": "0.4.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Inject GITCODE_TOKEN and optional GITCODE_API_BASE via env/params; confine attachment upload reads strictly inside --data."
+  },
+  "capability": {
+    "product_summary": "面向 GitCode OpenAPI v5 的无头合并请求（MR）、Issue、评论与沙箱附件图床读写协同服务。",
+    "usable_boundaries": "支持通过 GITCODE_TOKEN 与可选 GITCODE_API_BASE 执行 MR/Issue 查询、创建、评论发布及严格限定于 --data 的图片附件上传。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户 GITCODE_TOKEN。",
+      "已禁用本地 git remote 子进程探测，凭据严格仅从运行时环境变量 GITCODE_TOKEN 解析。",
+      "附件上传路径严格限定于 --data 租户沙箱目录内，且单文件大小上限 20MB。"
+    ],
+    "upstream_fixes_applied": [
+      "Removed git/gh subprocess token probing from src/core/lib/token.js; strictly reads GITCODE_TOKEN from runtime env.",
+      "Confined attachment upload reads in src/core/lib/upload.js strictly inside --data via tenant sandbox.resolve().",
+      "Added automatic Bearer token redaction and URL scheme validation in src/core/lib/api.js.",
+      "Stripped host index.js, lib/tools.js, locale/, and data/ glue."
+    ]
+  },
+  "tools": [
+    {
+      "name": "gitcode_mr_issue_ops",
+      "description": "List/inspect/create GitCode merge requests and issues, post comments, and upload sandboxed attachments via GitCode OpenAPI v5.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "png",
+          "jpg",
+          "md",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "owner",
+          "repo",
+          "action"
+        ],
+        "properties": {
+          "api_base": {
+            "type": "string",
+            "description": "GitCode API base URL (default https://api.gitcode.com/api/v5 or env GITCODE_API_BASE)"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_mrs",
+              "get_mr",
+              "create_mr",
+              "list_issues",
+              "create_issue",
+              "post_comment"
+            ]
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "attachment_path": {
+            "type": "string",
+            "description": "Optional relative path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-feishu-cloud-docs
+Service Name: 飞书云文档、电子表格与多维表格协同读写服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] feishu-cloud-docs-core@0.1.0 | SPDX: MIT | License: licenses/deps/feishu-cloud-docs-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-kingdee-k3cloud-erp-service",
+  "service_name": "金蝶云星空 ERP 业务单据接口服务",
+  "version": "1.0.0",
+  "upstream_version": "0.26.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "MANUFACTURING_SCM_LOGISTICS_ERP",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无盘化外部 ERP 客户端，单次请求在内存建立 kdservice-sessionid 会话并自动脱敏 appSecret/password；默认开启公网 SSRF 防护拦截内网与云元数据地址，且所有写操作必须显式传入 approved=true。"
+  },
+  "capability": {
+    "product_summary": "零外部依赖的金蝶云星空 WebAPI V9.1 业务单据查询与受控写回服务，支持 AppSecret（LoginByAppSecret）与用户密码双模式登录、kdservice-sessionid Cookie 自动复用、ExecuteBillQuery/View/Save/Submit/Audit/Delete 标准调用，以及写操作审批门禁与凭据脱敏。",
+    "usable_boundaries": "适用于对接金蝶云星空公有云或私有化部署 WebAPI（V9.1）；私有网络部署需显式启用 allow_private_network=true，写回/提交/审核/删除等变更类操作须显式传入 approved=true。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：无网双架构容器测试通过 127.0.0.1 回环模拟金蝶 K/3 Cloud WebAPI 服务端验证登录会话复用、SSRF 拦截、审批门禁与凭据脱敏，生产联调需配置企业账套与 AppSecret。",
+      "不同金蝶租户的自定义单据表单标识（FormId）与字段键名须与目标账套配置保持一致。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离 lib/kd-core/mock.js 及全部宿主 UI/插件代码，清除 lib/kd-core/index.js 静态 mock 导出与宿主注释。",
+      "为 security.js::assertSafePublicUrl 与 HttpTransport 新增显式 opt-in 开关 allowPrivateNetwork（默认 false 保持公网 SSRF 防护拦截 127.0.0.1/169.254.169.254/内网 IP，私有化 VPC 或回环测试可显式开启同时持续拦截 file:// 等非法协议）。",
+      "在服务层强制对 save/batch_save/submit/audit/delete 写操作校验 approved=true，并在异常包装中自动脱敏 appSecret 与 password。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "kingdee_k3cloud_erp_ops",
+      "description": "执行金蝶云星空 WebAPI 单据查询（query）、单据详情（view）、受控写入/提交/审核/删除（save/batch_save/submit/audit/delete，均需 approved=true）或本地状态查询（status）。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["status", "login", "query", "view", "save", "batch_save", "submit", "audit", "delete"],
+            "description": "执行动作，默认 status"
+          },
+          "base_url": { "type": "string" },
+          "auth_mode": { "type": "string", "enum": ["app", "user"], "default": "app" },
+          "acct_id": { "type": "string" },
+          "username": { "type": "string" },
+          "app_id": { "type": "string" },
+          "app_secret": { "type": "string" },
+          "password": { "type": "string" },
+          "form_id": { "type": "string" },
+          "field_keys": { "type": "string" },
+          "filter_string": { "type": "string" },
+          "id": { "type": "string" },
+          "number_or_id": { "type": "string" },
+          "model": { "type": "object" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 2000 },
+          "allow_private_network": { "type": "boolean", "default": false },
+          "approved": { "type": "boolean", "default": false },
+          "timeout_ms": { "type": "integer", "minimum": 500, "maximum": 60000 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "data": {},
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

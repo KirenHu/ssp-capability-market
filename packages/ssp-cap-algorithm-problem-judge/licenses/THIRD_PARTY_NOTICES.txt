@@ -1,0 +1,12 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-algorithm-problem-judge
+Service Name: 算法题库构造、数据压测、本地评测与 OJ 打包发布引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 2 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] algorithm-problem-judge-core@0.8.0 | SPDX: Apache-2.0 | License: licenses/deps/algorithm-problem-judge-core@0.8.0-LICENSE | Notice: licenses/deps/algorithm-problem-judge-core@0.8.0-NOTICE | Status: GREEN_PERMISSIVE
+- [bundled] markdown-it@14.4.0 | SPDX: MIT | License: licenses/deps/markdown-it@14.4.0-LICENSE | Notice: licenses/deps/markdown-it@14.4.0-NOTICE | Status: GREEN_PERMISSIVE

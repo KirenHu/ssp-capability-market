@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-dokploy-paas-deployment-service",
+  "service_name": "Dokploy 容器应用部署与运维服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Inject DOKPLOY_URL and DOKPLOY_API_KEY via env/params; confine optional dokploy.log diagnostics strictly inside --data."
+  },
+  "capability": {
+    "product_summary": "面向 Dokploy 自托管 PaaS 平台的无头项目查询、应用详情读取、部署历史追踪与审批门控触发部署服务。",
+    "usable_boundaries": "支持通过环境变量或入参注入 Dokploy 服务地址与 API Key，查询项目/应用/部署记录，并对 deploy/redeploy 写操作强制执行 approved: true 门控。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户 DOKPLOY_URL 与 DOKPLOY_API_KEY。",
+      "已彻底剥离宿主插件界面及 ~/.agents/dokploy.json 本地凭据存储，所有诊断日志仅在显式提供 --data 沙箱内落盘。",
+      "Dokploy REST API 不提供容器实时日志流接口，部署触发后需通过 list_deployments 轮询构建状态。"
+    ],
+    "upstream_fixes_applied": [
+      "Removed hardcoded ~/.agents/dokploy.json, ~/.agents/dokploy.log, and ~/.agents/dokploy-health.json homedir paths from src/core/index.js.",
+      "Stripped host plugin registration and web routes; injected credentials strictly via DOKPLOY_URL / DOKPLOY_API_KEY env or request params.",
+      "Added HTTP(S) URL validation, automatic DOKPLOY_API_KEY redaction on 401/5xx responses, and explicit approved: true gate on deploy/redeploy."
+    ]
+  },
+  "tools": [
+    {
+      "name": "dokploy_paas_ops",
+      "description": "Inspect Dokploy projects, applications, and deployment history, or trigger approval-gated application deploy/redeploy via Dokploy REST API.",
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "description": "Dokploy server URL (or env DOKPLOY_URL)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_projects",
+              "get_application",
+              "list_deployments",
+              "deploy",
+              "redeploy"
+            ]
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "application_id": {
+            "type": "string"
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

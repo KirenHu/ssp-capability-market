@@ -1,0 +1,68 @@
+[
+  {
+    "service_id": "ssp-cap-ssh-remote-ops-gateway",
+    "service_name": "SSH远程主机连接池与安全运维引擎",
+    "ecosystem": "bundled",
+    "pkg": "ssh-remote-ops-gateway-core",
+    "version": "0.8.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/ssh-remote-ops-gateway-core@0.8.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-ssh-remote-ops-gateway",
+    "service_name": "SSH远程主机连接池与安全运维引擎",
+    "ecosystem": "bundled",
+    "pkg": "ssh2",
+    "version": "1.17.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/ssh2@1.17.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-ssh-remote-ops-gateway",
+    "service_name": "SSH远程主机连接池与安全运维引擎",
+    "ecosystem": "bundled",
+    "pkg": "bcrypt-pbkdf",
+    "version": "1.0.2",
+    "spdx": "BSD-3-Clause",
+    "license_rel_path": "licenses/deps/bcrypt-pbkdf@1.0.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-ssh-remote-ops-gateway",
+    "service_name": "SSH远程主机连接池与安全运维引擎",
+    "ecosystem": "bundled",
+    "pkg": "asn1",
+    "version": "0.2.6",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/asn1@0.2.6-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-ssh-remote-ops-gateway",
+    "service_name": "SSH远程主机连接池与安全运维引擎",
+    "ecosystem": "bundled",
+    "pkg": "safer-buffer",
+    "version": "2.1.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/safer-buffer@2.1.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-ssh-remote-ops-gateway",
+    "service_name": "SSH远程主机连接池与安全运维引擎",
+    "ecosystem": "bundled",
+    "pkg": "tweetnacl",
+    "version": "0.14.5",
+    "spdx": "Unlicense",
+    "license_rel_path": "licenses/deps/tweetnacl@0.14.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

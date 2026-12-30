@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-aliyun-bss-billing-client",
+  "service_name": "阿里云 BSS OpenAPI 账户余额、代金券与按模型/实例账单查询服务",
+  "version": "1.0.0",
+  "upstream_version": "1.0.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Read-only Aliyun RAM credentials injected strictly via runtime env (ALIYUN_ACCESS_KEY_ID/SECRET/SECURITY_TOKEN); disabled ~/.aliyun/config.json homedir reads."
+  },
+  "capability": {
+    "product_summary": "面向阿里云 BSS OpenAPI 与配额中心的无头账户余额、代金券、储值卡及月度账单总览查询服务，内置 HMAC-SHA1 RPC 签名与凭据脱敏。",
+    "usable_boundaries": "支持可配置 BSS RPC 端点（默认 https://business.aliyuncs.com 或回环模拟地址）、账户余额/代金券/月度账单查询与只读配额汇总。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "不含桌面端设置面板或浏览器 OAuth 登录流，已禁用宿主机 ~/.aliyun/config.json 回退读取，仅接受运行时环境变量或调用参数凭据。",
+      "生产环境建议使用具备只读 BSS/配额权限的 RAM 子账号或临时 STS 凭据。"
+    ],
+    "upstream_fixes_applied": [
+      "Patched lib/auth.mjs to disable ~/.aliyun/config.json homedir credential file fallback; credentials resolve strictly from env/per-request params.",
+      "Patched lib/rpc.mjs to validate endpoint scheme (https or loopback http only), accept ALIYUN_BSS_ENDPOINT override, and redact accessKeySecret/securityToken from errors.",
+      "Added strict YYYY-MM billing_cycle validation before HTTP calls and stripped client.js/index.js/lib/web-summary.mjs."
+    ]
+  },
+  "tools": [
+    {
+      "name": "aliyun_bss_billing_query",
+      "description": "Query Alibaba Cloud BSS OpenAPI account balance, available coupons/resource packages, monthly bill summary, and quota usage via HMAC-SHA1 signed RPC.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "description": "Optional BSS RPC endpoint override (or env ALIYUN_BSS_ENDPOINT)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "balance",
+              "coupons",
+              "bill_overview",
+              "summary"
+            ]
+          },
+          "billing_cycle": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

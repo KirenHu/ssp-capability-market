@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-dokploy-paas-deployment-service
+Service Name: Dokploy 容器应用部署与运维服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] dokploy-paas-deployment-service-core@0.1.0 | SPDX: MIT | License: licenses/deps/dokploy-paas-deployment-service-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-dokploy-paas-deployment-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dokploy 容器应用部署与运维服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-dokploy-paas-deployment-service": "./bin/cli.mjs"
+  }
+}

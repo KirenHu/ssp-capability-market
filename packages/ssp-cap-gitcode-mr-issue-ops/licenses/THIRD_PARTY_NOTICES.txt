@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-gitcode-mr-issue-ops
+Service Name: GitCode 代码仓合并请求（MR）、Issue、评论与附件上传 API 服务
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] gitcode-mr-issue-ops-core@0.4.0 | SPDX: Apache-2.0 | License: licenses/deps/gitcode-mr-issue-ops-core@0.4.0-LICENSE | Status: GREEN_PERMISSIVE

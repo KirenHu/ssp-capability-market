@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-google-calendar-tasks-service",
+    "service_name": "Google日历与任务协同服务",
+    "ecosystem": "bundled",
+    "pkg": "google-calendar-tasks-service-core",
+    "version": "1.0.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/google-calendar-tasks-service-core@1.0.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

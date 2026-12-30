@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-webdav-remote-storage-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "通用 WebDAV 企业网盘与文件存取服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-webdav-remote-storage-service": "./bin/cli.mjs"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-api-regression-runner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "无头 HTTP 接口回归测试、多步流程编排与契约导出引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-api-regression-runner": "./bin/cli.mjs"
+  }
+}

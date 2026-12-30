@@ -1,0 +1,24 @@
+[
+  {
+    "service_id": "ssp-cap-fish-audio-tts-synthesis-service",
+    "service_name": "Fish Audio 语音合成 API 服务",
+    "ecosystem": "bundled",
+    "pkg": "fish-audio-tts-synthesis-service-core",
+    "version": "0.3.5",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/fish-audio-tts-synthesis-service-core@0.3.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-fish-audio-tts-synthesis-service",
+    "service_name": "Fish Audio 语音合成 API 服务",
+    "ecosystem": "npm",
+    "pkg": "undici",
+    "version": "7.30.5",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/undici@7.30.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

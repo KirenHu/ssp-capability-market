@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-yuque-kb-openapi",
+    "service_name": "语雀（Yuque）企业知识库与文档 OpenAPI 读写检索服务",
+    "ecosystem": "bundled",
+    "pkg": "yuque-kb-openapi-core",
+    "version": "0.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/yuque-kb-openapi-core@0.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

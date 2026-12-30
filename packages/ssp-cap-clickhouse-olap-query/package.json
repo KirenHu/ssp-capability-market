@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-clickhouse-olap-query",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ClickHouse OLAP 实时数仓只读分析与表诊断服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-clickhouse-olap-query": "./bin/cli.mjs"
+  }
+}

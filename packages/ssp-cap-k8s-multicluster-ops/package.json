@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-k8s-multicluster-ops",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-k8s-multicluster-ops": "./bin/cli.mjs",
+    "ssp-cap-k8s-multicluster-ops-mcp": "./bin/mcp.mjs"
+  }
+}

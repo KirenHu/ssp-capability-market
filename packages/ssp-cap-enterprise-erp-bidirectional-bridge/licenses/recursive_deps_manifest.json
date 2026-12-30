@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-enterprise-erp-bidirectional-bridge",
+    "service_name": "企业 ERP 双向集成服务（Odoo/HTTP 网关与审批回写）",
+    "ecosystem": "bundled",
+    "pkg": "enterprise-erp-bidirectional-bridge-core",
+    "version": "0.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/enterprise-erp-bidirectional-bridge-core@0.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-dify-app-orchestration-service
+Service Name: Dify 企业应用目录同步与工作流调用服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] dify-app-orchestration-service-core@0.4.0 | SPDX: MIT | License: licenses/deps/dify-app-orchestration-service-core@0.4.0-LICENSE | Status: GREEN_PERMISSIVE

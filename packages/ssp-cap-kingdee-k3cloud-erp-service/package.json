@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-kingdee-k3cloud-erp-service",
+  "version": "1.0.0",
+  "description": "Zero-dependency headless Kingdee K/3 Cloud WebAPI V9.1 client with SSRF protection, explicit write-approval gates, and secret-redacted error envelopes.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-kingdee-k3cloud-erp": "./bin/cli.mjs",
+    "ssp-kingdee-k3cloud-erp-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

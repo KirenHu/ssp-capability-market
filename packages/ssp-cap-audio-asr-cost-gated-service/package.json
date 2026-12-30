@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-audio-asr-cost-gated-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "预算门禁音视频语音转写服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-audio-asr-cost-gated-service": "./bin/cli.mjs"
+  }
+}

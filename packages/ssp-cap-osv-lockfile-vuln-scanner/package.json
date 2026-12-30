@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-osv-lockfile-vuln-scanner",
+  "version": "1.0.0",
+  "description": "Zero-dependency multi-ecosystem dependency lockfile parser and OSV v1 batch CVE vulnerability intelligence scanner.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-osv-lockfile-vuln-scanner": "./bin/cli.mjs",
+    "ssp-osv-lockfile-vuln-scanner-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

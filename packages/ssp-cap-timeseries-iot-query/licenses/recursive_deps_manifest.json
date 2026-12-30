@@ -1,0 +1,24 @@
+[
+  {
+    "service_id": "ssp-cap-timeseries-iot-query",
+    "service_name": "时序数据库（IoT/工业监控）多引擎查询与仪表板编排服务",
+    "ecosystem": "bundled",
+    "pkg": "timeseries-iot-query-core",
+    "version": "0.2.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/timeseries-iot-query-core@0.2.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-timeseries-iot-query",
+    "service_name": "时序数据库（IoT/工业监控）多引擎查询与仪表板编排服务",
+    "ecosystem": "npm",
+    "pkg": "jsonata",
+    "version": "2.3.3",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/jsonata@2.3.3-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

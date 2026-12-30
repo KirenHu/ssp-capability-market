@@ -1,0 +1,197 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-enterprise-mail-gateway",
+  "service_name": "企业多协议邮件（IMAP/SMTP/Microsoft Graph）读写与草稿协同服务",
+  "version": "1.0.0",
+  "upstream_version": "0.2.1",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Construct MailCache(join(dataDir, 'mail/cache.db')), Drafts(join(dataDir, 'mail/drafts')), and Queue(join(dataDir, 'mail/queue')); disable all host homedir/estate file reads."
+  },
+  "capability": {
+    "product_summary": "面向企业邮箱的多协议（IMAP/SMTP）读写、RFC822/.eml 解析、Markdown-to-HTML 安全清洗渲染、隔离草稿箱与 SQLite FTS5 本地邮件检索服务。",
+    "usable_boundaries": "支持 mailparser 解析多编码邮件、sanitize-html 过滤 XSS 载荷、CRLF 邮件头注入拦截、显式 approved:true 发信门禁、SMTP/IMAP 实时通信及 --data 隔离 SQLite FTS5 缓存。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "禁用宿主机凭据文件探测（不读 ~/.config/* 或 ~/ 路径），邮件账号密码仅通过运行时环境变量 MAIL_PASSWORD 注入。",
+      "非回环地址禁止明文 SMTP/IMAP 传输；SMTP 发信默认要求显式 approved: true。"
+    ],
+    "upstream_fixes_applied": [
+      "Patched lib/accounts.js and lib/mailbox.js to disable all host homedir credential probes and forbid ~/ path expansion on passwordFile/apiKeyFile.",
+      "Bound MailCache SQLite DB, Drafts directory, and staging queue strictly inside <dataDir>/mail/ and scrubbed all upstream host identifiers across all 21 lib/*.js files.",
+      "Pruned unused yaml dependency (only used by stripped settings-store.js) and vendored the 6 active npm packages offline via vendor/node_modules/.",
+      "Enforced explicit approved:true confirmation gate on smtp_send and silenced node:sqlite ExperimentalWarning."
+    ]
+  },
+  "tools": [
+    {
+      "name": "mail_parse_compose_and_draft",
+      "description": "Parse raw RFC822/.eml messages via mailparser, render/sanitize Markdown-to-HTML emails, and manage tenant-isolated drafts inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "parse_eml",
+              "compose_html",
+              "create_draft",
+              "list_drafts",
+              "get_draft",
+              "delete_draft"
+            ]
+          },
+          "eml_path": {
+            "type": "string",
+            "description": "Relative path inside --data to .eml file"
+          },
+          "draft_id": {
+            "type": "string"
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "type": "string"
+          },
+          "markdown_body": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "mail_imap_smtp_gateway",
+      "description": "Read/search mailboxes over IMAP4 or send approved emails over SMTP with tenant credential injection, SQLite FTS cache, and secret scrubbing.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action",
+          "account"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "smtp_send",
+              "imap_list_folders",
+              "cache_search"
+            ]
+          },
+          "account": {
+            "type": "object",
+            "description": "Per-tenant SMTP/IMAP host, port, user, secure flags (password injected via env MAIL_PASSWORD)"
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subject": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "html": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "result"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "result": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

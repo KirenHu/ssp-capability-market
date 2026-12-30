@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-lcsc-electronic-bom-sourcing-service",
+    "service_name": "立创商城电子元器件选型与 BOM 成本核验服务",
+    "ecosystem": "bundled",
+    "pkg": "lcsc-electronic-bom-sourcing-service-core",
+    "version": "0.6.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/lcsc-electronic-bom-sourcing-service-core@0.6.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

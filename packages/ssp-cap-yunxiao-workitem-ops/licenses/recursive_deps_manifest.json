@@ -1,0 +1,24 @@
+[
+  {
+    "service_id": "ssp-cap-yunxiao-workitem-ops",
+    "service_name": "阿里云云效 DevOps 缺陷与工作项查询、流转及更新服务",
+    "ecosystem": "bundled",
+    "pkg": "yunxiao-workitem-ops-core",
+    "version": "0.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/yunxiao-workitem-ops-core@0.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-yunxiao-workitem-ops",
+    "service_name": "阿里云云效 DevOps 缺陷与工作项查询、流转及更新服务",
+    "ecosystem": "npm",
+    "pkg": "yaml",
+    "version": "2.9.1",
+    "spdx": "ISC",
+    "license_rel_path": "licenses/deps/yaml@2.9.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

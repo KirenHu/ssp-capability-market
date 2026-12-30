@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-global-disaster-alert-feed",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "全球地震海啸与气象灾害实时预警引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-global-disaster-alert-feed": "./bin/cli.mjs"
+  }
+}

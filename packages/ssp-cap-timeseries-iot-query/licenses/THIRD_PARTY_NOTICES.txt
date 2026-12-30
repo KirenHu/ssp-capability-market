@@ -1,0 +1,12 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-timeseries-iot-query
+Service Name: 时序数据库（IoT/工业监控）多引擎查询与仪表板编排服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 2 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] timeseries-iot-query-core@0.2.0 | SPDX: MIT | License: licenses/deps/timeseries-iot-query-core@0.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] jsonata@2.3.3 | SPDX: MIT | License: licenses/deps/jsonata@2.3.3-LICENSE | Status: GREEN_PERMISSIVE

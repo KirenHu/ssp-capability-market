@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-google-calendar-tasks-service",
+  "service_name": "Google日历与任务协同服务",
+  "version": "1.0.0",
+  "upstream_version": "1.0.1",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Bind tenant OAuth2 token store strictly to <dataDir>/google-tokens.json; inject GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET via env only."
+  },
+  "capability": {
+    "product_summary": "面向 Google Calendar v3 与 Google Tasks v1 的无头 OAuth2 令牌续期、日程/任务查询、RFC 3339 时区边界处理与审批门控写入协同服务。",
+    "usable_boundaries": "支持从 --data/google-tokens.json 读取租户 OAuth2 refresh_token 并通过 GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET 自动换取访问令牌，查询日历/事件/任务列表/任务，并对写入操作强制审批门控。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟 Google OAuth2/Calendar/Tasks 接口完成，生产部署需由宿主注入租户 OAuth2 凭据与初始 refresh_token。",
+      "已彻底剥离交互式桌面浏览器 OAuth 登录流（lib/oauth-flow.js），严格遵循无头运行规范。",
+      "所有 OAuth 令牌缓存均强制隔离于 <dataDir>/google-tokens.json，绝不读取宿主家目录。"
+    ],
+    "upstream_fixes_applied": [
+      "Replaced homedir/host token paths in src/core/lib/paths.js strictly with <dataDir>/google-tokens.json.",
+      "Enabled configurable tokenUrl, calendarBaseUrl, and tasksBaseUrl endpoint overrides for loopback verification.",
+      "Added automatic redaction of GOOGLE_CLIENT_SECRET and refresh_token on OAuth2 400/401 errors.",
+      "Stripped lib/oauth-flow.js (desktop browser launcher), index.js, lib/tools/, scripts/, and test/."
+    ]
+  },
+  "tools": [
+    {
+      "name": "google_calendar_tasks_ops",
+      "description": "Refresh OAuth2 access tokens, list Google Calendars/events/tasklists/tasks with RFC 3339 timezone handling, and execute approval-gated event/task writes.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_calendars",
+              "list_events",
+              "create_event",
+              "list_tasklists",
+              "list_tasks",
+              "create_task"
+            ]
+          },
+          "calendar_id": {
+            "type": "string",
+            "default": "primary"
+          },
+          "tasklist_id": {
+            "type": "string"
+          },
+          "time_min": {
+            "type": "string"
+          },
+          "time_max": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object"
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false
+          },
+          "endpoint_overrides": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-cn-enterprise-credit-dossier
+Service Name: 中国企业工商与 11 维风险尽调查询服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] cn-enterprise-credit-dossier-core@2.1.2 | SPDX: MIT | License: licenses/deps/cn-enterprise-credit-dossier-core@2.1.2-LICENSE | Status: GREEN_PERMISSIVE

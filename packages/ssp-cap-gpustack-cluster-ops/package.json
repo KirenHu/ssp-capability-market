@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-gpustack-cluster-ops",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-gpustack-cluster-ops": "./bin/cli.mjs",
+    "ssp-cap-gpustack-cluster-ops-mcp": "./bin/mcp.mjs"
+  }
+}

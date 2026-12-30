@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-aliyun-bss-billing-client",
+    "service_name": "阿里云 BSS OpenAPI 账户余额、代金券与按模型/实例账单查询服务",
+    "ecosystem": "bundled",
+    "pkg": "aliyun-bss-billing-client-core",
+    "version": "1.0.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/aliyun-bss-billing-client-core@1.0.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-ccf-academic-venue-deadline-service",
+  "service_name": "CCF 学术会议分级与截稿日期同步服务",
+  "version": "1.0.0",
+  "upstream_version": "0.80.1",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P2",
+  "enterprise_domain": "VERTICAL_INDUSTRY_SCIENCE_EDU_MED",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Confines CCF deadline cache strictly to <dataDir>/ccf/cache.json and optional ccfddl_dir strictly inside --data via sandbox.resolve; disables host home fallback and preserves prior valid cache atomically on upstream refresh failures."
+  },
+  "capability": {
+    "product_summary": "面向计算机学术投稿的 CCF 会议分级检索、AoE（UTC-12）截稿日期倒计时与离线缓存同步服务。",
+    "usable_boundaries": "支持从自定义 JSON/本地 YAML 目录同步 CCF 截稿缓存到 --data、刷新失败保留旧缓存并如实上报状态、按分级/方向筛选近期截稿以及按会议名精确检索。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "禁用宿主机主目录缓存回退，所有缓存与本地 ccfddl 目录均严格隔离在租户 --data 目录内。",
+      "同步源全部失败时保留原有有效 cache.json 并在返回结果中明确标记 refreshed: false。"
+    ],
+    "upstream_fixes_applied": [
+      "Stripped client/ React UI, lib/miner.js, lib/index.js, lib/create.js, and lib/ui.js for a 0-dependency pure Node ESM package.",
+      "Removed homedir defaultDataDir() fallback in lib/sync.js and bound cache.json strictly to <dataDir>/ccf/cache.json.",
+      "Renamed cache/catalog schemas and User-Agent headers to ssp-ccf/* and confined optional ccfddl_dir inside --data."
+    ]
+  },
+  "tools": [
+    {
+      "name": "ccf_venue_deadlines_ops",
+      "description": "Synchronize CCF academic conference/journal deadline catalogs into --data (preserving stale cache on refresh failure), query upcoming deadlines by rank/category, and look up CCF venue rankings.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "yaml",
+          "tar.gz"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "sync",
+              "deadlines",
+              "lookup_venue",
+              "inspect_cache"
+            ]
+          },
+          "source_url": {
+            "type": "string",
+            "description": "Optional CCF JSON/tarball feed URL override"
+          },
+          "ccfddl_dir": {
+            "type": "string",
+            "description": "Optional relative ccfddl directory inside --data"
+          },
+          "rank": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "within_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "default": 90
+          },
+          "now_iso": {
+            "type": "string",
+            "description": "Optional reference ISO timestamp for deterministic deadline evaluation"
+          },
+          "query": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

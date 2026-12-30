@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-yuque-kb-openapi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "语雀（Yuque）企业知识库与文档 OpenAPI 读写检索服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-yuque-kb-openapi": "./bin/cli.mjs"
+  }
+}

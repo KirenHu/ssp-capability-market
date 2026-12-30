@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-prom-loki-otel-observability",
+  "service_name": "Prometheus / Loki / OpenTelemetry 云原生可观测性查询诊断服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态可观测性查询客户端，仅通过每次请求参数与环境变量注入目标端点和鉴权凭证，严禁读取宿主机凭证库或逃逸 --data <dir> 沙箱，对外部响应执行 5MB 流式上限保护、敏感凭证脱敏与提示注入检测。"
+  },
+  "capability": {
+    "product_summary": "面向企业云原生运维与告警排障的统一可观测性查询服务，支持 Prometheus/VictoriaMetrics PromQL 即时与区间查询、Loki/VictoriaLogs LogQL 日志检索、Tempo/Jaeger 分布式链路追踪检索与 Alertmanager v2 告警列表查询，内置 5MB 流式防 OOM 限流、多租户 X-Scope-OrgID 透传与错误日志自动脱敏。",
+    "usable_boundaries": "适用于可经 HTTPS（或本地环回 127.0.0.1/localhost）访问的 Prometheus、Loki、Tempo/Jaeger 及 Alertmanager HTTP API；所有外部响应受 5MB 单次响应字节上限与 60s 最长超时约束，不执行写操作或配置变更。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：当前离线双架构容器验收基于 127.0.0.1 本地模拟 HTTP 服务完成，接入生产 Prometheus/Loki/Tempo/Alertmanager 时需由调用方按租户注入真实 HTTPS 端点与凭据。",
+      "不依赖宿主机 Vault KV 凭证存储，所有鉴权凭据（OBS_BEARER_TOKEN / OBS_BASIC_USER / OBS_BASIC_PASS / OBS_API_KEY）须在单次运行环境中显式注入。",
+      "超过 5MB 的高基数查询响应将被立即中止并返回 response_too_large 错误，需通过收窄时间窗口或过滤标签重试。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离上游对宿主凭证库与 Vault KV 客户端的静态依赖，改为纯零依赖 auth-helpers.mjs 模块并支持 X-Scope-OrgID 多租户请求头与 Bearer/Basic/API-Key 脱敏。",
+      "修复上游 requireTimestampValue 允许负数时间戳（如 start=-1）与非数值字符串通过的边界缺陷，统一拦截 NaN、Infinity 与负值时间戳。",
+      "修复上游 fetchTextWithGuard 先 response.text() 全量缓冲再检查 MAX_RESPONSE_BYTES 的内存风险，改为基于 ReadableStream 分块读取并在超出 5MB 时立即取消流中止下载。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "observability_query_metrics_logs_traces",
+      "description": "Execute PromQL instant/range queries against Prometheus, LogQL queries against Loki, trace lookups against Tempo/Jaeger, or alert queries against Alertmanager with bounded responses and automatic secret redaction.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": ["prometheus", "loki", "tempo_jaeger", "alertmanager"]
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "HTTP(S) base URL of observability backend"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["query_instant", "query_range", "get_trace", "search_traces", "list_alerts"]
+          },
+          "query": {
+            "type": "string",
+            "description": "PromQL or LogQL query expression"
+          },
+          "trace_id": {
+            "type": "string"
+          },
+          "start": {
+            "type": ["string", "number"]
+          },
+          "end": {
+            "type": ["string", "number"]
+          },
+          "step": {
+            "type": "string",
+            "default": "60s"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 100
+          },
+          "timeout_ms": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 60000
+          },
+          "org_id": {
+            "type": "string",
+            "description": "Optional multi-tenant X-Scope-OrgID header"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "backend", "data"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "backend": { "type": "string" },
+          "action": { "type": "string" },
+          "data": { "type": ["object", "array"] },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-cnblogs-tech-publishing-service",
+    "service_name": "博客园技术内容发布与素材管理服务",
+    "ecosystem": "bundled",
+    "pkg": "cnblogs-tech-publishing-service-core",
+    "version": "0.2.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/cnblogs-tech-publishing-service-core@0.2.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-api-regression-runner",
+  "service_name": "无头 HTTP 接口回归测试、多步流程编排与契约导出引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.15.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Bind store.json strictly inside --data (via SSP_API_RUNNER_DATA_DIR); confine all exported HTML/JSON/Markdown reports strictly inside --data and redact secrets on export."
+  },
+  "capability": {
+    "product_summary": "无头 HTTP 接口回归测试、多步流程编排（变量提取/Cookie Jar/断言引擎）、cURL 解析及脱敏工作区/契约文档导出服务。",
+    "usable_boundaries": "支持单接口请求发送、多步流程套件回归、cURL 命令静态解析、敏感凭据脱敏的工作区 JSON 导出与接口契约 Markdown/HTML 报告导出。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "不含桌面端可视化 React 面板或实时 SSE 事件流服务，所有编排与报告导出以无头 CLI/MCP 接口运行。",
+      "请求执行默认仅允许 http/https 协议，拒绝 file:// 等非 HTTP 协议。"
+    ],
+    "upstream_fixes_applied": [
+      "Replaced stripped ./live.js imports in src/host/flows.js and src/host/service.js with a no-op stub.",
+      "Patched src/host/store.js to remove legacy host home fallback and bind store.json strictly to SSP_API_RUNNER_DATA_DIR / --data.",
+      "Scrubbed host identifiers in engine.js, report-html.js, version.js, workspace-export.js, and bin/*.mjs; confined all exported report paths strictly inside --data."
+    ]
+  },
+  "tools": [
+    {
+      "name": "api_regression_run_suite",
+      "description": "Execute multi-step HTTP API regression suites with variable extraction, cookie jars, secret redaction, deterministic assertions, and optional sanitized workspace/contract export inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "run_request",
+              "run_suite",
+              "parse_curl",
+              "export_workspace",
+              "export_contract"
+            ]
+          },
+          "request": {
+            "type": "object"
+          },
+          "suite_id": {
+            "type": "string"
+          },
+          "curl_command": {
+            "type": "string"
+          },
+          "out_path": {
+            "type": "string",
+            "description": "Optional relative path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "curl"
+        ],
+        "produced_formats": [
+          "json",
+          "html",
+          "md"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

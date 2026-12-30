@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-siyuan-knowledge-archive-service",
+    "service_name": "思源笔记知识库读写与结构化归档服务",
+    "ecosystem": "bundled",
+    "pkg": "siyuan-knowledge-archive-service-core",
+    "version": "0.1.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/siyuan-knowledge-archive-service-core@0.1.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

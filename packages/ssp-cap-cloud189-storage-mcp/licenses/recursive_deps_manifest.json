@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-cloud189-storage-mcp",
+    "service_name": "天翼云盘（Cloud189）企业网盘标准 MCP 文件检索与存储操作服务",
+    "ecosystem": "bundled",
+    "pkg": "cloud189-storage-mcp-core",
+    "version": "0.2.10",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/cloud189-storage-mcp-core@0.2.10-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

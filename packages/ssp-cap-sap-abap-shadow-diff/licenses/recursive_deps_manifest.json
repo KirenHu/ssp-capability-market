@@ -1,0 +1,24 @@
+[
+  {
+    "service_id": "ssp-cap-sap-abap-shadow-diff",
+    "service_name": "SAP ABAP 对象拉取、影子比对与跨环境传输差异分析服务",
+    "ecosystem": "bundled",
+    "pkg": "sap-abap-shadow-diff-core",
+    "version": "0.4.5",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/sap-abap-shadow-diff-core@0.4.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-sap-abap-shadow-diff",
+    "service_name": "SAP ABAP 对象拉取、影子比对与跨环境传输差异分析服务",
+    "ecosystem": "bundled",
+    "pkg": "diff",
+    "version": "7.0.0",
+    "spdx": "BSD-3-Clause",
+    "license_rel_path": "licenses/deps/diff@7.0.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

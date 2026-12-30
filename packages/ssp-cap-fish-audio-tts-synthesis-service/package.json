@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-fish-audio-tts-synthesis-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fish Audio 语音合成 API 服务",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-fish-audio-tts-synthesis-service": "./bin/cli.mjs"
+  }
+}

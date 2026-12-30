@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-academic-citation-verifier",
+  "service_name": "多源学术引文真伪核验与国标参考文献导出服务",
+  "version": "1.0.0",
+  "upstream_version": "0.2.21",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "DOC_CONVERT_REDLINE_LAYOUT",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Bind citation response cache & REP evidence store strictly inside --data/cite-cache; confine any BibTeX file reads inside --data."
+  },
+  "capability": {
+    "product_summary": "多源学术引文真伪核验（Crossref DOI / PubMed PMID / arXiv）与 BibTeX / GB/T 7714 规范导出服务，内置纯 JS 内容寻址证据存证引擎。",
+    "usable_boundaries": "支持 DOI/PMID/arXiv 与 BibTeX 字段核验、标题/作者/年份偏差检测、受控本地缓存及 GB/T 7714 参考文献格式化导出。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "不含桌面端设置页面或交互式撤稿监控插件，离线模式下仅在注入可信回环端点时运行在线核验。",
+      "默认仅通过标识符（DOI/PMID/arXiv 或含标识符的 BibTeX）核验，不做开放式模糊标题检索。"
+    ],
+    "upstream_fixes_applied": [
+      "Inlined pure-JS host-neutral evidence-store-core@0.1.24 (Apache-2.0) into src/core/evidence-store-core/ and rewired lib/{cache,runtime,verify}.js imports with zero forbidden dep filenames.",
+      "Patched lib/http.js & lib/providers.js to support optional providerBaseOverrides (crossref/pubmed/arxiv) for loopback testing while preserving strict remote HTTPS allowlist.",
+      "Bound citation cache strictly to --data/cite-cache, added malformed unclosed-brace BibTeX diagnostic, and ensured HTTP 429/5xx failures are never cached."
+    ]
+  },
+  "tools": [
+    {
+      "name": "academic_citation_verify",
+      "description": "Parse BibTeX/reference strings, verify citations against Crossref/PubMed/arXiv registries with bounded local caching inside --data, and export normalized BibTeX/GB/T 7714 records.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "verify_citation",
+              "parse_bibtex",
+              "export_gbt7714"
+            ]
+          },
+          "citation": {
+            "type": "string"
+          },
+          "bibtex": {
+            "type": "string"
+          },
+          "bibtex_path": {
+            "type": "string",
+            "description": "Optional relative path inside --data"
+          },
+          "provider_overrides": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "bib",
+          "txt",
+          "json"
+        ],
+        "produced_formats": [
+          "json",
+          "bib"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

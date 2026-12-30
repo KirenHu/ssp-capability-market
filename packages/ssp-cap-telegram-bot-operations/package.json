@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-telegram-bot-operations",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Telegram机器人消息与群组操作服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-telegram-bot-operations": "./bin/cli.mjs"
+  }
+}

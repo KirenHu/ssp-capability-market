@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-algorithm-problem-judge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "算法题库构造、数据压测、本地评测与 OJ 打包发布引擎",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-algorithm-problem-judge": "./bin/cli.mjs"
+  }
+}

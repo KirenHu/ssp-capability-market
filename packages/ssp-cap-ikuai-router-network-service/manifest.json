@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-ikuai-router-network-service",
+  "service_name": "爱快企业路由器网络状态与配置服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.1",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Read IKUAI_URL, IKUAI_USERNAME, IKUAI_PASSWORD, and IKUAI_ALLOW_WRITES strictly from runtime env/params; zero disk reads/writes outside --data."
+  },
+  "capability": {
+    "product_summary": "面向爱快（iKuai）企业软路由的无头状态监控、接口/在线终端/DHCP/DNS/静态路由查询与默认只读锁保护服务。",
+    "usable_boundaries": "支持通过 IKUAI_URL、IKUAI_USERNAME、IKUAI_PASSWORD 注入认证会话并执行系统状态、接口、在线设备、DHCP 池/绑定、DNS 及静态路由查询；默认 IKUAI_ALLOW_WRITES=0 拒绝一切写操作。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环爱快模拟服务端完成登录、Cookie 会话及只读锁校验，生产部署需由宿主注入 IKUAI_URL / IKUAI_USERNAME / IKUAI_PASSWORD。",
+      "已彻底移除本地凭据文件回读逻辑，所有配置仅来源于运行时环境变量或单次请求参数。",
+      "默认启用只读锁（IKUAI_ALLOW_WRITES=0），禁止任何 add/edit/delete 路由配置写入。"
+    ],
+    "upstream_fixes_applied": [
+      "Removed host credentials file fallback and homedir reads from src/core/server/ikuai-mcp-server.mjs.",
+      "Scrubbed all host client identifiers and error references; bound config strictly to runtime env and per-call URL overrides.",
+      "Enforced redaction of raw IKUAI_PASSWORD and MD5 digest on authentication errors and preserved IKUAI_ALLOW_WRITES=0 read-only lock."
+    ]
+  },
+  "tools": [
+    {
+      "name": "ikuai_router_query",
+      "description": "Authenticate against an iKuai router (POST /Action/login) and query system status, interfaces, online devices, DHCP pools/bindings, DNS, or static routes (read-only by default).",
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "iKuai router management URL (or env IKUAI_URL)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "status",
+              "interfaces",
+              "online_devices",
+              "dhcp_pools",
+              "dhcp_bindings",
+              "dns_config",
+              "static_routes"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 50
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

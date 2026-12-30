@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-aviation-dispatch-preflight
+Service Name: 航空签派航前气象与备降场分析引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] aviation-dispatch-preflight-core@1.7.0 | SPDX: MIT | License: licenses/deps/aviation-dispatch-preflight-core@1.7.0-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-github-release-workflow-ops",
+  "service_name": "GitHub / GHES 仓库、Actions 流水线与版本发布治理服务",
+  "version": "1.0.0",
+  "upstream_version": "0.6.30",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "操作审计台账严格写入 --data/github-ops-audit.jsonl，仅记录不可逆 SHA-256 Token 指纹且绝不落盘原始 PAT；禁止回退调用宿主机 gh CLI，对所有 GitHub 响应与错误执行 Token 脱敏与提示注入检测。"
+  },
+  "capability": {
+    "product_summary": "面向 GitHub 与 GitHub Enterprise Server（GHES）的仓库治理、PR/Issue 协作、Actions 流水线与版本发布自动化服务，内置只读 GET 5xx/429 指数退避重试、写操作绝不自动重试的幂等保护、Token 权限审计与租户级 JSONL 审计台账。",
+    "usable_boundaries": "适用于标准 GitHub REST API v3（含 GHES 自建实例）；仅支持通过环境变量 GITHUB_TOKEN 与 GITHUB_API_BASE_URL 按租户注入凭据。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：当前离线双架构容器验收基于 127.0.0.1 本地模拟 GitHub REST v3 服务完成，连接真实 GitHub/GHES 时需注入真实 GITHUB_TOKEN。",
+      "离线零依赖包不包含 sealed-box 公钥加密库，调用 Actions Secret 加密（encryptSecretValue）将返回明确的 E_UNSUPPORTED_SEALED_BOX_CRYPTO 错误提示，不执行未声明动态依赖加载。",
+      "不调用宿主机 gh CLI 子进程或读取用户主目录凭据文件。"
+    ],
+    "upstream_fixes_applied": [
+      "修复 lib/tools/repo-settings.js 中动态 import 未声明且缺失 box.seal 接口的 tweetnacl 导致的模块崩溃隐患，改为返回明确的类型化错误 E_UNSUPPORTED_SEALED_BOX_CRYPTO。",
+      "新增 GitHubError 错误消息与 details 载荷的 Token 自动脱敏逻辑，防止 401/403 响应回显原始 ghp_* 凭据。",
+      "清理 lib/github.js 默认 User-Agent、lib/auth.js 宿主路径提示及 gh CLI 探测，审计台账严格限定在 --data/github-ops-audit.jsonl。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "github_pr_and_issue_ops",
+      "description": "Inspect pull requests, PR diffs, issues, review rules, and create issues or PR comments via GitHub REST v3.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "api_base_url": {
+            "type": "string",
+            "description": "GitHub API base URL (default https://api.github.com or env GITHUB_API_BASE_URL)"
+          },
+          "owner": { "type": "string" },
+          "repo": { "type": "string" },
+          "action": {
+            "type": "string",
+            "enum": ["list_pulls", "get_pull", "list_issues", "create_issue", "audit_token"]
+          },
+          "pull_number": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string" },
+          "body": { "type": "string" },
+          "state": { "type": "string", "enum": ["open", "closed", "all"], "default": "open" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "action", "data"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "rate_limit": { "type": ["object", "null"] },
+          "data": { "type": ["object", "array"] },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json", "jsonl"]
+      }
+    },
+    {
+      "name": "github_release_and_actions_ops",
+      "description": "List workflow runs, deployments, releases, repository variables, and generate structured changelogs.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "api_base_url": { "type": "string" },
+          "owner": { "type": "string" },
+          "repo": { "type": "string" },
+          "action": {
+            "type": "string",
+            "enum": ["list_workflow_runs", "list_releases", "list_deployments", "list_variables", "generate_changelog"]
+          },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "action", "data"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "data": { "type": ["object", "array"] },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json", "markdown"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

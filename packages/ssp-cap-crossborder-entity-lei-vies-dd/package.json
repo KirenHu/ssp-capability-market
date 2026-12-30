@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-crossborder-entity-lei-vies-dd",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "跨境交易对手 GLEIF LEI 与欧盟 VIES 税号核验服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-crossborder-entity-lei-vies-dd": "./bin/cli.mjs"
+  }
+}

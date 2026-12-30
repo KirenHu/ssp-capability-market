@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-api-regression-runner",
+    "service_name": "无头 HTTP 接口回归测试、多步流程编排与契约导出引擎",
+    "ecosystem": "bundled",
+    "pkg": "api-regression-runner-core",
+    "version": "0.15.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/api-regression-runner-core@0.15.0-LICENSE",
+    "notice_rel_path": "licenses/deps/api-regression-runner-core@0.15.0-NOTICE",
+    "status": "GREEN_PERMISSIVE"
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-ikuai-router-network-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "爱快企业路由器网络状态与配置服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-ikuai-router-network-service": "./bin/cli.mjs"
+  }
+}

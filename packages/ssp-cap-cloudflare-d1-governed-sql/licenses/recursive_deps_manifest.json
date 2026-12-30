@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-cloudflare-d1-governed-sql",
+    "service_name": "Cloudflare D1 数据库只读优先词法护栏与审批写入服务",
+    "ecosystem": "bundled",
+    "pkg": "cloudflare-d1-governed-sql-core",
+    "version": "0.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/cloudflare-d1-governed-sql-core@0.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

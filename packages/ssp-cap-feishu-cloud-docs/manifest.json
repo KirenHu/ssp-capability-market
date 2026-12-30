@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-feishu-cloud-docs",
+  "service_name": "飞书云文档、电子表格与多维表格协同读写服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Inject FEISHU_APP_ID, FEISHU_APP_SECRET, and optional FEISHU_BASE_URL via env/params; confine any uploaded image/exported chart PNG strictly inside --data."
+  },
+  "capability": {
+    "product_summary": "面向飞书与海外 Lark 开放平台的无头云文档、知识库节点、电子表格、多维表格协同读写及零依赖纯 JS PNG 柱状图生成服务。",
+    "usable_boundaries": "支持可配置 Feishu/Lark 开放平台端点（默认 https://open.feishu.cn 或回环模拟地址）、tenant_access_token 自动换取与刷新、云文档块读写、多维表格记录读写及纯 JS PNG 图表渲染。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "不含桌面端设置卡片或 OAuth 浏览器登录流，需通过 FEISHU_APP_ID / FEISHU_APP_SECRET 注入自建应用凭据。",
+      "纯 JS 柱状图内置 5x7 ASCII 位图字体，中文标题建议在文档段落文本中呈现。"
+    ],
+    "upstream_fixes_applied": [
+      "Patched lib/client.js to accept configurable baseUrl (default https://open.feishu.cn, permitting https:// or loopback http://127.0.0.1/localhost while blocking file:// and non-loopback http:// against SSRF).",
+      "Added automatic secret/token redaction on Feishu API & network errors so appSecret and tenant_access_token never leak.",
+      "Confined all PNG chart writes and media reads strictly inside --data via tenant sandbox.",
+      "Stripped host UI/routes/settings modules and removed @deepseek-ai/* dependencies (0 external npm deps)."
+    ]
+  },
+  "tools": [
+    {
+      "name": "feishu_docx_and_wiki_ops",
+      "description": "Create or read Feishu/Lark cloud documents, append/update document blocks, resolve wiki nodes, and render inline PNG charts via pure-JS PNG encoder.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "description": "Feishu/Lark Open API origin (default https://open.feishu.cn or env FEISHU_BASE_URL)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "create_document",
+              "read_document",
+              "read_blocks",
+              "append_blocks",
+              "resolve_wiki_node",
+              "render_chart_png"
+            ]
+          },
+          "document_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "wiki_token": {
+            "type": "string"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "chart_spec": {
+            "type": "object"
+          },
+          "out_png_path": {
+            "type": "string",
+            "description": "Optional relative output path inside --data for render_chart_png"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "feishu_bitable_ops",
+      "description": "Create Feishu Bitable apps, list tables/fields, and read or write structured records.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_tables",
+              "list_fields",
+              "read_records",
+              "write_record"
+            ]
+          },
+          "app_token": {
+            "type": "string"
+          },
+          "table_id": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

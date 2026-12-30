@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-telegram-bot-operations
+Service Name: Telegram机器人消息与群组操作服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] telegram-bot-operations-core@1.0.2 | SPDX: MIT | License: licenses/deps/telegram-bot-operations-core@1.0.2-LICENSE | Status: GREEN_PERMISSIVE

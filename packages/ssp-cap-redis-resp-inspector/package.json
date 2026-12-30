@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-redis-resp-inspector",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Redis 原生 RESP2 协议只读探查与键值诊断服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-redis-resp-inspector": "./bin/cli.mjs"
+  }
+}

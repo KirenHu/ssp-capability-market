@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-dolphindb-rest-query-service
+Service Name: DolphinDB分布式时序库查询服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] dolphindb-rest-query-service-core@1.0.0 | SPDX: MIT | License: licenses/deps/dolphindb-rest-query-service-core@1.0.0-LICENSE | Status: GREEN_PERMISSIVE

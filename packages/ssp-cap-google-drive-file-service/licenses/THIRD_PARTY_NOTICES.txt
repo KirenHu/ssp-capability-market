@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-google-drive-file-service
+Service Name: Google Drive企业云盘读写服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] google-drive-file-service-core@0.1.0 | SPDX: MIT | License: licenses/deps/google-drive-file-service-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,12 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-wechat-official-account-publisher
+Service Name: 微信公众号排版与图文发布服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 2 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] wechat-official-account-publisher-core@0.1.6 | SPDX: MIT | License: licenses/deps/wechat-official-account-publisher-core@0.1.6-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] pillow@13.0.0 | SPDX: MIT-CMU | License: licenses/deps/pillow@13.0.0-LICENSE | Status: GREEN_PERMISSIVE

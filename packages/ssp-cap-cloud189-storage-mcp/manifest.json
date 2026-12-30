@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-cloud189-storage-mcp",
+  "service_name": "天翼云盘（Cloud189）企业网盘标准 MCP 文件检索与存储操作服务",
+  "version": "1.0.0",
+  "upstream_version": "0.2.10",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P2",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Confines Cloud189 session JSON strictly inside --data (<dataDir>/cloud189-session.json), removes host ~/.cloud189 homedir fallback, redacts sessionSecret/cookies on auth failures, and enforces approved:true on mkdir."
+  },
+  "capability": {
+    "product_summary": "面向天翼云盘（Cloud189）企业网盘的无头目录列表、文件检索、签名下载地址获取及审批门禁建目录服务。",
+    "usable_boundaries": "支持租户隔离会话文件加载、19 位大整数文件 ID 无损解析、文件检索与下载链接签发，以及显式 approved:true 门禁控制的目录创建。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "禁用宿主机主目录 ~/.cloud189/session.json 回退读取，会话文件必须存放在租户 --data 目录内。",
+      "目录创建等写操作默认阻断，须显式传入 approved: true。"
+    ],
+    "upstream_fixes_applied": [
+      "Removed homedir ~/.cloud189/session.json fallback in src/session.js and enforced --data session confinement.",
+      "Added CLOUD189_API_BASE / CLOUD189_CLOUD_BASE overrides and automatic sessionKey/sessionSecret/cookie redaction in src/api.js.",
+      "Stripped lib/ host subprocess bridge and enforced approved:true on mutating mkdir operations."
+    ]
+  },
+  "tools": [
+    {
+      "name": "cloud189_storage_ops",
+      "description": "List, search, resolve download URLs, and manage folders/files on China Telecom Cloud189 using tenant-isolated session state inside --data.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "any"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "api_base": {
+            "type": "string",
+            "description": "Optional Cloud189 API origin override"
+          },
+          "cloud_base": {
+            "type": "string",
+            "description": "Optional Cloud189 Web origin override"
+          },
+          "session_file": {
+            "type": "string",
+            "description": "Optional relative session JSON path inside --data (default cloud189-session.json)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_files",
+              "search",
+              "get_download_url",
+              "mkdir"
+            ]
+          },
+          "folder_id": {
+            "type": "string",
+            "default": "-11"
+          },
+          "keyword": {
+            "type": "string"
+          },
+          "file_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

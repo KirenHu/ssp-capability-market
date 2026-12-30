@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-influxdb2-timeseries-gateway",
+  "version": "1.0.0",
+  "description": "Zero-dependency InfluxDB 2.x Flux query, schema discovery, AST analysis, and approval-gated line-protocol write gateway.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-influxdb2-timeseries-gateway": "./bin/cli.mjs",
+    "ssp-influxdb2-timeseries-gateway-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

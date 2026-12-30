@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-dify-app-orchestration-service",
+  "service_name": "Dify 企业应用目录同步与工作流调用服务",
+  "version": "1.0.0",
+  "upstream_version": "0.4.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Bind Dify app catalog state.json strictly inside --data/dify-apps/state.json with zero legacy host home fallback; inject DIFY_API_KEY / DIFY_CONSOLE_TOKEN strictly via runtime env."
+  },
+  "capability": {
+    "product_summary": "面向 Dify 平台的无头企业应用目录同步、阻塞与 SSE 流式对话/工作流调用及租户隔离状态管理服务。",
+    "usable_boundaries": "支持可配置 Dify API 基地址（https 或回环模拟地址）、应用目录同步落盘、阻塞/SSE 流式对话与工作流执行及密钥脱敏。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "不含桌面端设置页或动态工具注册面板；应用密钥通过环境变量注入，不会以明文持久化到 state.json。"
+    ],
+    "upstream_fixes_applied": [
+      "Patched src/store.js to remove legacy host home and legacy host env fallbacks, binding state.json strictly under <dataDir>/dify-apps/state.json.",
+      "Patched src/dify.js to scrub host default user tokens, validate HTTP(S) base_url, and redact DIFY_API_KEY / console tokens from error outputs.",
+      "Stripped client/, scripts/, and src/index.js."
+    ]
+  },
+  "tools": [
+    {
+      "name": "dify_app_orchestrate",
+      "description": "Synchronize Dify app catalogs, invoke Dify chat/workflow endpoints in blocking or SSE mode, and manage tenant app mappings inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "description": "Dify API base URL (or env DIFY_BASE_URL)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "sync_apps",
+              "invoke_chat",
+              "invoke_workflow",
+              "list_saved_apps"
+            ]
+          },
+          "query": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "object",
+            "default": {}
+          },
+          "user": {
+            "type": "string",
+            "default": "ssp-user"
+          },
+          "response_mode": {
+            "type": "string",
+            "enum": [
+              "blocking",
+              "streaming"
+            ],
+            "default": "blocking"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

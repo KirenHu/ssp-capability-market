@@ -1,0 +1,12 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-notion-workspace-knowledge-service
+Service Name: Notion 企业知识库同步与全文检索服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 2 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] notion-workspace-knowledge-core@0.1.0-rc.1 | SPDX: MIT | License: licenses/deps/notion-workspace-knowledge-core@0.1.0-rc.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @notionhq/client@5.35.2 | SPDX: MIT | License: licenses/deps/notionhq__client@5.35.2-LICENSE | Status: GREEN_PERMISSIVE

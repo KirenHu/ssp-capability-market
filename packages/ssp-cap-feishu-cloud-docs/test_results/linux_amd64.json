@@ -1,0 +1,139 @@
+{
+  "service_id": "ssp-cap-feishu-cloud-docs",
+  "version": "1.0.0",
+  "uname_m": "x86_64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [],
+  "tested_at": "2026-12-29T11:33:36.759Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "x86_64",
+      "actual_uname_m": "x86_64",
+      "node_arch": "x64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 265,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-feishu-cloud-docs",
+        "version": "1.0.0",
+        "arch": "x64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 1
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 2,
+      "tool_names": [
+        "feishu_docx_and_wiki_ops",
+        "feishu_bitable_ops"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 248,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-feishu-cloud-docs",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 2,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 472,
+      "report": {
+        "service_id": "ssp-cap-feishu-cloud-docs",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "dirty_data_cases": 4,
+        "cases": [
+          {
+            "name": "e2e_loopback_docx_wiki_and_bitable",
+            "dirty_data": false,
+            "passed": true,
+            "duration_ms": 111
+          },
+          {
+            "name": "W2B15_T1_token_auth_failure_redacts_app_secret",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 6
+          },
+          {
+            "name": "W2B15_T2_configurable_lark_and_ssrf_guard",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 1
+          },
+          {
+            "name": "W2B15_T3_png_chart_edge_values_and_path_traversal",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 37
+          },
+          {
+            "name": "W2B15_T4_missing_credentials_and_429_rate_limit",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 3
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:amd64",
+  "platform": "linux/amd64",
+  "expected_uname_m": "x86_64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 2704,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 1,
+    "leak_hits": []
+  }
+}

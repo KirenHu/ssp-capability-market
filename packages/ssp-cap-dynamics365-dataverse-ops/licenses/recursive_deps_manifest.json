@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-dynamics365-dataverse-ops",
+    "service_name": "Microsoft Dynamics 365 / Dataverse 企业治理与安全运维服务",
+    "ecosystem": "bundled",
+    "pkg": "dynamics365-dataverse-ops-core",
+    "version": "0.51.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/dynamics365-dataverse-ops-core@0.51.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

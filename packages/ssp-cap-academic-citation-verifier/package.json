@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-academic-citation-verifier",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "多源学术引文真伪核验与国标参考文献导出服务",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-academic-citation-verifier": "./bin/cli.mjs"
+  }
+}

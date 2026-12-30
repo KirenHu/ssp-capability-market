@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-firefly-iii-bookkeeping-api",
+  "service_name": "Firefly III 财务账本受控读写服务",
+  "version": "1.0.0",
+  "upstream_version": "0.3.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "FINANCE_ACCOUNTING_AUDIT",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Inject FIREFLY_BASE_URL and FIREFLY_API_TOKEN via env/params; confine CSV exports and attachments strictly inside --data."
+  },
+  "capability": {
+    "product_summary": "面向 Firefly III REST API v1 的无头财务账户/流水查询、汇总报表、CSV 沙箱导出及策略门控记账服务。",
+    "usable_boundaries": "支持通过 FIREFLY_BASE_URL 与 FIREFLY_API_TOKEN 查询账户、交易流水与汇总报表、导出 CSV 至 --data 沙箱及执行正数金额校验与审批门控的记账写入，永久阻断 /data/purge、/data/destroy、/cron 与 /batch/finish 破坏性端点。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟 Firefly III v1 服务端完成，生产部署需由宿主注入 FIREFLY_BASE_URL 与 FIREFLY_API_TOKEN。",
+      "本 MIT 客户端包仅通过标准 HTTP REST 协议对接外部 Firefly III 服务，不含也不链接任何 Firefly III 服务端代码（保持清晰的独立网络边界）。",
+      "所有破坏性端点（/data/purge、/data/destroy、/cron、/batch/finish）在策略层与客户端层双重硬阻断，即使传入 approved: true 也不可绕过。"
+    ],
+    "upstream_fixes_applied": [
+      "Replaced process.cwd() fallback in src/core/src/workspace.js with strict --data sandbox resolution.",
+      "Preserved src/core/src/policy.js & src/core/src/client.js hard-blocks on /data/purge, /data/destroy, /cron, and /batch/finish.",
+      "Added FIREFLY_API_TOKEN redaction on HTTP 401/5xx responses, strict positive decimal amount validation, and approved: true gate on create_transaction.",
+      "Stripped index.js, client/, src/settings*.js, src/config.js, src/credentials.js, docs/, locale/, skills/, and tests/ (0 external npm deps)."
+    ]
+  },
+  "tools": [
+    {
+      "name": "firefly_bookkeeping_ops",
+      "description": "Query Firefly III accounts, transactions, budgets, categories, and financial summaries, or submit policy-checked bookkeeping records (strictly blocking destructive purge/destroy endpoints).",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "csv"
+        ],
+        "produced_formats": [
+          "json",
+          "csv"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "description": "Firefly III server URL (or env FIREFLY_BASE_URL)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_accounts",
+              "list_transactions",
+              "summary_report",
+              "create_transaction",
+              "export_csv"
+            ]
+          },
+          "start_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "end_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "payload": {
+            "type": "object"
+          },
+          "out_path": {
+            "type": "string"
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

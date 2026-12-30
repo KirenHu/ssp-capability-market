@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-dolphindb-rest-query-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DolphinDB分布式时序库查询服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-dolphindb-rest-query-service": "./bin/cli.mjs"
+  }
+}

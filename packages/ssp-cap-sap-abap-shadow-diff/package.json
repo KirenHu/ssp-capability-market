@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-sap-abap-shadow-diff",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SAP ABAP 对象拉取、影子比对与跨环境传输差异分析服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-sap-abap-shadow-diff": "./bin/cli.mjs"
+  }
+}

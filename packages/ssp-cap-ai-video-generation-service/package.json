@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-ai-video-generation-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "多厂商 AI 文生与图生视频生成服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-ai-video-generation-service": "./bin/cli.mjs"
+  }
+}

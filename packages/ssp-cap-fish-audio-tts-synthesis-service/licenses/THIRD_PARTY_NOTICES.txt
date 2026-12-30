@@ -1,0 +1,12 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-fish-audio-tts-synthesis-service
+Service Name: Fish Audio 语音合成 API 服务
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 2 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] fish-audio-tts-synthesis-service-core@0.3.5 | SPDX: Apache-2.0 | License: licenses/deps/fish-audio-tts-synthesis-service-core@0.3.5-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] undici@7.30.5 | SPDX: MIT | License: licenses/deps/undici@7.30.5-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-gitlab-mr-pipeline-service",
+  "service_name": "GitLab 合并请求与 CI 流水线交付服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.8",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "租户状态目录固定写入 --data/gitlab-state，本地仓库路径严格限定于 --data 沙箱内并校验符号链接防逃逸；GitLab REST 错误与 URL 自动脱敏 PRIVATE-TOKEN 及内嵌账号密码，对外部作业日志执行 ANSI 清理与提示注入检测。"
+  },
+  "capability": {
+    "product_summary": "面向自建与云端 GitLab v4 API 的合并请求与 CI 流水线协同服务，支持项目元数据查询、合并请求列表与创建、流水线状态与作业列表拉取、作业日志 ANSI 清理及租户沙箱内本地仓库状态核查，内置最大 5 次重定向保护与 HTML 网关错误容错。",
+    "usable_boundaries": "适用于启用 GitLab REST API v4 的自建或 SaaS 实例；纯 REST 能力零外部二进制依赖，本地仓库检查能力在宿主机具备 git 可执行文件时生效，无 git 环境将优雅降级返回 E_GIT_UNAVAILABLE 标识而不崩溃。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：当前离线双架构容器验收基于 127.0.0.1 本地模拟 GitLab v4 HTTP 服务完成，连接真实 GitLab 实例时需注入 GITLAB_BASE_URL 与 GITLAB_TOKEN。",
+      "极简离线基础镜像未预装系统 git 二进制文件，gitlab_local_git_status 在无 git 环境会返回 git_available=false（E_GIT_UNAVAILABLE），REST API 能力不受影响。",
+      "HTTP 重定向次数硬上限为 5 次，单次响应体硬上限为 32MB。"
+    ],
+    "upstream_fixes_applied": [
+      "修复 GitLabClient 在 listMergeRequests/getPipeline/getPipelineJobs/getJobTrace/createMergeRequest 中未对多级命名空间 project_id（如 org/team/app）执行 encodeURIComponent 导致路由 404 的缺陷。",
+      "新增 GitLab REST 401/403 报错中的 PRIVATE-TOKEN 与会话 Cookie 脱敏，防止错误消息回显敏感凭据。",
+      "剥离上游宿主框架与 process.cwd() 耦合，状态存储显式绑定 --data/gitlab-state，并对本地仓库路径执行严格沙箱与符号链接逃逸拦截。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "gitlab_mr_and_pipeline",
+      "description": "Query GitLab project metadata, create or inspect merge requests, poll CI pipeline jobs, and fetch job logs/artifacts against self-managed or cloud GitLab API v4.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "description": "GitLab base URL (or env GITLAB_BASE_URL)"
+          },
+          "project_id": {
+            "type": "string",
+            "description": "Numeric ID or namespace/project path"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["get_project", "list_mrs", "create_mr", "get_pipeline", "list_pipeline_jobs", "get_job_trace"]
+          },
+          "source_branch": { "type": "string" },
+          "target_branch": { "type": "string", "default": "main" },
+          "title": { "type": "string" },
+          "pipeline_id": { "type": "integer", "minimum": 1 },
+          "job_id": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "action", "data"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "data": { "type": ["object", "array", "string"] },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json"]
+      }
+    },
+    {
+      "name": "gitlab_local_git_status",
+      "description": "Inspect branch, dirty files, and commit status of a local git repository confined inside --data.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "Relative path inside --data to local git working tree"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "repo_path", "status"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "repo_path": { "type": "string" },
+          "status": { "type": "object" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["git"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

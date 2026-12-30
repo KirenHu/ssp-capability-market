@@ -1,0 +1,90 @@
+[
+  {
+    "service_id": "ssp-cap-huaweicloud-iac-deploy",
+    "service_name": "华为云 Terraform / HCL2 基础设施解析与 OpenAPI 部署编排服务",
+    "ecosystem": "bundled",
+    "pkg": "huaweicloud-iac-deploy-core",
+    "version": "0.0.40",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/huaweicloud-iac-deploy-core@0.0.40-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-huaweicloud-iac-deploy",
+    "service_name": "华为云 Terraform / HCL2 基础设施解析与 OpenAPI 部署编排服务",
+    "ecosystem": "npm",
+    "pkg": "@jsep-plugin/assignment",
+    "version": "1.4.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/jsep-plugin__assignment@1.4.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-huaweicloud-iac-deploy",
+    "service_name": "华为云 Terraform / HCL2 基础设施解析与 OpenAPI 部署编排服务",
+    "ecosystem": "npm",
+    "pkg": "@jsep-plugin/regex",
+    "version": "1.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/jsep-plugin__regex@1.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-huaweicloud-iac-deploy",
+    "service_name": "华为云 Terraform / HCL2 基础设施解析与 OpenAPI 部署编排服务",
+    "ecosystem": "npm",
+    "pkg": "adm-zip",
+    "version": "0.6.3",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/adm-zip@0.6.3-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-huaweicloud-iac-deploy",
+    "service_name": "华为云 Terraform / HCL2 基础设施解析与 OpenAPI 部署编排服务",
+    "ecosystem": "npm",
+    "pkg": "hcl2-parser",
+    "version": "1.0.3",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/hcl2-parser@1.0.3-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-huaweicloud-iac-deploy",
+    "service_name": "华为云 Terraform / HCL2 基础设施解析与 OpenAPI 部署编排服务",
+    "ecosystem": "npm",
+    "pkg": "jsep",
+    "version": "1.6.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/jsep@1.6.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-huaweicloud-iac-deploy",
+    "service_name": "华为云 Terraform / HCL2 基础设施解析与 OpenAPI 部署编排服务",
+    "ecosystem": "npm",
+    "pkg": "jsonpath-plus",
+    "version": "10.4.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/jsonpath-plus@10.4.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-huaweicloud-iac-deploy",
+    "service_name": "华为云 Terraform / HCL2 基础设施解析与 OpenAPI 部署编排服务",
+    "ecosystem": "npm",
+    "pkg": "zod",
+    "version": "4.6.6",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/zod@4.6.6-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

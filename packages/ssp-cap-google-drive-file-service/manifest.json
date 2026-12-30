@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-google-drive-file-service",
+  "service_name": "Google Drive企业云盘读写服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Inject GDRIVE_ACCESS_TOKEN and optional GDRIVE_API_BASE via env/params; confine all local upload and download paths strictly inside --data."
+  },
+  "capability": {
+    "product_summary": "面向 Google Drive API v3 的无头云盘文件检索、查询语法防注入转义、元信息读取、沙箱下载导出及审批门控上传服务。",
+    "usable_boundaries": "支持通过 GDRIVE_ACCESS_TOKEN 与可选 GDRIVE_API_BASE 执行云盘文件查询、元数据获取、严格限定于 --data 的文件下载与审批门控文件上传。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟 Google Drive v3 接口完成，生产部署需由宿主注入租户 OAuth2 访问令牌。",
+      "已彻底移除桌面浏览器 OAuth 弹窗拉起代码，严格遵循无头运行规范。",
+      "全部上传与下载文件路径严格限定在 --data 租户沙箱目录内，拒绝任何越权路径或外部符号链接。"
+    ],
+    "upstream_fixes_applied": [
+      "Removed child_process.spawn desktop browser OAuth launcher and loopback interactive server from src/core/lib/drive.js.",
+      "Added configurable driveBase/uploadBase overrides, Bearer access-token error redaction, and strict --data sandbox confinement on uploadFile/downloadFile.",
+      "Enforced approved: true gate on upload mutations and stripped host index.js, locale/, and test/."
+    ]
+  },
+  "tools": [
+    {
+      "name": "google_drive_file_ops",
+      "description": "Search/list Google Drive files with escaped query syntax, inspect metadata, download/export files strictly into --data, and perform approval-gated uploads.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "any"
+        ],
+        "produced_formats": [
+          "json",
+          "any"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "api_base_url": {
+            "type": "string",
+            "description": "Optional Drive API base URL override"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "get_meta",
+              "download",
+              "upload",
+              "escape_query"
+            ]
+          },
+          "query": {
+            "type": "string"
+          },
+          "file_id": {
+            "type": "string"
+          },
+          "local_path": {
+            "type": "string",
+            "description": "Relative path inside --data"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

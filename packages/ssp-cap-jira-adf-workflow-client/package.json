@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-jira-adf-workflow-client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-jira-adf-workflow-client": "./bin/cli.mjs",
+    "ssp-cap-jira-adf-workflow-client-mcp": "./bin/mcp.mjs"
+  }
+}

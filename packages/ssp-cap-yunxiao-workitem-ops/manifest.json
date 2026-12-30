@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-yunxiao-workitem-ops",
+  "service_name": "阿里云云效 DevOps 缺陷与工作项查询、流转及更新服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Inject YUNXIAO_TOKEN, YUNXIAO_ORG_ID, and YUNXIAO_HOST via env/params or an optional YAML config file strictly inside --data; all host home directory fallbacks are removed and in-memory metadata caches are namespaced by organizationId:projectId."
+  },
+  "capability": {
+    "product_summary": "面向阿里云云效（Yunxiao）DevOps 平台的无头缺陷与工作项检索、详情读取及写门禁状态流转服务。",
+    "usable_boundaries": "支持按组织与项目隔离的工作项列表筛选（状态/迭代/处理人/关键字）、单工单详情解析及显式 write_enabled:true 写门禁状态流转，兼容可配置云效 OpenAPI 网关或回环模拟端点。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "禁用宿主机主目录配置文件探测，YAML 配置必须位于租户 --data 目录内或通过环境变量注入。",
+      "默认关闭写操作（write_enabled=false），状态变更须显式开启 write_enabled: true。"
+    ],
+    "upstream_fixes_applied": [
+      "Removed host-home DEFAULT_CONFIG_FILE and homedir expansion from lib/config.js; confined optional YAML config strictly inside --data.",
+      "Namespaced sprintCache, memberCache, and statusCache in lib/list.js by organizationId:projectId to prevent cross-organization cache poisoning.",
+      "Added x-yunxiao-token redaction across lib/http.js error envelopes and scrubbed all legacy host references.",
+      "Stripped lib/index.js host wrapper and vendored yaml@2.9.1 (ISC) offline in vendor/node_modules."
+    ]
+  },
+  "tools": [
+    {
+      "name": "yunxiao_workitem_ops",
+      "description": "List, inspect, filter, and perform policy-gated status transitions on Alibaba Cloud Yunxiao workitems/bugs via Yunxiao OpenAPI.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "yaml",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "organization_id",
+          "project_id",
+          "action"
+        ],
+        "properties": {
+          "host": {
+            "type": "string",
+            "description": "Yunxiao API host (or env YUNXIAO_HOST)"
+          },
+          "organization_id": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_workitems",
+              "get_detail",
+              "change_status"
+            ]
+          },
+          "config_file": {
+            "type": "string",
+            "description": "Optional relative YAML config file inside --data"
+          },
+          "workitem_id": {
+            "type": "string"
+          },
+          "status_name": {
+            "type": "string"
+          },
+          "keyword": {
+            "type": "string"
+          },
+          "sprint": {
+            "type": "string"
+          },
+          "assignee": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "write_enabled": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

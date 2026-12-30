@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-llm-inference-endpoint-deployer",
+    "service_name": "AI 推理服务容器部署与自动降级运维引擎",
+    "ecosystem": "bundled",
+    "pkg": "llm-inference-endpoint-deployer-core",
+    "version": "0.1.7",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/llm-inference-endpoint-deployer-core@0.1.7-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

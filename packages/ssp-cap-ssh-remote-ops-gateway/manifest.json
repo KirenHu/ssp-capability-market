@@ -1,0 +1,177 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-ssh-remote-ops-gateway",
+  "service_name": "SSH远程主机连接池与安全运维引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.8.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Bind SSH config, ephemeral/tenant private keys, known_hosts, state.json, and all SFTP transfer local paths strictly inside --data; zero access to host ~/.ssh or legacy host home."
+  },
+  "capability": {
+    "product_summary": "面向企业 Linux 运维的无头 SSH2 远程连接池、危险命令策略引擎、自动凭据脱敏、strict known_hosts 防中间人校验及沙箱化 SFTP 文件传输服务。",
+    "usable_boundaries": "基于纯 JS vendor/ssh2.cjs（跨 linux/amd64 与 linux/arm64 零原生依赖），支持 --data 隔离 SSH 配置/密钥/known_hosts、命令危险分级拦截、输出自动脱敏及 SFTP 双向传输。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "禁用宿主机 ~/.ssh/config、~/.ssh/id_* 与 ~/.ssh/known_hosts 自动读取，租户必须在 --data/ssh-state/ 内提供配置与密钥。",
+      "默认开启危险命令策略（拦截 rm -rf /、mkfs、reboot 等）与 strict known_hosts 校验。"
+    ],
+    "upstream_fixes_applied": [
+      "Registered ALL 5 bundled dependencies inside vendor/ssh2.cjs (ssh2@1.17.0 MIT, bcrypt-pbkdf@1.0.2 BSD-3-Clause, asn1@0.2.6 MIT, safer-buffer@2.1.2 MIT, tweetnacl@0.14.5 Unlicense) with verbatim LICENSE texts in licenses/deps/ and THIRD_PARTY_NOTICES.txt.",
+      "Patched lib/store.js, mcp/home.js, and lib/config.js to remove host ~/.ssh and legacy host homedir fallbacks, binding state.json, ssh config, keys, known_hosts, and SFTP local paths strictly inside --data/ssh-state/.",
+      "Scrubbed all upstream host identifiers across all kept lib/* and mcp/* modules and stripped UI/panel/control/sampling host files.",
+      "Hardened lib/policy.js::assertCommandAllowed to block reboot/shutdown/poweroff/halt across chained shell segments (danger.power-state)."
+    ]
+  },
+  "tools": [
+    {
+      "name": "ssh_host_inventory_and_policy",
+      "description": "List configured SSH hosts inside --data, inspect safety policy tier for a proposed command (read-only vs write vs blocked), and test host reachability.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_hosts",
+              "classify_command",
+              "test_host"
+            ]
+          },
+          "host_alias": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "ssh_exec_and_sftp",
+      "description": "Execute a policy-checked command over SSH2 or transfer files via SFTP with local paths strictly confined inside --data and automatic secret redaction.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "host_alias",
+          "action"
+        ],
+        "properties": {
+          "host_alias": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "exec",
+              "sftp_get",
+              "sftp_put"
+            ]
+          },
+          "local_path": {
+            "type": "string",
+            "description": "Relative path inside --data"
+          },
+          "command": {
+            "type": "string"
+          },
+          "remote_path": {
+            "type": "string"
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 300000,
+            "default": 30000
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "result"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "redacted": {
+            "type": "boolean"
+          },
+          "result": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-audio-asr-cost-gated-service",
+    "service_name": "预算门禁音视频语音转写服务",
+    "ecosystem": "bundled",
+    "pkg": "audio-asr-cost-gated-service-core",
+    "version": "0.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/audio-asr-cost-gated-service-core@0.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

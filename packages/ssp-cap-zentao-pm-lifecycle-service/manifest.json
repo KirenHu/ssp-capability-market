@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-zentao-pm-lifecycle-service",
+  "service_name": "禅道项目管理与缺陷流转服务",
+  "version": "1.0.0",
+  "upstream_version": "0.5.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Force env `ZENTAO_CONFIG_FILE=join(dataDir, 'zentao.json')` and `HOME=dataDir` on every `zentao-cli` invocation; zero writes outside `--data`."
+  },
+  "capability": {
+    "product_summary": "面向禅道（ZenTao）项目管理系统的无头产品/项目/执行/需求/任务/缺陷生命周期操作服务，内置离线 vendored zentao-cli 与租户级配置隔离。",
+    "usable_boundaries": "支持通过 ZENTAO_CONFIG_FILE=<dataDir>/zentao.json 隔离多租户凭据，对模块、动作与参数做严格白名单校验并防止 CLI 参数注入。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "已永久剔除上游 lib/client.js（含双许可 Apache-2.0 OR MPL-2.0 的内嵌 DOMPurify），仅提供无头 CLI/MCP 接口。",
+      "生产使用需预先在 <dataDir>/zentao.json 配置有效禅道服务器地址与访问令牌。"
+    ],
+    "upstream_fixes_applied": [
+      "Permanently stripped lib/client.js (eliminating inline dual-licensed DOMPurify) and removed host plugin registration and defineTool imports from lib/index.js.",
+      "Replaced legacy host homedir fallback with strict ZENTAO_CONFIG_FILE=<dataDir>/zentao.json and HOME=<dataDir> isolation.",
+      "Wired zentao-cli@0.5.3 binary resolution directly to offline vendored vendor/node_modules/zentao-cli so read-only containers run with zero network dependency.",
+      "Added strict CLI flag/metacharacter injection validation and token redaction on 401/502 error envelopes."
+    ]
+  },
+  "tools": [
+    {
+      "name": "zentao_pm_execute",
+      "description": "Execute ZenTao project management operations (products, projects, stories, tasks, bugs, executions, docs) via vendored zentao-cli with isolated per-tenant config inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "module",
+          "action"
+        ],
+        "properties": {
+          "server_url": {
+            "type": "string",
+            "description": "ZenTao server URL (or configured in <dataDir>/zentao.json)"
+          },
+          "module": {
+            "type": "string",
+            "enum": [
+              "auth",
+              "product",
+              "project",
+              "execution",
+              "story",
+              "task",
+              "bug",
+              "doc"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "get",
+              "create",
+              "update",
+              "resolve",
+              "start",
+              "finish",
+              "status"
+            ]
+          },
+          "args": {
+            "type": "object",
+            "default": {}
+          },
+          "pick": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "module",
+          "action"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "module": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

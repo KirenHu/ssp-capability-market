@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-zentao-pm-lifecycle-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "禅道项目管理与缺陷流转服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-zentao-pm-lifecycle-service": "./bin/cli.mjs"
+  }
+}

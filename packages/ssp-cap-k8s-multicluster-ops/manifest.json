@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-k8s-multicluster-ops",
+  "service_name": "Kubernetes 多集群安全巡检、工作负载诊断与受控运维服务",
+  "version": "1.0.0",
+  "upstream_version": "0.3.1",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "默认只读模式（allowMutations=false、allowExec=false），强制 kubeconfig 必须位于租户 --data <dir> 沙箱内，严禁展开 ~/ 或读取宿主机 ~/.kube/config 与环境变量 KUBECONFIG，全面拦截 argv 标志注入与 .cmd/.bat 批处理包装脚本。"
+  },
+  "capability": {
+    "product_summary": "基于严格参数校验与字节上限控制（BoundedText）的 Kubernetes 多集群只读巡检服务，支持对租户沙箱内 kubeconfig 指向的集群执行工作负载查询（get）、详情诊断（describe）、容器日志流截取（logs）、集群事件拉取（events）与发布状态核查（rollout_status），内置防命令注入与凭据脱敏保护。",
+    "usable_boundaries": "适用于配备真实 kubectl 可执行文件与合法租户 kubeconfig YAML 的 Kubernetes 集群巡检场景；默认仅开放只读查询操作，单次输出严格按 max_output_bytes（4KB~256KB）截断防 OOM。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：当前离线双架构容器验收通过 127.0.0.1 模拟 Kubernetes API Server 与沙箱内模拟 kubectl 脚本完成，生产环境需注入真实 kubectl 可执行文件路径（KUBECTL_PATH）与租户 kubeconfig。",
+      "容器基础镜像未预装上游 kubectl 二进制文件，生产部署须在宿主或运行镜像中显式提供可执行 kubectl。",
+      "默认禁用一切变更操作（apply/patch/delete/scale）与容器内命令执行（exec）。"
+    ],
+    "upstream_fixes_applied": [
+      "移除 src/config.js 对宿主 Schema SDK 的依赖并默认关闭 allowMutations 与 allowExec。",
+      "修复 src/kubectl.js 通过 expandHome()/os.homedir() 解析 ~/ 导致跨租户读取宿主机 ~/.kube/config 的越界风险，改为严格限制 kubeconfig 位于 --data 沙箱内并剥离进程环境中的 KUBECONFIG。",
+      "修复上游仅在 win32 平台拦截 .cmd/.bat 包装脚本的跨平台遗漏，改为全平台统一拒绝 .cmd/.bat 包装器；新增 stderr/stdout 中 Bearer Token 与 Authorization 头脱敏保护。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "k8s_validate_and_inspect",
+      "description": "Validate Kubernetes resource/namespace/label arguments and run bounded read-only kubectl operations (get, describe, logs, events, rollout_status) against a tenant-isolated kubeconfig inside --data.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kubeconfig_path": {
+            "type": "string",
+            "description": "Relative path inside --data to tenant kubeconfig YAML"
+          },
+          "kubectl_path": {
+            "type": "string",
+            "description": "Optional path to kubectl executable (or env KUBECTL_PATH)"
+          },
+          "context": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string",
+            "enum": ["validate_only", "get", "describe", "logs", "events", "rollout_status"]
+          },
+          "resource": {
+            "type": "string",
+            "description": "e.g., pods, deployments, services, nodes"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tail_lines": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 100
+          },
+          "max_output_bytes": {
+            "type": "integer",
+            "minimum": 4096,
+            "maximum": 262144,
+            "default": 65536
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "operation", "data"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "operation": { "type": "string" },
+          "truncated": { "type": "boolean" },
+          "total_bytes": { "type": "integer" },
+          "data": { "type": ["object", "array", "string"] },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["yaml", "json"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

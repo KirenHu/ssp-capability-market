@@ -1,0 +1,16 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-ssh-remote-ops-gateway
+Service Name: SSH远程主机连接池与安全运维引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 6 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] ssh-remote-ops-gateway-core@0.8.0 | SPDX: MIT | License: licenses/deps/ssh-remote-ops-gateway-core@0.8.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] ssh2@1.17.0 | SPDX: MIT | License: licenses/deps/ssh2@1.17.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] bcrypt-pbkdf@1.0.2 | SPDX: BSD-3-Clause | License: licenses/deps/bcrypt-pbkdf@1.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] asn1@0.2.6 | SPDX: MIT | License: licenses/deps/asn1@0.2.6-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] safer-buffer@2.1.2 | SPDX: MIT | License: licenses/deps/safer-buffer@2.1.2-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] tweetnacl@0.14.5 | SPDX: Unlicense | License: licenses/deps/tweetnacl@0.14.5-LICENSE | Status: GREEN_PERMISSIVE

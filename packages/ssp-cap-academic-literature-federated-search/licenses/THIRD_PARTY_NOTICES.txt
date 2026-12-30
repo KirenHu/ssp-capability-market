@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-academic-literature-federated-search
+Service Name: 多源学术文献联邦检索与引用查询服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] academic-literature-federated-search-core@0.4.1 | SPDX: MIT | License: licenses/deps/academic-literature-federated-search-core@0.4.1-LICENSE | Notice: licenses/deps/academic-literature-federated-search-core@0.4.1-NOTICE | Status: GREEN_PERMISSIVE

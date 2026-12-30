@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-multi-rdbms-explorer
+Service Name: 多关系型数据库只读元数据探查与受控 SQL 查询服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] multi-rdbms-explorer-core@0.2.0 | SPDX: MIT | License: licenses/deps/multi-rdbms-explorer-core@0.2.0-LICENSE | Status: GREEN_PERMISSIVE

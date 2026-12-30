@@ -1,0 +1,12 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-sap-abap-shadow-diff
+Service Name: SAP ABAP 对象拉取、影子比对与跨环境传输差异分析服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 2 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] sap-abap-shadow-diff-core@0.4.5 | SPDX: MIT | License: licenses/deps/sap-abap-shadow-diff-core@0.4.5-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] diff@7.0.0 | SPDX: BSD-3-Clause | License: licenses/deps/diff@7.0.0-LICENSE | Status: GREEN_PERMISSIVE

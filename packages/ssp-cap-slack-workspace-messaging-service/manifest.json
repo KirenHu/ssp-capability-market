@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-slack-workspace-messaging-service",
+  "service_name": "Slack 企业工作区消息与文件协作服务",
+  "version": "1.0.0",
+  "upstream_version": "0.7.1",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Inject SLACK_BOT_TOKEN and optional SLACK_API_URL via env/params; resolve upload file paths strictly inside --data (<=50MB)."
+  },
+  "capability": {
+    "product_summary": "面向企业 Slack 工作区的无头鉴权检测、频道列举、频道/线程历史拉取与受控消息推送（含超长 Markdown 自动降级纯文本）服务。",
+    "usable_boundaries": "基于官方 @slack/web-api 与 undici，支持自定义 slack_api_url 代理/回环地址、中文本地化错误诊断、非法代理环境变量免疫及发信显式 approved:true 守卫。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "已永久剥离上游自更新器模块与宿主机配置注入，不执行后台更新检查。",
+      "变更操作（post_message、reply_thread）默认要求显式 approved: true。"
+    ],
+    "upstream_fixes_applied": [
+      "Permanently stripped lib/index.js, lib/update-client.js, and the forbidden upstream updater npm dependency; vendored only @slack/socket-mode@3.2.1, @slack/web-api@8.10.0, and undici@8.14.1 offline.",
+      "Patched lib/config.js to rename token env vars to SLACK_BOT_TOKEN / SLACK_APP_TOKEN and scrubbed all upstream host/config strings from error messages.",
+      "Patched lib/slack-client.js symbol name to ssp-slack.local-error, scrubbed host mentions from mapSlackError(), and added token redaction + approved:true write gate.",
+      "Hardened lib/slack-client.js::assertThreadTs to validate SLACK_NUMERIC_TS_RE format instead of accepting arbitrary non-empty strings."
+    ]
+  },
+  "tools": [
+    {
+      "name": "slack_workspace_ops",
+      "description": "Verify Slack workspace auth, list channels, fetch channel/thread history, post formatted notifications/replies, and upload files (<=50MB inside --data) via @slack/web-api.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "slack_api_url": {
+            "type": "string",
+            "description": "Optional Slack Web API base URL override (default https://slack.com/api/ or env SLACK_API_URL)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "health",
+              "list_channels",
+              "history",
+              "thread",
+              "post_message",
+              "reply_thread"
+            ]
+          },
+          "channel": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "thread_ts": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

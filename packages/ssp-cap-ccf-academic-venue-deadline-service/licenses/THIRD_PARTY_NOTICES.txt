@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-ccf-academic-venue-deadline-service
+Service Name: CCF 学术会议分级与截稿日期同步服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] ccf-academic-venue-deadline-service-core@0.80.1 | SPDX: MIT | License: licenses/deps/ccf-academic-venue-deadline-service-core@0.80.1-LICENSE | Status: GREEN_PERMISSIVE

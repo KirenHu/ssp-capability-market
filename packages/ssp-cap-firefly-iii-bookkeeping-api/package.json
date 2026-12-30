@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-firefly-iii-bookkeeping-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Firefly III 财务账本受控读写服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-firefly-iii-bookkeeping-api": "./bin/cli.mjs"
+  }
+}

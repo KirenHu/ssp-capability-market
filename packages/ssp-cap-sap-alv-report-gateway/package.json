@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-sap-alv-report-gateway",
+  "version": "1.0.0",
+  "description": "Zero-dependency headless SAP ERP ALV report catalog, selection-screen validation, and execution gateway with strictly in-memory credentials.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-sap-alv-report-gateway": "./bin/cli.mjs",
+    "ssp-sap-alv-report-gateway-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

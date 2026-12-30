@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-ccf-academic-venue-deadline-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CCF 学术会议分级与截稿日期同步服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-ccf-academic-venue-deadline-service": "./bin/cli.mjs"
+  }
+}

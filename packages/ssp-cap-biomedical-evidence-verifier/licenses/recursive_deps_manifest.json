@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-biomedical-evidence-verifier",
+    "service_name": "生物医药与专利多库证据核验引擎",
+    "ecosystem": "bundled",
+    "pkg": "biomedical-evidence-verifier-core",
+    "version": "0.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/biomedical-evidence-verifier-core@0.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-cn-enterprise-credit-dossier",
+    "service_name": "中国企业工商与 11 维风险尽调查询服务",
+    "ecosystem": "bundled",
+    "pkg": "cn-enterprise-credit-dossier-core",
+    "version": "2.1.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/cn-enterprise-credit-dossier-core@2.1.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

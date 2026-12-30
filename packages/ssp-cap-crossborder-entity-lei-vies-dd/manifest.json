@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-crossborder-entity-lei-vies-dd",
+  "service_name": "跨境交易对手 GLEIF LEI 与欧盟 VIES 税号核验服务",
+  "version": "1.0.0",
+  "upstream_version": "0.0.1",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "LEGAL_CONTRACT_COMPLIANCE",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Stateless GLEIF LEI & EU VIES registry verification client; optional GLEIF_API_BASE / VIES_API_BASE env overrides; zero disk persistence."
+  },
+  "capability": {
+    "product_summary": "面向跨境贸易与风控合规的全球法人识别码（GLEIF LEI）主体检索、可靠性评估与欧盟 VIES 增值税号实时核验服务。",
+    "usable_boundaries": "支持可配置 GLEIF/VIES 端点（含本地回环模拟）、20 位 LEI 格式校验与风险规则评分（保留 rules/risk-rules.json）、欧盟成员国税号核验及故障闭环处理。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "欧盟 VIES 成员国税务节点存在定期维护，遇 MS_UNAVAILABLE 或 503 时显式返回 unavailable/error（绝不误判为 valid）。",
+      "非欧盟国家/地区税号不支持 VIES 校验，直接返回 unsupported。"
+    ],
+    "upstream_fixes_applied": [
+      "Retained rules/risk-rules.json and stripped host plugin registration glue.",
+      "Patched lib/gleif.js and lib/vies.js to accept configurable GLEIF_API_BASE / VIES_API_BASE overrides and scrub host User-Agent identifiers.",
+      "Added strict 20-char LEI format check, URL scheme validation, and fail-closed handling for VIES MS_UNAVAILABLE/503 responses."
+    ]
+  },
+  "tools": [
+    {
+      "name": "crossborder_entity_dd_verify",
+      "description": "Search global LEI entities via GLEIF API, verify EU VAT numbers via VIES, and synthesize structured counterparty due-diligence reliability dossiers.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "search_lei",
+              "build_dossier",
+              "check_eu_vat"
+            ]
+          },
+          "query": {
+            "type": "string"
+          },
+          "lei": {
+            "type": "string"
+          },
+          "country_code": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "vat_number": {
+            "type": "string"
+          },
+          "gleif_base_url": {
+            "type": "string"
+          },
+          "vies_base_url": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

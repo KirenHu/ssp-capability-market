@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-global-disaster-alert-feed",
+  "service_name": "全球地震海啸与气象灾害实时预警引擎",
+  "version": "1.0.0",
+  "upstream_version": "1.0.3",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "VERTICAL_INDUSTRY_SCIENCE_EDU_MED",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Persist seen-event TTL deduplication strictly inside <dataDir>/disaster-alerts/seen.json; reject non-HTTP(S) source URL overrides and XML DOCTYPE/XXE payloads."
+  },
+  "capability": {
+    "product_summary": "面向 USGS 地震 GeoJSON、NOAA 海啸 Atom/CAP 与 NMC/Wolfx 气象灾害预警源的无头多源拉取、解析、震级过滤与租户级去重服务。",
+    "usable_boundaries": "支持对 USGS、NOAA、NMC、Wolfx 等公开预警源执行 HTTP 拉取（支持回环模拟源地址覆写）、安全解析与基于 --data/disaster-alerts/seen.json 的 TTL 幂等去重，单源异常不阻塞健康数据源。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟 USGS/NOAA/NMC/Wolfx 预警源完成去重、防 XXE 与部分源故障隔离测试。",
+      "已彻底剥离 720KB 前端 React 界面与浏览器 Web Audio 声音告警模块，实现纯无头零外部 npm 依赖运行。",
+      "已见事件去重状态强制持久化在 <dataDir>/disaster-alerts/seen.json 沙箱目录内。"
+    ],
+    "upstream_fixes_applied": [
+      "Stripped 720KB React client/ bundle, Web Audio alarm player, lib/index.js (host schema glue), samples/, scripts/, and tests/ (0 external npm deps).",
+      "Added source_url_overrides for offline loopback verification, XXE DOCTYPE rejection guard, null/NaN GeoJSON magnitude normalization, and sandboxed --data/disaster-alerts/seen.json TTL deduplication.",
+      "Scrubbed host comments in lib/data/cities.js and lib/poller.js."
+    ]
+  },
+  "tools": [
+    {
+      "name": "disaster_alert_feed_fetch",
+      "description": "Fetch and parse USGS earthquake GeoJSON, NOAA CAP/Atom alerts, JMA/NMC/Wolfx disaster feeds with regional geofence matching and TTL deduplication inside --data.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "xml"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "fetch_alerts",
+              "parse_usgs_geojson",
+              "parse_atom_feed"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "usgs",
+                "noaa",
+                "nmc",
+                "wolfx"
+              ]
+            },
+            "default": [
+              "usgs"
+            ]
+          },
+          "min_magnitude": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "default": 4
+          },
+          "raw_payload": {
+            "type": "string"
+          },
+          "source_url_overrides": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "alerts"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "source_errors": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

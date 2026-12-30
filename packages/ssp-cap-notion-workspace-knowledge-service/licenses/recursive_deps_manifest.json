@@ -1,0 +1,24 @@
+[
+  {
+    "service_id": "ssp-cap-notion-workspace-knowledge-service",
+    "service_name": "Notion 企业知识库同步与全文检索服务",
+    "ecosystem": "bundled",
+    "pkg": "notion-workspace-knowledge-core",
+    "version": "0.1.0-rc.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/notion-workspace-knowledge-core@0.1.0-rc.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-notion-workspace-knowledge-service",
+    "service_name": "Notion 企业知识库同步与全文检索服务",
+    "ecosystem": "npm",
+    "pkg": "@notionhq/client",
+    "version": "5.35.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/notionhq__client@5.35.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

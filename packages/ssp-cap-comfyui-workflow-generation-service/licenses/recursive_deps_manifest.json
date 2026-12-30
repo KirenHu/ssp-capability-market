@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-comfyui-workflow-generation-service",
+    "service_name": "ComfyUI 工作流编排与图像生成服务",
+    "ecosystem": "bundled",
+    "pkg": "comfyui-workflow-generation-service-core",
+    "version": "0.1.7",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/comfyui-workflow-generation-service-core@0.1.7-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

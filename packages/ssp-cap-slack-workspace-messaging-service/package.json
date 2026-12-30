@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-slack-workspace-messaging-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Slack 企业工作区消息与文件协作服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-slack-workspace-messaging-service": "./bin/cli.mjs"
+  }
+}

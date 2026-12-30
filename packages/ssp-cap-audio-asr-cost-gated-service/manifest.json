@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-audio-asr-cost-gated-service",
+  "service_name": "预算门禁音视频语音转写服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "MEDIA_IMAGE_AUDIO_VIDEO_SUBTITLE",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Confine all input audio files (WAV/MP3/MP4/M4A) and transcript outputs strictly inside --data; enforce hard max_usd cost gate locally before uploading audio; inject ASR_API_KEY via env."
+  },
+  "capability": {
+    "product_summary": "内置离线二进制音频头时长探测与硬性美元预算门禁（max_usd）的无头音视频语音转写（OpenAI 兼容 ASR）服务。",
+    "usable_boundaries": "支持 WAV/MP3/MP4 容器头离线时长解析、转写前硬性成本预算拦截、OpenAI 兼容 /audio/transcriptions 多格式（JSON/TXT/SRT）转写及密钥脱敏。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "离线时长探测覆盖常见 WAV/MP3/MP4 容器，损坏或非常见容器诚实标记为 unknown 时长并受预算闸门保护。",
+      "生产转写需注入 ASR_API_KEY（或 OPENAI_API_KEY）与对应兼容端点 ASR_BASE_URL。"
+    ],
+    "upstream_fixes_applied": [
+      "Scrubbed legacy host identifiers and env var names across lib/{cli.js,format.mjs,pricing.mjs,providers.mjs,transcribe.mjs} (standardized to ASR_API_KEY / OPENAI_API_KEY).",
+      "Added automatic ASR_API_KEY redaction on HTTP 401/provider errors and strict --data path sandbox checks.",
+      "Stripped plugin.mjs and host naming config."
+    ]
+  },
+  "tools": [
+    {
+      "name": "audio_asr_probe_and_transcribe",
+      "description": "Probe WAV/MP3/MP4 binary headers offline to estimate duration & USD cost, enforce hard max_usd cost cap, and transcribe audio via OpenAI-compatible /audio/transcriptions endpoint.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "file_path",
+          "action"
+        ],
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Relative path inside --data to audio file"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "probe_and_estimate",
+              "transcribe"
+            ]
+          },
+          "base_url": {
+            "type": "string",
+            "description": "OpenAI-compatible ASR base URL (or env ASR_BASE_URL)"
+          },
+          "model": {
+            "type": "string",
+            "default": "whisper-1"
+          },
+          "price_per_min_usd": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0.006
+          },
+          "max_usd": {
+            "type": "number",
+            "minimum": 0,
+            "default": 1
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "text",
+              "srt"
+            ],
+            "default": "json"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "wav",
+          "mp3",
+          "mp4",
+          "m4a"
+        ],
+        "produced_formats": [
+          "json",
+          "srt",
+          "txt"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-aviation-dispatch-preflight",
+    "service_name": "航空签派航前气象与备降场分析引擎",
+    "ecosystem": "bundled",
+    "pkg": "aviation-dispatch-preflight-core",
+    "version": "1.7.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/aviation-dispatch-preflight-core@1.7.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-telegram-bot-operations",
+    "service_name": "Telegram机器人消息与群组操作服务",
+    "ecosystem": "bundled",
+    "pkg": "telegram-bot-operations-core",
+    "version": "1.0.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/telegram-bot-operations-core@1.0.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

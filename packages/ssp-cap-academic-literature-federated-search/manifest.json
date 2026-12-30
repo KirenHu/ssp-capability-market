@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-academic-literature-federated-search",
+  "service_name": "多源学术文献联邦检索与引用查询服务",
+  "version": "1.0.0",
+  "upstream_version": "0.4.1",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "VERTICAL_INDUSTRY_SCIENCE_EDU_MED",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "原子化文献检索缓存（paper-search-cache/cache-pencarian.json）与开放获取 PDF 校验目录严格限定在单租户 --data <dir> 沙箱内；缓存键永久排除 email/apiKey 凭据，且开放获取 PDF 链接校验拦截非 http(s) 与内网 SSRF 地址。"
+  },
+  "capability": {
+    "product_summary": "零外部依赖的多源学术文献联邦检索、DOI/标题规范化去重与引用解析服务，覆盖 OpenAlex、Crossref、arXiv、PubMed、EuropePMC 等学术数据源，严格区分数据源故障与空结果、仅缓存成功结果并提供开放获取 PDF 魔数与链接安全校验。",
+    "usable_boundaries": "适用于科研情报、专利文献与医药研发多库文献检索与元数据去重；支持通过 endpoint_overrides 对接企业内网镜像或离线模拟服务，不绕过任何付费墙。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：无网双架构容器测试通过 127.0.0.1 本地模拟 OpenAlex/Crossref/arXiv 接口验证联邦检索、非 2xx 透传不缓存、零凭据磁盘缓存、PDF 魔数与 SSRF 校验及 DOI 规范化，生产检索需外网访问与可选礼貌池邮箱/API Key。",
+      "本地 PDF 转 Markdown 依赖可选外部命令行工具（如 markitdown），未安装时降级返回 unavailable_optional 状态而不影响文献元数据检索。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离 lib/fulltext.js 对宿主机家目录默认路径的硬编码，强制要求 --data 沙箱内显式存储目录，并替换 lib/sources.js 与 lib/fulltext.js 中的旧宿主 User-Agent。",
+      "为 lib/sources.js 中的 OpenAlex/Crossref/arXiv/PubMed/EuropePMC 数据源客户端增加 endpointOverrides 可配置端点支持，便于企业内网代理与无网环回实测。",
+      "在服务适配层强化跨源检索非信任文本提示注入检测与沙箱路径穿越拦截。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "academic_literature_search",
+      "description": "执行多源学术文献联邦检索（OpenAlex/Crossref/arXiv/PubMed/EuropePMC）、DOI/OpenAlex ID 作品解析、沙箱缓存状态查看或开放获取 PDF 链接与魔数校验。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pdf_path": { "type": "string", "description": "相对 --data 沙箱目录的本地 PDF 文件路径（verify_oa_pdf 使用）" },
+          "action": {
+            "type": "string",
+            "enum": ["search", "resolve_work", "cache_stats", "verify_oa_pdf"],
+            "description": "执行动作，默认 cache_stats"
+          },
+          "query": { "type": "string" },
+          "sources": { "type": "array", "items": { "type": "string" }, "default": ["openalex", "crossref"] },
+          "doi_or_id": { "type": "string" },
+          "url": { "type": "string" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 },
+          "force_refresh": { "type": "boolean", "default": false },
+          "local_only": { "type": "boolean", "default": false },
+          "email": { "type": "string" },
+          "api_key": { "type": "string" },
+          "endpoint_overrides": { "type": "object", "description": "可选分源端点覆盖（用于企业内网镜像或本地环回测试）" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "action", "data"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "cache_hit": { "type": "boolean" },
+          "source_errors": { "type": "array" },
+          "data": {},
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["json", "pdf"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

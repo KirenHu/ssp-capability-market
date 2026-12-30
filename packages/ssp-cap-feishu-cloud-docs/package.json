@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-feishu-cloud-docs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "飞书云文档、电子表格与多维表格协同读写服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-feishu-cloud-docs": "./bin/cli.mjs"
+  }
+}

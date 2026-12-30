@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-jira-adf-workflow-client",
+  "service_name": "Jira（Cloud v3 / Data Center v2）工单读写、ADF 转换与附件协同服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.12",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态 Jira 协同客户端，所有附件读写路径严格限定在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越与符号链接逃逸，禁止非本地环回明文 HTTP 传输凭据，并对外部工单内容执行提示注入检测。"
+  },
+  "capability": {
+    "product_summary": "支持 Jira Cloud REST API v3（Atlassian Document Format 富文本与 Media Services 附件）与 Jira Data Center REST API v2（PAT Bearer 鉴权与纯文本评论）的工单查询、分页评论拉取、Markdown 转 ADF 序列化、带附件评论提交及连通性诊断。",
+    "usable_boundaries": "适用于支持 HTTPS（或本地环回 127.0.0.1/localhost）的 Jira Cloud 与 Jira Data Center 实例；单次最多上传 10 个附件且单文件上限 10MB，评论分页最多拉取 200 条。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：当前离线双架构容器验收基于 127.0.0.1 本地模拟 Jira v2/v3 HTTP 服务完成，连接生产 Jira 时需注入真实 JIRA_SITE、JIRA_EMAIL（Cloud）与 JIRA_API_TOKEN。",
+      "ADF 转换器支持标题、段落、有序/无序列表、代码块、加粗/斜体/行内代码/链接，不解析深层嵌套列表或嵌套行内样式。",
+      "单次附件上传上限为 10 个文件、单文件不超过 10MB，且所有附件文件必须位于租户 --data 目录内。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离上游宿主凭据服务依赖，重构 lib/config.js 为纯参数与环境变量驱动的 buildJiraConfig()，保留非本地环回明文 HTTP 阻断与 Cloud/Data Center 自动鉴权识别。",
+      "加固 lib/attachments.js 附件读写链路，强制所有本地附件路径经租户沙箱 resolve 校验，防止任意宿主机文件被上传至外部 Jira。",
+      "新增 Jira 错误响应凭据脱敏逻辑与工单号 KEY_RE 强校验，确保 404 触发 /myself 401 诊断时不泄露 Basic/Bearer 原始密钥。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "jira_issue_query_and_comment",
+      "description": "Check Jira access, fetch issue details with paginated comments, convert Markdown/text to Atlassian Document Format (ADF v3), or post a comment (Jira Cloud v3 / Data Center v2).",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "site": {
+            "type": "string",
+            "description": "Jira site URL (or env JIRA_SITE)"
+          },
+          "api_version": {
+            "type": "string",
+            "enum": ["2", "3"]
+          },
+          "action": {
+            "type": "string",
+            "enum": ["check_access", "get_issue", "post_comment", "convert_adf"]
+          },
+          "issue_key": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*-\\d+$"
+          },
+          "text": {
+            "type": "string"
+          },
+          "attachment_paths": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Optional relative paths inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "action", "data"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "data": { "type": "object" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["json", "txt", "png", "pdf"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

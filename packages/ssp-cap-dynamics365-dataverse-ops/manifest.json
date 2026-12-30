@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-dynamics365-dataverse-ops",
+  "service_name": "Microsoft Dynamics 365 / Dataverse 企业治理与安全运维服务",
+  "version": "1.0.0",
+  "upstream_version": "0.51.1",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "MANUFACTURING_SCM_LOGISTICS_ERP",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Force `D365_CONFIG_FILE=join(dataDir, 'd365.config.json')` and `dataDir=join(dataDir, 'd365-snapshots')` for contract cache, batch-store, and snapshots."
+  },
+  "capability": {
+    "product_summary": "面向 Microsoft Dynamics 365 / Dataverse 的企业 OAuth2 认证、EntityDefinitions 元数据治理、受控 OData v9.2 分页查询与本地契约缓存服务。",
+    "usable_boundaries": "支持 Entra ID 客户端凭据流（含并发令牌请求去重）、可配置 authorityUrl 代理/回环地址、默认只读防写守卫（setDataWriteResolver）、429 Retry-After 重试与 Dataverse 错误码解析。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "已剔除顶层 90KB React 桌面 UI（client.js），仅保留纯无头 Dataverse Web API 客户端（lib/client.js）与契约治理引擎。",
+      "业务写入操作（POST/PATCH/DELETE）默认被能力守卫拦截，避免未经授权的数据篡改。"
+    ],
+    "upstream_fixes_applied": [
+      "Kept pure OData v9.2 client lib/client.js while stripping top-level React UI client.js, index.js, lib/skill.js, and lib/settings-http.js (0 external npm deps).",
+      "Patched lib/config.js to eliminate host Documents/workspace and process.cwd() fallbacks, confining D365_CONFIG_FILE and snapshots strictly inside --data, and permitting loopback http://127.0.0.1 for offline mock/proxy testing.",
+      "Patched lib/auth.js to support env.authorityUrl / D365_AUTHORITY_URL override and redact clientSecret from any 401/token error payload.",
+      "Patched lib/i18n.js to rename the upstream locale header to x-ssp-locale and enforced read-only dataWriteResolver(() => false) by default."
+    ]
+  },
+  "tools": [
+    {
+      "name": "d365_dataverse_query_and_metadata",
+      "description": "Authenticate via OAuth2 client-credentials, inspect Dynamics 365 Dataverse EntityDefinitions metadata, execute bounded OData v9.2 queries, and cache entity contracts inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "env_url": {
+            "type": "string",
+            "description": "Dataverse environment URL (or configured in <dataDir>/d365.config.json)"
+          },
+          "authority_url": {
+            "type": "string",
+            "description": "Optional OAuth2 authority URL override"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "health",
+              "list_entities",
+              "query_entity",
+              "inspect_contract"
+            ]
+          },
+          "entity_set": {
+            "type": "string",
+            "description": "e.g. accounts, contacts"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "filter": {
+            "type": "string"
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

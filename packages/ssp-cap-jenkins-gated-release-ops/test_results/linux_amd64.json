@@ -1,0 +1,127 @@
+{
+  "service_id": "ssp-cap-jenkins-gated-release-ops",
+  "version": "1.0.0",
+  "uname_m": "x86_64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [],
+  "tested_at": "2026-12-29T11:48:22.679Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "x86_64",
+      "actual_uname_m": "x86_64",
+      "node_arch": "x64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 558,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-jenkins-gated-release-ops",
+        "version": "1.0.0",
+        "arch": "x64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 1
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 2,
+      "tool_names": [
+        "jenkins_job_and_build_inspect",
+        "jenkins_gated_build_trigger"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 358,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-jenkins-gated-release-ops",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 2,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 2756,
+      "report": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "results": [
+          {
+            "id": "E2E_jenkins_jobs_logs_crumb_trigger_and_zod_store",
+            "passed": true
+          },
+          {
+            "id": "W2B05_T1_redirect_auth_strip_and_401",
+            "passed": true
+          },
+          {
+            "id": "W2B05_T2_csrf_crumb_404_fallback_vs_403",
+            "passed": true
+          },
+          {
+            "id": "W2B05_T3_unapproved_trigger_blocked",
+            "passed": true
+          },
+          {
+            "id": "W2B05_T4_job_name_and_param_injection",
+            "passed": true
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:amd64",
+  "platform": "linux/amd64",
+  "expected_uname_m": "x86_64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 6089,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 1,
+    "leak_hits": []
+  }
+}

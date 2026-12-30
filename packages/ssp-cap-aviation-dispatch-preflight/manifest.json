@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-aviation-dispatch-preflight",
+  "service_name": "航空签派航前气象与备降场分析引擎",
+  "version": "1.0.0",
+  "upstream_version": "1.7.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "VERTICAL_INDUSTRY_SCIENCE_EDU_MED",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Bind route-memory.json and alternates-memory.json strictly inside --data/dispatch/; permanently stripped lib/windy.js browser launcher for 100% headless Linux execution."
+  },
+  "capability": {
+    "product_summary": "面向航空签派与航前准备的无头 METAR/TAF 气象解析、NOTAM 通告分类、航路备降场遴选与签派简报生成引擎。",
+    "usable_boundaries": "支持可配置航空气象/NOTAM/航路接口端点（含本地回环模拟）、ICAO 四字码严格校验、租户航路记忆回退降级与结构化 Markdown 简报输出。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "已永久移除依赖桌面浏览器的 Windy 气象图截屏模块（lib/windy.js），全部签派简报在无头 Linux 容器内纯文本/结构化运行。",
+      "当在线航路接口返回 403/503 时自动降级至 --data/dispatch/route-memory.json 历史航路记忆，并在数据源状态中显式标注降级。"
+    ],
+    "upstream_fixes_applied": [
+      "Permanently stripped lib/windy.js (browser launcher) and patched lib/briefing.js & lib/alternates.js to remove all static imports of ./windy.js (always headless).",
+      "Patched lib/weather.js, lib/notam.js, lib/routes.js, and lib/city-forecast.js to support runtime endpointOverrides via env vars for 100% offline loopback testing.",
+      "Bound route-memory and alternates-memory JSON storage strictly inside --data/dispatch/ and added strict ICAO code validation."
+    ]
+  },
+  "tools": [
+    {
+      "name": "aviation_dispatch_preflight",
+      "description": "Compute preflight aviation dispatch briefing (METAR/TAF weather, NOTAM parsing, enroute alternates selection, and Markdown briefing generation; headless without Windy browser maps).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "prepare_briefing",
+              "parse_flight_input",
+              "select_alternates"
+            ]
+          },
+          "flight_or_route": {
+            "type": "string",
+            "description": "e.g. ZBAA-ZSPD or flight number"
+          },
+          "departure_icao": {
+            "type": "string",
+            "pattern": "^[A-Z]{4}$"
+          },
+          "arrival_icao": {
+            "type": "string",
+            "pattern": "^[A-Z]{4}$"
+          },
+          "endpoint_overrides": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json",
+          "md"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

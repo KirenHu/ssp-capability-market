@@ -1,0 +1,132 @@
+{
+  "service_id": "ssp-cap-aviation-dispatch-preflight",
+  "version": "1.0.0",
+  "uname_m": "x86_64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [],
+  "tested_at": "2026-12-29T15:46:47.029Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "x86_64",
+      "actual_uname_m": "x86_64",
+      "node_arch": "x64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 302,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-aviation-dispatch-preflight",
+        "version": "1.0.0",
+        "arch": "x64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 1
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 1,
+      "tool_names": [
+        "aviation_dispatch_preflight"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 303,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-aviation-dispatch-preflight",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 1,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 574,
+      "report": {
+        "service_id": "ssp-cap-aviation-dispatch-preflight",
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "dirty_data_cases": 3,
+        "cases": [
+          {
+            "name": "e2e_loopback_briefing_and_parse_input",
+            "dirty_data": false,
+            "passed": true,
+            "duration_ms": 154
+          },
+          {
+            "name": "W2D32_T1_windy_headless_disabled_and_invalid_icao",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 2
+          },
+          {
+            "name": "W2D32_T2_upstream_403_degrades_to_route_memory",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 42
+          },
+          {
+            "name": "W2D32_T3_malformed_metar_notam_payload",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 11
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:amd64",
+  "platform": "linux/amd64",
+  "expected_uname_m": "x86_64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 3084,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 1,
+    "leak_hits": []
+  }
+}

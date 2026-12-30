@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-notion-workspace-knowledge-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Notion 企业知识库同步与全文检索服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-notion-workspace-knowledge-service": "./bin/cli.mjs"
+  }
+}

@@ -1,0 +1,27 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-slack-workspace-messaging-service
+Service Name: Slack 企业工作区消息与文件协作服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 17 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] slack-workspace-messaging-core@0.7.1 | SPDX: MIT | License: licenses/deps/slack-workspace-messaging-core@0.7.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @slack/logger@5.0.0 | SPDX: MIT | License: licenses/deps/slack__logger@5.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @slack/socket-mode@3.2.1 | SPDX: MIT | License: licenses/deps/slack__socket-mode@3.2.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @slack/types@3.6.0 | SPDX: MIT | License: licenses/deps/slack__types@3.6.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @slack/web-api@8.10.0 | SPDX: MIT | License: licenses/deps/slack__web-api@8.10.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @types/node@26.6.12 | SPDX: MIT | License: licenses/deps/types__node@26.6.12-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @types/retry@0.12.5 | SPDX: MIT | License: licenses/deps/types__retry@0.12.5-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] eventemitter3@5.0.4 | SPDX: MIT | License: licenses/deps/eventemitter3@5.0.4-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] p-finally@1.0.0 | SPDX: MIT | License: licenses/deps/p-finally@1.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] p-queue@6.6.2 | SPDX: MIT | License: licenses/deps/p-queue@6.6.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] eventemitter3@4.0.7 | SPDX: MIT | License: licenses/deps/eventemitter3@4.0.7-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] p-retry@4.6.2 | SPDX: MIT | License: licenses/deps/p-retry@4.6.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @types/retry@0.12.0 | SPDX: MIT | License: licenses/deps/types__retry@0.12.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] p-timeout@3.2.0 | SPDX: MIT | License: licenses/deps/p-timeout@3.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] retry@0.13.1 | SPDX: MIT | License: licenses/deps/retry@0.13.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] undici@8.14.1 | SPDX: MIT | License: licenses/deps/undici@8.14.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] undici-types@8.9.0 | SPDX: MIT | License: licenses/deps/undici-types@8.9.0-LICENSE | Status: GREEN_PERMISSIVE

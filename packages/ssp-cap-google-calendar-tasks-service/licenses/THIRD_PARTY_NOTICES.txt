@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-google-calendar-tasks-service
+Service Name: Google日历与任务协同服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] google-calendar-tasks-service-core@1.0.1 | SPDX: MIT | License: licenses/deps/google-calendar-tasks-service-core@1.0.1-LICENSE | Status: GREEN_PERMISSIVE

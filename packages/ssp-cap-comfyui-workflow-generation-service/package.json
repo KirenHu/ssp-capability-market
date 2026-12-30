@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-comfyui-workflow-generation-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ComfyUI 工作流编排与图像生成服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-comfyui-workflow-generation-service": "./bin/cli.mjs"
+  }
+}

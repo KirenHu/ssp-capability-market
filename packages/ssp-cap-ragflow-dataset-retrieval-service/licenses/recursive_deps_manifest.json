@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-ragflow-dataset-retrieval-service",
+    "service_name": "RAGFlow 企业知识数据集检索与文档导出服务",
+    "ecosystem": "bundled",
+    "pkg": "ragflow-dataset-retrieval-service-core",
+    "version": "1.3.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/ragflow-dataset-retrieval-service-core@1.3.0-LICENSE",
+    "notice_rel_path": "licenses/deps/ragflow-dataset-retrieval-service-core@1.3.0-NOTICE",
+    "status": "GREEN_PERMISSIVE"
+  }
+]

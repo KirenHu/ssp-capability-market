@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-google-calendar-tasks-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Google日历与任务协同服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-google-calendar-tasks-service": "./bin/cli.mjs"
+  }
+}

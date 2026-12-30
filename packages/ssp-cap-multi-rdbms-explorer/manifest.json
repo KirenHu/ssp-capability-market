@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-multi-rdbms-explorer",
+  "service_name": "多关系型数据库只读元数据探查与受控 SQL 查询服务",
+  "version": "1.0.0",
+  "upstream_version": "0.2.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "SQL_DATABASE_BI_ANALYTICS",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "只读数据库探查客户端，SQLite 数据库路径严格限定在单租户 --data <dir> 沙箱内并以 readOnly 模式打开；强制执行只读 SQL 语法防火墙、凭据脱敏并永久移除 Oracle 与 PostgreSQL 驱动。"
+  },
+  "capability": {
+    "product_summary": "零外部强制依赖的多关系型数据库只读探查与受控查询引擎，内置 Node 22 原生 node:sqlite 支持（以及可选按需加载的 MySQL/SQLServer 驱动接口），提供库表概览、字段与外键 Schema 探查、列值分布剖析、关系推断与强只读 SQL（拦截 DROP/DELETE/INSERT/UPDATE/PRAGMA/ATTACH 与堆叠语句）执行。",
+    "usable_boundaries": "适用于离线只读探查沙箱内 SQLite 数据库，或在具备对应可选驱动与凭据的企业环境中只读探查 MySQL/SQLServer；Oracle 与 PostgreSQL 驱动因开源合规策略已永久剥离。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：无网双架构容器测试通过沙箱内真实 Node 22 node:sqlite 数据库验证全链路元数据探查、只读 SQL 防火墙、密码脱敏及驱动合规拦截，外部 MySQL/SQLServer 连接需在生产部署环境提供凭据与对应驱动。",
+      "因 R1 许可合规限制（oracledb 风险与 pg-types/pgpass 缺失独立 LICENSE），已永久移除 oracle 与 postgres 驱动，请求二者将返回 E_DRIVER_BLOCKED_COMPLIANCE。"
+    ],
+    "upstream_fixes_applied": [
+      "按 R1 合规红线永久删除 lib/drivers/oracle.js 与 lib/drivers/postgres.js，并更新 lib/drivers/index.js 与 lib/config.js 拦截 oracle/postgres 请求且移除宿主安装命令提示。",
+      "将 lib/sql.js 与各驱动子查询别名统一重命名为 ssp_query/ssp_src/ssp_inner/ssp_l/ssp_r/ssp_rp，清理全部旧宿主前缀注释与环境变量引用。",
+      "强化 SQLite 路径 --data 沙箱与符号链接逃逸拦截，并对查询返回字符串执行非信任提示注入检测。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "rdbms_schema_and_readonly_query",
+      "description": "对受控数据库执行只读库表概览（overview）、表结构详情（schema）、字段统计剖析（profile）、关系推断（relationships）或只读 SELECT 查询（query）；永久禁用 oracle/postgres 驱动。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sqlite_path": { "type": "string", "description": "相对 --data 沙箱目录的 SQLite 文件或目录路径" },
+          "driver": { "type": "string", "description": "数据库驱动类型（sqlite / mysql / sqlserver；oracle 与 postgres 已合规禁用）" },
+          "connection": { "type": "object", "description": "外部 MySQL/SQLServer 连接参数对象（仅驻留内存）" },
+          "action": {
+            "type": "string",
+            "enum": ["status", "overview", "tables", "schema", "describe", "profile", "stats", "relationships", "query"],
+            "description": "执行动作，默认 status"
+          },
+          "table": { "type": "string" },
+          "sql": { "type": "string" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 500 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "driver": { "type": "string" },
+          "action": { "type": "string" },
+          "result": {},
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["sqlite", "db"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

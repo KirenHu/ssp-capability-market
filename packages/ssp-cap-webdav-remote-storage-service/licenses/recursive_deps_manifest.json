@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-webdav-remote-storage-service",
+    "service_name": "通用 WebDAV 企业网盘与文件存取服务",
+    "ecosystem": "bundled",
+    "pkg": "webdav-remote-storage-core",
+    "version": "0.4.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/webdav-remote-storage-core@0.4.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

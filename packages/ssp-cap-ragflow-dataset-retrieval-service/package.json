@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-ragflow-dataset-retrieval-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RAGFlow 企业知识数据集检索与文档导出服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-ragflow-dataset-retrieval-service": "./bin/cli.mjs"
+  }
+}

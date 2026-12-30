@@ -1,0 +1,12 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-academic-citation-verifier
+Service Name: 多源学术引文真伪核验与国标参考文献导出服务
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 2 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] academic-citation-verifier-core@0.2.21 | SPDX: Apache-2.0 | License: licenses/deps/academic-citation-verifier-core@0.2.21-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] evidence-store-core@0.1.24 | SPDX: Apache-2.0 | License: licenses/deps/evidence-store-core@0.1.24-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-mineru-doc-ocr-parser",
+  "service_name": "MinerU 复杂文档版面解析与公式表格 OCR 服务",
+  "version": "1.0.0",
+  "upstream_version": "0.1.22",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "OCR_DOCUMENT_PARSE",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "所有待上传文档读取与 MinerU 返回 ZIP 产物解压严格限定在单租户 --data <dir> 沙箱内（mineru-artifacts 目录），拒绝路径穿越、符号链接逃逸与 ZIP Zip-Slip 条目，并对 Token 与回传 Markdown 执行凭据脱敏与提示注入检测。"
+  },
+  "capability": {
+    "product_summary": "面向复杂版面 PDF、Office 文档与图像的 MinerU v4/v1 OCR 解析客户端服务，支持本地文档预签上传、批次轮询、页码区间解析分片、防 Zip-Slip 安全解压以及带页码锚点的结构化 Markdown 输出。",
+    "usable_boundaries": "适用于对接 MinerU 云端或私有化 API 的企业文档版面/表格/公式 OCR 流水线；无外部依赖，需通过环境变量 MINERU_API_TOKEN 注入精准解析凭据。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：无网双架构容器测试通过 127.0.0.1 本地模拟 MinerU v4 服务验证完整上传/轮询/下载/防 Zip-Slip 解压、缺 Token 快速失败、401 脱敏及页码范围校验，真实 OCR 推理需在生产部署环境提供有效 MINERU_API_TOKEN 与网络访问。",
+      "ZIP 内置解压器支持 STORED/DEFLATE 常规归档，不支持加密或 ZIP64 超大归档。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离 lib/config.js 中的外部 Schema 框架依赖并保留全部纯配置常量与校验函数，实现零外部 npm 依赖运行。",
+      "修复 lib/dns-resolve.js 与 lib/mineru-client.js 在访问 127.0.0.1/localhost 环回地址时仍触发公网 UDP 53 兜底解析导致无网环境挂起的问题，改为环回地址直连系统解析。",
+      "清理 lib/mineru-client.js 缺失 Token 报错与 lib/artifacts.js 目录命名中的旧宿主路径及标识，并强化 Token 报错脱敏与页码范围上传前校验。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "mineru_document_parse",
+      "description": "将 --data 沙箱内的 PDF/图像/Office 文档提交至 MinerU v4 OCR API、轮询任务状态、安全解压结果 ZIP 至沙箱内 mineru-artifacts 目录并返回结构化 Markdown，或离线校验页码区间与 ZIP 产物。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "file_path": { "type": "string", "description": "相对 --data 沙箱目录的待解析文件或 ZIP 归档路径" },
+          "action": {
+            "type": "string",
+            "enum": ["status", "parse_file", "poll_batch", "parse_page_ranges", "extract_zip_artifacts"],
+            "description": "执行动作，默认 status"
+          },
+          "base_url": { "type": "string", "description": "MinerU API 地址（默认读取 MINERU_API_BASE 或 https://mineru.net）" },
+          "api_token": { "type": "string", "description": "可选临时 Token（推荐改用环境变量 MINERU_API_TOKEN）" },
+          "batch_id": { "type": "string" },
+          "mode": { "type": "string", "enum": ["auto", "precision", "agent"], "default": "precision" },
+          "page_ranges": { "type": "string", "description": "页码范围表达式，例如 1-5,10" },
+          "total_pages": { "type": "integer", "minimum": 1 },
+          "model_version": { "type": "string", "enum": ["pipeline", "vlm", "MinerU-HTML"], "default": "pipeline" },
+          "language": { "type": "string" },
+          "is_ocr": { "type": "boolean" },
+          "enable_table": { "type": "boolean" },
+          "enable_formula": { "type": "boolean" },
+          "poll_interval_ms": { "type": "integer", "minimum": 50, "maximum": 60000 },
+          "timeout_ms": { "type": "integer", "minimum": 1000, "maximum": 3600000 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "action", "data"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "data": { "type": "object" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["pdf", "png", "jpg", "docx", "pptx", "zip"],
+        "produced_formats": ["json", "md", "zip"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

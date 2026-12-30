@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-biomedical-evidence-verifier",
+  "service_name": "生物医药与专利多库证据核验引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "VERTICAL_INDUSTRY_SCIENCE_EDU_MED",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "报告读取（report_path）与可恢复核验账本持久化（bio-ledger/bio-reports）严格限定在单租户 --data <dir> 沙箱内；拒绝非法 job_id 与路径穿越，并对 NCBI URL 查询参数中的 api_key 执行全路径脱敏。"
+  },
+  "capability": {
+    "product_summary": "零外部依赖的生物医药与专利多库确定性证据核验引擎，自动提取报告中的 DOI、PMID、NCT 临床试验号、GEO/SRA 数据集号、UniProt 蛋白号及美国专利号，调用权威注册库核验存在性、撤稿/关注声明与标题一致性，并将全流程审计账本落盘至租户目录。",
+    "usable_boundaries": "适用于生物医药文献综述、临床试验调研与专利分析报告的反幻觉确定性核验；支持通过 registry_overrides 接入内网镜像或离线环回模拟服务，可选语义比对模块已解耦禁用。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：无网双架构容器测试通过 127.0.0.1 本地模拟 Crossref/NCBI/ClinicalTrials/UniProt 注册库验证撤稿检测、标题幻觉拦截、429 退避重试、api_key 脱敏及全链路账本落盘，生产核验需外网与可选 NCBI_API_KEY/PATENTSVIEW_API_KEY。",
+      "纯确定性注册库核验默认关闭 LLM 语义一致性模块（返回 semantic_module_disabled），不依赖外部模型回调。"
+    ],
+    "upstream_fixes_applied": [
+      "移除 lib/types/{evidence,titleverify,urlverify}.js 中的旧宿主工具注册导入，并解除 lib/types/workflow.js 对可选语义模块的静态依赖，实现零外部依赖运行。",
+      "修复 lib/types/evidence.js::verifyPmid 仅检查 esearch 而忽略 esummary.pubtype 撤稿标记的盲区，同步识别 Retracted Publication 与 Expression of Concern。",
+      "修复 lib/types/biohttp.js 对 Retry-After: 0 误退避 4 秒的问题，增加 BioHttpError 对 URL 中 api_key 查询参数的强制脱敏及 registryBaseOverrides 端点重写能力。",
+      "修复 lib/types/ledger.js::JobStore.pathFor 对 job_id 缺少白名单校验的问题，阻断 ../../ 等路径穿越输入。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "biomed_scan_and_verify_claims",
+      "description": "确定性切分生物医药报告中的可核验声明（DOI/PMID/NCT/GEO/SRA/UniProt/专利号），针对权威注册库核验存在性、撤稿状态与标题一致性，或在 --data/bio-ledger 持久化可审计核验任务与报告。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "report_path": { "type": "string", "description": "相对 --data 沙箱目录的输入报告文件路径" },
+          "action": {
+            "type": "string",
+            "enum": ["scan_report", "verify_identifier", "run_verification_job", "get_job_report"],
+            "description": "执行动作，默认 scan_report"
+          },
+          "report_text": { "type": "string" },
+          "id_type": { "type": "string", "enum": ["doi", "pmid", "nct", "uniprot", "geo", "sra", "patent"] },
+          "identifier": { "type": "string" },
+          "expected_title": { "type": "string" },
+          "job_id": { "type": "string" },
+          "ncbi_api_key": { "type": "string" },
+          "patents_api_key": { "type": "string" },
+          "contact_email": { "type": "string" },
+          "max_retries": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "timeout_ms": { "type": "integer", "minimum": 500, "maximum": 60000 },
+          "registry_overrides": { "type": "object", "description": "可选注册库 host -> baseUrl 覆盖映射（用于内网镜像或本地环回测试）" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "action", "data"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "data": { "type": "object" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["txt", "md", "json"],
+        "produced_formats": ["json", "md"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

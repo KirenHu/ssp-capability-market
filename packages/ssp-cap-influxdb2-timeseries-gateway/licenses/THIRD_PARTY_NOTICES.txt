@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-influxdb2-timeseries-gateway
+Service Name: InfluxDB时序数据库查询与写入服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] influxdb2-timeseries-gateway-core@1.1.0 | SPDX: MIT | License: licenses/deps/influxdb2-timeseries-gateway-core@1.1.0-LICENSE | Status: GREEN_PERMISSIVE

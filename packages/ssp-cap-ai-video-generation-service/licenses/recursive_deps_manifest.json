@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-ai-video-generation-service",
+    "service_name": "多厂商 AI 文生与图生视频生成服务",
+    "ecosystem": "bundled",
+    "pkg": "ai-video-generation-service-core",
+    "version": "0.2.4",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/ai-video-generation-service-core@0.2.4-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

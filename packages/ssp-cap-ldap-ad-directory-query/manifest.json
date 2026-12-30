@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-ldap-ad-directory-query",
+  "service_name": "企业LDAP与AD目录查询引擎",
+  "version": "1.0.0",
+  "upstream_version": "1.0.0",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Stateless raw ASN.1/BER LDAPv3 client; inject host/port/base_dn/bind_dn and LDAP_BIND_PASSWORD via runtime env/params with zero disk persistence."
+  },
+  "capability": {
+    "product_summary": "基于零依赖纯 JS ASN.1/BER 协议栈的企业 LDAPv3 与 Active Directory 只读目录绑定、RFC 4515 防注入过滤转义及 AD 分页检索引擎。",
+    "usable_boundaries": "支持对企业 LDAPv3 / Active Directory 目录执行 Simple Bind 与分页子树只读查询，内置 RFC 4515 特殊字符转义防注入保护。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 纯 TCP ASN.1/BER LDAPv3 模拟服务端完成绑定、分页检索及畸形 BER 帧边界校验。",
+      "严格限定为只读目录查询服务（不含密码重置或目录条目修改操作），生产 Active Directory 环境建议强制启用 LDAPS（tls: true）。",
+      "无任何外部 npm 依赖，绑定密码仅经由环境变量 LDAP_BIND_PASSWORD 运行时注入，不在磁盘落盘。"
+    ],
+    "upstream_fixes_applied": [
+      "Stripped 69KB React UI client.js, 22KB host index.js, locale/, and test/, exposing pure zero-dependency ASN.1/BER src/core/ldap.js.",
+      "Added explicit bind password redaction on LDAP BindResponse error messages (e.g. resultCode=49)."
+    ]
+  },
+  "tools": [
+    {
+      "name": "ldap_directory_readonly_query",
+      "description": "Perform read-only LDAPv3/Active Directory simple bind and RFC 4515 escaped subtree search with AD paged-results control over raw ASN.1/BER.",
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "host",
+          "base_dn",
+          "action"
+        ],
+        "properties": {
+          "host": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "default": 389
+          },
+          "tls": {
+            "type": "boolean",
+            "default": false
+          },
+          "base_dn": {
+            "type": "string"
+          },
+          "bind_dn": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "search_users",
+              "escape_filter"
+            ]
+          },
+          "query": {
+            "type": "string"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 50
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "string"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-jenkins-gated-release-ops",
+  "service_name": "Jenkins CI/CD 流水线构建查询与门禁发版控制服务",
+  "version": "1.0.0",
+  "upstream_version": "0.11.9",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "租户构建活动台账与绑定存储严格写入 --data/jenkins-activity.json 与 --data/jenkins-bindings.json，所有写操作（触发构建/中止构建）强制要求显式 approved=true 审批门禁；拒绝跟随 3xx 重定向避免跨源转发 Basic 凭据，并严格校验 Job 名称与参数名防路径穿越与注入。"
+  },
+  "capability": {
+    "product_summary": "面向企业 Jenkins CI/CD 平台的构建巡检与受控发版服务，支持 Job 列表、构建详情、分段控制台日志拉取、租户级发版活动记录，以及带自动 CSRF Crumb 获取与强制审批门禁的参数化构建触发与中止。",
+    "usable_boundaries": "适用于标准 Jenkins HTTP(S) REST JSON API（支持开启或关闭 CSRF Crumb Issuer 的服务器）；所有触发或中止构建操作必须显式传入 approved=true，离线内置 zod@4.6.7 用于活动与绑定记录结构校验。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：当前离线双架构容器验收基于 127.0.0.1 本地模拟 Jenkins JSON API 与 Crumb Issuer 完成，连接真实 Jenkins 时需注入 JENKINS_BASE_URL、JENKINS_USERNAME 与 JENKINS_API_TOKEN。",
+      "服务端返回 3xx 重定向时将主动拒绝跟随以防止 Basic 凭据泄漏，需直接配置 Jenkins 最终根地址。",
+      "未启用 CSRF Crumb 的 Jenkins 返回 404 时会自动降级继续提交，而 403/500 将显式阻断并报错。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离上游宿主 Schema/路由与依赖 yaml 的凭据修复脚本（同时裁剪掉冗余 yaml 依赖，仅离线打包 zod@4.6.7）。",
+      "实现纯文件系统域适配器绑定 --data/jenkins-activity.json 与 --data/jenkins-bindings.json，替换原宿主存储域依赖，并清理全部宿主标识与构建描述前缀。",
+      "在服务边界强制执行 approved=true 写门禁（未审批返回 E_APPROVAL_REQUIRED），并新增 401/错误片段凭据脱敏保护。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "jenkins_job_and_build_inspect",
+      "description": "List Jenkins jobs, inspect build status/parameters, fetch bounded console logs, and query tenant release activity history.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "description": "Jenkins base URL (or env JENKINS_BASE_URL)"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["list_jobs", "get_job", "get_build", "console_log", "list_activity"]
+          },
+          "job_name": { "type": "string" },
+          "build_number": { "type": "integer", "minimum": 1 },
+          "start_offset": { "type": "integer", "minimum": 0, "default": 0 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "action", "data"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "data": { "type": ["object", "array", "string"] },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json"]
+      }
+    },
+    {
+      "name": "jenkins_gated_build_trigger",
+      "description": "Trigger parameterized Jenkins builds or abort builds with automatic CSRF crumb acquisition and mandatory approval gate enforcement.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "base_url": { "type": "string" },
+          "action": { "type": "string", "enum": ["trigger_build", "abort_build"] },
+          "job_name": { "type": "string" },
+          "build_number": { "type": "integer", "minimum": 1 },
+          "parameters": { "type": "object" },
+          "approved": {
+            "type": "boolean",
+            "default": false,
+            "description": "Must be explicitly true to execute mutating trigger/abort actions"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "action", "result"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "crumb_used": { "type": "boolean" },
+          "result": { "type": "object" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

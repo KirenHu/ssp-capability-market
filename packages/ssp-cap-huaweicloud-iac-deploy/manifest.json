@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-huaweicloud-iac-deploy",
+  "service_name": "华为云 Terraform / HCL2 基础设施解析与 OpenAPI 部署编排服务",
+  "version": "1.0.0",
+  "upstream_version": "0.0.40",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P1",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Bind IaC workspace, parsed templates, and packaged ZIP archives strictly inside --data; inject HUAWEICLOUD_AK / HUAWEICLOUD_SK / HUAWEICLOUD_PROJECT_ID via env only."
+  },
+  "capability": {
+    "product_summary": "面向华为云 Terraform/HCL2 基础设施模板解析、JSONPath 查询、部署制品打包与 RFS 开放接口签名部署编排的无头服务。",
+    "usable_boundaries": "支持在 --data 沙箱内解析 .tf/.hcl/.tf.json 模板、打包部署 ZIP 制品，以及通过 SDK-HMAC-SHA256 签名调用华为云 RFS 栈列表与审批门控部署接口。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内真实 HCL2/AdmZip/JSONPath/Zod 执行及 127.0.0.1 回环 RFS 模拟服务端完成，生产部署需由宿主注入 HUAWEICLOUD_AK / HUAWEICLOUD_SK / HUAWEICLOUD_PROJECT_ID。",
+      "已彻底剥离旧版宿主凭据存储依赖，所有凭据仅经由运行时环境变量注入，不在宿主家目录持久化任何明文密钥。",
+      "离线容器内不预装 Terraform 二进制，基础设施模板解析、校验、制品打包与 RFS API 编排均可无头离线运行。"
+    ],
+    "upstream_fixes_applied": [
+      "Removed all 4 imports of forbidden host credentials-store dependency from src/core/lib/index.js and shimmed them with pure env + --data adapters.",
+      "Redirected all npm runtime dependencies (adm-zip, hcl2-parser, jsonpath-plus, zod) to offline vendored packages under vendor/node_modules.",
+      "Replaced homedir()/tmpdir() writes with --data sandbox paths and enforced symlink-escape checks during workspace traversal & ZIP packaging.",
+      "Scrubbed host package comments/identifiers, added SK redaction on 401/5xx responses, and enforced approved: true gate on deploy_stack."
+    ]
+  },
+  "tools": [
+    {
+      "name": "huaweicloud_iac_plan_and_deploy",
+      "description": "Parse and validate Terraform/HCL2 templates inside --data, evaluate JSONPath queries, package deployment ZIP archives, and execute approval-gated Huawei Cloud RFS/IaC deployment API calls.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "tf",
+          "hcl",
+          "json",
+          "zip"
+        ],
+        "produced_formats": [
+          "json",
+          "zip"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "description": "Optional Huawei Cloud RFS endpoint override (or env HUAWEICLOUD_RFS_ENDPOINT)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "parse_hcl",
+              "package_artifact",
+              "list_stacks",
+              "deploy_stack"
+            ]
+          },
+          "workspace_dir": {
+            "type": "string",
+            "description": "Relative path inside --data"
+          },
+          "stack_name": {
+            "type": "string"
+          },
+          "approved": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

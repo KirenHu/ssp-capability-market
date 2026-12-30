@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-academic-literature-federated-search",
+    "service_name": "多源学术文献联邦检索与引用查询服务",
+    "ecosystem": "bundled",
+    "pkg": "academic-literature-federated-search-core",
+    "version": "0.4.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/academic-literature-federated-search-core@0.4.1-LICENSE",
+    "notice_rel_path": "licenses/deps/academic-literature-federated-search-core@0.4.1-NOTICE",
+    "status": "GREEN_PERMISSIVE"
+  }
+]

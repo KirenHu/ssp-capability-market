@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-gitcode-mr-issue-ops",
+    "service_name": "GitCode 代码仓合并请求（MR）、Issue、评论与附件上传 API 服务",
+    "ecosystem": "bundled",
+    "pkg": "gitcode-mr-issue-ops-core",
+    "version": "0.4.0",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/gitcode-mr-issue-ops-core@0.4.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

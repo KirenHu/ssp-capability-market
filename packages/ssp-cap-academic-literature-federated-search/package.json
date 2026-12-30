@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-academic-literature-federated-search",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Multi-source federated academic literature search, DOI/citation resolution, and bounded atomic cache service.",
+  "license": "MIT",
+  "bin": {
+    "ssp-cap-academic-literature-federated-search": "bin/cli.mjs",
+    "ssp-cap-academic-literature-federated-search-mcp": "bin/mcp.mjs"
+  },
+  "dependencies": {}
+}

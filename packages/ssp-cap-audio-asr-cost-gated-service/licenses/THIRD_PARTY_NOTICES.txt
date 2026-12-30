@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-audio-asr-cost-gated-service
+Service Name: 预算门禁音视频语音转写服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] audio-asr-cost-gated-service-core@0.1.0 | SPDX: MIT | License: licenses/deps/audio-asr-cost-gated-service-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

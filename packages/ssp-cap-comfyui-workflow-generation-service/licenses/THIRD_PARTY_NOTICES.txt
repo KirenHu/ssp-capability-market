@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-comfyui-workflow-generation-service
+Service Name: ComfyUI 工作流编排与图像生成服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] comfyui-workflow-generation-service-core@0.1.7 | SPDX: MIT | License: licenses/deps/comfyui-workflow-generation-service-core@0.1.7-LICENSE | Status: GREEN_PERMISSIVE

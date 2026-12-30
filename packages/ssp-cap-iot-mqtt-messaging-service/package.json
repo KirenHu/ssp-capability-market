@@ -1,0 +1,17 @@
+{
+  "name": "ssp-cap-iot-mqtt-messaging-service",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Industrial IoT MQTT 3.1.1/5.0 client pub/sub & embedded broker service with tenant-isolated connection store.",
+  "license": "MIT",
+  "bin": {
+    "ssp-cap-iot-mqtt-messaging-service": "bin/cli.mjs",
+    "ssp-cap-iot-mqtt-messaging-service-mcp": "bin/mcp.mjs"
+  },
+  "dependencies": {
+    "aedes": "1.3.0",
+    "mqtt": "5.18.1",
+    "mqtt-packet": "9.0.2"
+  }
+}

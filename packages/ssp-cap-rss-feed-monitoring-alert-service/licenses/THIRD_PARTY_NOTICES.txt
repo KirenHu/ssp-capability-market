@@ -1,0 +1,17 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-rss-feed-monitoring-alert-service
+Service Name: 企业 RSS 资讯订阅监控与邮件预警服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 7 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] rss-feed-monitoring-alert-service-core@0.2.11 | SPDX: MIT | License: licenses/deps/rss-feed-monitoring-alert-service-core@0.2.11-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] entities@2.2.0 | SPDX: BSD-2-Clause | License: licenses/deps/entities@2.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] nodemailer@6.10.1 | SPDX: MIT-0 | License: licenses/deps/nodemailer@6.10.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] rss-parser@3.13.0 | SPDX: MIT | License: licenses/deps/rss-parser@3.13.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] sax@2.0.1 | SPDX: BlueOak-1.0.0 | License: licenses/deps/sax@2.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] xml2js@0.5.0 | SPDX: MIT | License: licenses/deps/xml2js@0.5.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] xmlbuilder@11.0.1 | SPDX: MIT | License: licenses/deps/xmlbuilder@11.0.1-LICENSE | Status: GREEN_PERMISSIVE

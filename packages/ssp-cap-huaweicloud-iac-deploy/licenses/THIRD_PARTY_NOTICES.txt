@@ -1,0 +1,18 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-huaweicloud-iac-deploy
+Service Name: 华为云 Terraform / HCL2 基础设施解析与 OpenAPI 部署编排服务
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 8 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] huaweicloud-iac-deploy-core@0.0.40 | SPDX: Apache-2.0 | License: licenses/deps/huaweicloud-iac-deploy-core@0.0.40-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @jsep-plugin/assignment@1.4.0 | SPDX: MIT | License: licenses/deps/jsep-plugin__assignment@1.4.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @jsep-plugin/regex@1.1.0 | SPDX: MIT | License: licenses/deps/jsep-plugin__regex@1.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] adm-zip@0.6.3 | SPDX: MIT | License: licenses/deps/adm-zip@0.6.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] hcl2-parser@1.0.3 | SPDX: MIT | License: licenses/deps/hcl2-parser@1.0.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] jsep@1.6.0 | SPDX: MIT | License: licenses/deps/jsep@1.6.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] jsonpath-plus@10.4.0 | SPDX: MIT | License: licenses/deps/jsonpath-plus@10.4.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] zod@4.6.6 | SPDX: MIT | License: licenses/deps/zod@4.6.6-LICENSE | Status: GREEN_PERMISSIVE

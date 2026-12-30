@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-ssh-remote-ops-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SSH远程主机连接池与安全运维引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-ssh-remote-ops-gateway": "./bin/cli.mjs"
+  }
+}

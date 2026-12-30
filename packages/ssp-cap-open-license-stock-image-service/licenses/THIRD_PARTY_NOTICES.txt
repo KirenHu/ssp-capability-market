@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-open-license-stock-image-service
+Service Name: 开源版权图库检索与文件头校验服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] open-license-stock-image-service-core@2.0.2 | SPDX: MIT | License: licenses/deps/open-license-stock-image-service-core@2.0.2-LICENSE | Status: GREEN_PERMISSIVE

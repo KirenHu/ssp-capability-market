@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-redis-resp-inspector",
+    "service_name": "Redis 原生 RESP2 协议只读探查与键值诊断服务",
+    "ecosystem": "bundled",
+    "pkg": "redis-resp-inspector-core",
+    "version": "0.1.3",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/redis-resp-inspector-core@0.1.3-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

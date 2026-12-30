@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-huaweicloud-iac-deploy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "华为云 Terraform / HCL2 基础设施解析与 OpenAPI 部署编排服务",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-huaweicloud-iac-deploy": "./bin/cli.mjs"
+  }
+}

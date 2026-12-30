@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-mineru-doc-ocr-parser",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "MinerU v4 complex document layout OCR, formula & table parser client with sandboxed artifact extraction.",
+  "license": "MIT",
+  "bin": {
+    "ssp-cap-mineru-doc-ocr-parser": "bin/cli.mjs",
+    "ssp-cap-mineru-doc-ocr-parser-mcp": "bin/mcp.mjs"
+  },
+  "dependencies": {}
+}

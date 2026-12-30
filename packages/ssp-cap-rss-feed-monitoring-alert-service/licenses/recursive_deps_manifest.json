@@ -1,0 +1,79 @@
+[
+  {
+    "service_id": "ssp-cap-rss-feed-monitoring-alert-service",
+    "service_name": "企业 RSS 资讯订阅监控与邮件预警服务",
+    "ecosystem": "bundled",
+    "pkg": "rss-feed-monitoring-alert-service-core",
+    "version": "0.2.11",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/rss-feed-monitoring-alert-service-core@0.2.11-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-rss-feed-monitoring-alert-service",
+    "service_name": "企业 RSS 资讯订阅监控与邮件预警服务",
+    "ecosystem": "npm",
+    "pkg": "entities",
+    "version": "2.2.0",
+    "spdx": "BSD-2-Clause",
+    "license_rel_path": "licenses/deps/entities@2.2.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-rss-feed-monitoring-alert-service",
+    "service_name": "企业 RSS 资讯订阅监控与邮件预警服务",
+    "ecosystem": "npm",
+    "pkg": "nodemailer",
+    "version": "6.10.1",
+    "spdx": "MIT-0",
+    "license_rel_path": "licenses/deps/nodemailer@6.10.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-rss-feed-monitoring-alert-service",
+    "service_name": "企业 RSS 资讯订阅监控与邮件预警服务",
+    "ecosystem": "npm",
+    "pkg": "rss-parser",
+    "version": "3.13.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/rss-parser@3.13.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-rss-feed-monitoring-alert-service",
+    "service_name": "企业 RSS 资讯订阅监控与邮件预警服务",
+    "ecosystem": "npm",
+    "pkg": "sax",
+    "version": "2.0.1",
+    "spdx": "BlueOak-1.0.0",
+    "license_rel_path": "licenses/deps/sax@2.0.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-rss-feed-monitoring-alert-service",
+    "service_name": "企业 RSS 资讯订阅监控与邮件预警服务",
+    "ecosystem": "npm",
+    "pkg": "xml2js",
+    "version": "0.5.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/xml2js@0.5.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-rss-feed-monitoring-alert-service",
+    "service_name": "企业 RSS 资讯订阅监控与邮件预警服务",
+    "ecosystem": "npm",
+    "pkg": "xmlbuilder",
+    "version": "11.0.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/xmlbuilder@11.0.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

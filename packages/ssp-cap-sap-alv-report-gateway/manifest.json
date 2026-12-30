@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-sap-alv-report-gateway",
+  "service_name": "SAP ERP ALV 报表目录查询、选择屏幕校验与执行网关",
+  "version": "1.0.0",
+  "upstream_version": "0.0.2",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "MANUFACTURING_SCM_LOGISTICS_ERP",
+  "state_model": "EXTERNAL_SERVICE_CLIENT",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "外部 SAP ICF 报表网关客户端，凭据严格驻留单次请求内存并于断开/结束时立即清空，绝不向包目录或磁盘写入 connection.json 明文密码；所有路径参数受 --data 沙箱校验并对返回报文执行提示注入检测。"
+  },
+  "capability": {
+    "product_summary": "零外部依赖的 SAP ERP ALV 报表目录查询（AI_RPT_CATALOG）、选择屏幕元数据校验（AI_RPT_META）与同步执行网关（AI_RPT_RUN），强制校验单值参数/区间上下界/必填项/500行选择条件上限与 8MB 响应流体积封顶，并在所有异常消息中自动脱敏明文密码与 Base64 Basic 认证头。",
+    "usable_boundaries": "适用于对接企业 SAP ICF HTTPS 同步报表接口（INTFMD=SYN，支持 intfid/action/paths 三种路由模式）；生产环境须注入租户 SAP_ALV_ENDPOINT、SAP_ALV_USER、SAP_ALV_PASSWORD 及 SAP_ALV_CLIENT。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：交付套件在无网双架构容器中通过 127.0.0.1 回环模拟 SAP ICF 服务端完成全链路协议与异常验真，生产联调需由调用方配置企业 SAP ICF HTTPS 接口与账号凭据。",
+      "不支持异步 HTTP 202 报表作业或重定向转发凭据，仅对接同步返回 JSON 的 SAP ICF 报表服务。"
+    ],
+    "upstream_fixes_applied": [
+      "修复原版 service.js 严重安全缺陷：原注释声称密码不落盘但 L31 实际将明文 password 写入 ./connection.json，现强制默认 settingsFile=null 并从 saveSettings/readSettings 中彻底移除 password 字段。",
+      "在保持远程地址强制 HTTPS 的前提下，仅对 127.0.0.1/localhost 环回地址开放 HTTP 支持，避免本地回环测试误走 httpsRequest，并确保每次工具调用结束后立即 disconnect 擦除内存密码。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "sap_alv_report_execute",
+      "description": "连接企业 SAP ICF 报表服务并执行目录查询（catalog）、选择屏幕元数据拉取（meta）、带强校验的 ALV 同步报表执行（run）或无网络本地状态查询（status）。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["status", "catalog", "list", "meta", "run", "disconnect"],
+            "description": "执行动作，默认 status"
+          },
+          "endpoint": { "type": "string", "description": "SAP ICF 接口地址（默认读取 SAP_ALV_ENDPOINT）" },
+          "sap_client": { "type": "string", "description": "3 位 SAP Client 编号（如 800）" },
+          "username": { "type": "string" },
+          "password": { "type": "string" },
+          "mode": { "type": "string", "enum": ["intfid", "action", "paths"], "default": "intfid" },
+          "tcode": { "type": "string", "description": "SAP 报表事务码（如 ZFIN_AR01）" },
+          "variant": { "type": "string" },
+          "selection": { "type": "array", "items": { "type": "object" } },
+          "max_rows": { "type": "integer", "minimum": 1, "maximum": 10000 },
+          "allow_untrusted_tls": { "type": "boolean", "default": false },
+          "response_bytes_limit": { "type": "integer", "minimum": 1024 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "tcodes": { "type": "array" },
+          "meta": { "type": "object" },
+          "rows": { "type": "array" },
+          "fields": { "type": "array" },
+          "rowCount": { "type": "integer" },
+          "truncated": { "type": "boolean" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

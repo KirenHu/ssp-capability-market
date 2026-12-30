@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-fish-audio-tts-synthesis-service",
+  "service_name": "Fish Audio 语音合成 API 服务",
+  "version": "1.0.0",
+  "upstream_version": "0.3.5",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P2",
+  "enterprise_domain": "MEDIA_IMAGE_AUDIO_VIDEO_SUBTITLE",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Confines voice catalogs and synthesized audio files strictly inside --data (<dataDir>/fish-tts), disables all host dotenv/homedir probing, injects FISH_API_KEY via runtime env only, validates control chars in voice_id, and redacts API keys on HTTP 401/402/500."
+  },
+  "capability": {
+    "product_summary": "面向 Fish Audio 语音合成 API 的无头模型与音色管理及隔离音频合成落盘服务。",
+    "usable_boundaries": "支持远端模型目录查询、音色 ID 控制字符与文本非空校验，以及通过 vendored undici 合成 mp3/wav/opus 音频并原子写入租户 --data 目录。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：离线验证通过容器内 127.0.0.1 回环模拟服务端完成协议与边界校验，生产部署需由宿主注入租户外部凭据与端点。",
+      "禁用宿主机 ~/.env 与主目录探测，API 密钥仅通过环境变量 FISH_API_KEY 注入。",
+      "当上游返回空音频或错误响应时不落盘，避免产生损坏的空音频文件。"
+    ],
+    "upstream_fixes_applied": [
+      "Stripped @deepseek-ai/schemastery, lib/client.js React UI, and host dotenv/homedir fallbacks from lib/index.js.",
+      "Vendored undici@7.30.5 (MIT) offline in vendor/node_modules and exposed configurable FISH_API_BASE override.",
+      "Added FISH_API_KEY redaction on HTTP 401/402/500 errors, strict CONTROL_CHARACTERS voice_id validation, and atomic --data audio output confinement."
+    ]
+  },
+  "tools": [
+    {
+      "name": "fish_audio_tts_ops",
+      "description": "Validate/manage Fish Audio voice catalogs inside --data, list remote models, and synthesize text-to-speech audio (mp3/wav/opus) strictly into --data via Fish Audio API.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "txt"
+        ],
+        "produced_formats": [
+          "mp3",
+          "wav",
+          "opus",
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "api_base": {
+            "type": "string",
+            "description": "Optional Fish Audio API origin (default https://api.fish.audio or env FISH_API_BASE)"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "list_voices",
+              "synthesize"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "voice_id": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "mp3",
+              "wav",
+              "opus"
+            ],
+            "default": "mp3"
+          },
+          "out_path": {
+            "type": "string",
+            "description": "Relative output path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "action",
+          "data"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

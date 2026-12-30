@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-kingdee-k3cloud-erp-service
+Service Name: 金蝶云星空 ERP 业务单据接口服务
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] kingdee-k3cloud-erp-service-core@0.26.0 | SPDX: MIT | License: licenses/deps/kingdee-k3cloud-erp-service-core@0.26.0-LICENSE | Status: GREEN_PERMISSIVE

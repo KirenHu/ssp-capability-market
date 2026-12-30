@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-sap-alv-report-gateway
+Service Name: SAP ERP ALV 报表目录查询、选择屏幕校验与执行网关
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] sap-alv-report-gateway-core@0.0.2 | SPDX: MIT | License: licenses/deps/sap-alv-report-gateway-core@0.0.2-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-api-regression-runner
+Service Name: 无头 HTTP 接口回归测试、多步流程编排与契约导出引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] api-regression-runner-core@0.15.0 | SPDX: MIT | License: licenses/deps/api-regression-runner-core@0.15.0-LICENSE | Notice: licenses/deps/api-regression-runner-core@0.15.0-NOTICE | Status: GREEN_PERMISSIVE

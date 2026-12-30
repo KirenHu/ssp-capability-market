@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-php-openapi-apifox-sync",
+  "service_name": "PHP 框架 AST 接口文档提取、OpenAPI 3.0 校验与 Apifox 同步服务",
+  "version": "1.0.0",
+  "upstream_version": "0.7.2",
+  "pool": "POOL_B_EXTERNAL_API_CREDENTIAL",
+  "priority": "P0",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "待扫描 PHP 项目目录严格限定在租户 --data 沙箱内，SQLite 增量缓存与基线存储固定位于独立兄弟目录 --data/.ssp-apifox-store/apifox-state/state.sqlite（绝不读取或写入宿主机用户目录，且满足缓存目录不得位于扫描项目目录内的防污染约束），自带 lstat 符号链接防逃逸检测。"
+  },
+  "capability": {
+    "product_summary": "离线基于真实 php-parser AST 解析 Laravel / ThinkPHP / Hyperf / Symfony PHP 路由与控制器代码，生成并经 AJV + OpenAPI 3.0 Schema 校验的 OpenAPI 3.x 文档及稳定端点指纹，并支持通过 Apifox REST API（/v1/projects/:id/import-openapi）完成基线对比与安全同步。",
+    "usable_boundaries": "适用于位于租户 --data 目录内的 PHP（Laravel/ThinkPHP/Hyperf/Symfony）代码仓库；非 PHP 项目将诚实返回 0 个端点与说明诊断而不伪造路由；离线完整内嵌 php-parser、ajv、ajv-draft-04、ajv-formats、@apidevtools/openapi-schemas 与 picomatch。",
+    "known_limitations": [
+      "仅本地模拟（未连接生产外部凭证）：PHP AST 扫描与 OpenAPI 3.0 校验为 100% 离线真实执行，Apifox 远端导入同步验收基于 127.0.0.1 本地模拟 HTTP 服务完成，生产同步需注入真实 APIFOX_ACCESS_TOKEN 与 apifox_project_id。",
+      "适配器仅支持 PHP 框架（Laravel / ThinkPHP / Hyperf / Symfony），其他语言仓库将返回 endpoint_count=0。",
+      "本地增量状态数据库依赖 Node 22 内置 node:sqlite（DatabaseSync）并在 --data/.ssp-apifox-store 中拒绝符号链接文件（STORAGE_UNSAFE）。"
+    ],
+    "upstream_fixes_applied": [
+      "移除 lib/config.js 对宿主 Schema SDK 的静态依赖，改写为纯 JS 配置解析器并完整保留所有导出函数与默认扫描范围。",
+      "修复 lib/sqlite.js 与 lib/incremental/store.js 默认落盘至宿主机用户主目录隐藏路径的多租户逃逸隐患，强制使用显式租户存储路径 apifox-state/state.sqlite 并严禁 homedir() 回退。",
+      "剥离上游 lib/scan.js 对 process.cwd() 的回退以及全部宿主扩展字段标记（x-ssp-*），所有离线 npm 依赖与递归许可证完整收拢至 vendor/node_modules/ 与 licenses/。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "php_openapi_extract_and_validate",
+      "description": "Parse PHP project routes/controllers (Laravel, ThinkPHP, Hyperf, Symfony) offline via AST into a validated OpenAPI 3.x document and compute deterministic endpoint fingerprints.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project_dir": {
+            "type": "string",
+            "description": "Relative path inside --data to PHP project root"
+          },
+          "include": { "type": "array", "items": { "type": "string" } },
+          "exclude": { "type": "array", "items": { "type": "string" } },
+          "incremental": { "type": "boolean", "default": false }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "endpoint_count", "openapi_valid", "openapi"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "framework": { "type": ["string", "null"] },
+          "endpoint_count": { "type": "integer" },
+          "openapi_valid": { "type": "boolean" },
+          "validation_errors": { "type": "array", "items": { "type": ["object", "string"] } },
+          "diagnostics": { "type": "array" },
+          "openapi": { "type": "object" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["php", "json"],
+        "produced_formats": ["json"]
+      }
+    },
+    {
+      "name": "apifox_openapi_sync",
+      "description": "Import a generated OpenAPI 3.x specification into an Apifox project via REST API with baseline diffing and sanitized token error handling.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project_dir": { "type": "string" },
+          "apifox_project_id": { "type": "string" },
+          "base_url": {
+            "type": "string",
+            "description": "Apifox API base URL (default https://api.apifox.com or env APIFOX_BASE_URL)"
+          },
+          "overwrite_behavior": {
+            "type": "string",
+            "enum": ["AUTO_MERGE", "OVERWRITE_EXISTING"],
+            "default": "AUTO_MERGE"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "counters"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "counters": { "type": "object" },
+          "baseline_updated": { "type": "boolean" },
+          "endpoint_count": { "type": "integer" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["php", "json"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "LOCAL_MOCK_SERVER",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

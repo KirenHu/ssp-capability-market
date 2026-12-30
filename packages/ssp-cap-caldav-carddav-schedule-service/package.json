@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-caldav-carddav-schedule-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CalDAV/CardDAV 日历日程与通讯录同步服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-caldav-carddav-schedule-service": "./bin/cli.mjs"
+  }
+}

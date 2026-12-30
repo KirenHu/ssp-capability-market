@@ -1,0 +1,14 @@
+{
+  "name": "ssp-cap-mailgun-transactional-mail-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mailgun 事务邮件投递与追踪分析服务",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-mailgun-transactional-mail-service": "./bin/cli.mjs"
+  }
+}
