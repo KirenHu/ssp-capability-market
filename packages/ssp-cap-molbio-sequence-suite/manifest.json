@@ -1,0 +1,215 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-molbio-sequence-suite",
+  "service_name": "分子生物学序列计算、引物设计与克隆仿真工作台",
+  "version": "1.0.0",
+  "upstream_version": "1.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "VERTICAL_INDUSTRY_SCIENCE_EDU_MED",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态离线分子生物学计算引擎，所有可选 FASTA/FASTQ/GenBank 文件输入及导出路径严格限定在 --data 沙箱内，零外网访问。"
+  },
+  "capability": {
+    "product_summary": "零外部依赖的分子生物学离线序列计算、PCR 引物与 CRISPR 向导 RNA 设计、双序列/多序列比对及 FASTQ 质控修剪工作台：覆盖 43 个闭环计算模块，涵盖 GC%/Tm/分子量计算、六框 ORF 翻译、限制性内切酶切、GFF3/BED 导出、近邻热力学引物与 TaqMan 探针设计、Cas9/Cas12a 脱靶评分及 Smith-Waterman/MSA 比对。",
+    "usable_boundaries": "适用于离线 DNA/RNA/蛋白质序列分析、引物/CRISPR 设计与 FASTQ 质控；已剥离在线 NCBI/UniProt/PubMed 抓取与桌面浏览器调用，强制全离线运行。",
+    "known_limitations": [
+      "不包含在线 NCBI/UniProt/PubMed 数据库远程检索及本地桌面浏览器预览。",
+      "双序列动态规划比对强制 50,000,000 DP 单元格上限，防止超长序列导致二次方内存耗尽。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离宿主适配层、桌面浏览器启动器、11kL 前端打包及联网文献抓取模块，保留全部 43 个纯离线零依赖计算模块。",
+      "将全部 43 个模块头注释、GFF3/BED 导出 source 字段（sequence-ops.mjs）及引文工具名（papers.mjs）统一替换为宿主中立标识 molbio-sequence-suite。",
+      "重命名 contamination.mjs 与 fastq-trim.mjs 中的 maxReadsHard 为 maxReadsCap，消除子串误触发风险。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "analyze_dna_sequence",
+      "description": "Compute DNA/RNA sequence composition (GC%, Tm, MW), reverse complement, 6-frame ORF translation, restriction-site digestion, and GFF3/BED feature export offline.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "string",
+            "description": "Raw nucleotide sequence or FASTA text"
+          },
+          "file_path": {
+            "type": "string",
+            "description": "Optional relative FASTA/GenBank path inside --data"
+          },
+          "circular": {
+            "type": "boolean",
+            "default": false
+          },
+          "enzymes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "export_format": {
+            "type": "string",
+            "enum": [
+              "gff3",
+              "bed"
+            ],
+            "description": "Optional GFF3/BED feature export format"
+          },
+          "features": {
+            "type": "array",
+            "description": "Optional features array for GFF3/BED export"
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional sequence/plasmid name"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "fasta",
+          "gb",
+          "txt"
+        ],
+        "produced_formats": [
+          "json",
+          "gff3",
+          "bed"
+        ]
+      }
+    },
+    {
+      "name": "design_pcr_primers_and_crispr",
+      "description": "Design PCR primers / TaqMan probes (nearest-neighbor thermodynamics, hairpin/dimer checks) or score CRISPR Cas9/Cas12a guide RNAs offline.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "sequence"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "pcr",
+              "taqman",
+              "crispr"
+            ]
+          },
+          "sequence": {
+            "type": "string"
+          },
+          "options": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "align_and_qc_sequences",
+      "description": "Run pairwise/multiple sequence alignment (Needleman-Wunsch / Smith-Waterman / MSA) or FASTQ read quality-control and adapter trimming offline.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "operation"
+        ],
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "pairwise_align",
+              "msa",
+              "fastq_qc",
+              "fastq_trim"
+            ]
+          },
+          "sequences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fastq_text": {
+            "type": "string"
+          },
+          "file_path": {
+            "type": "string"
+          },
+          "options": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "fasta",
+          "fastq"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

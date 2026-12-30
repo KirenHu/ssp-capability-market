@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-cn-equity-fee-attribution",
+  "version": "1.0.0",
+  "description": "A 股交割单佣金/印花税/过户费逐笔归因对账引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cn-equity-fee-attribution": "./bin/cli.mjs",
+    "ssp-cn-equity-fee-attribution-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

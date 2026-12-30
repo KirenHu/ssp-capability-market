@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-bid-scoring-collusion-audit
+Service Name: 评标打分矩阵核验与围标串标信号筛查引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] bid-scoring-collusion-audit-core@0.2.32 | SPDX: Apache-2.0 | License: licenses/deps/bid-scoring-collusion-audit-core@0.2.32-LICENSE | Status: GREEN_PERMISSIVE

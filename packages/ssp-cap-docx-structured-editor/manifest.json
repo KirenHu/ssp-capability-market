@@ -1,0 +1,231 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-docx-structured-editor",
+  "service_name": "Word 文档结构解析与保格式编辑引擎",
+  "version": "1.0.0",
+  "upstream_version": "0ea81797a0b8ed9ee63a3d6df70f5dbbd8482905",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "OFFICE_WORD_DOCX",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.11.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": true
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态计算服务，所有 .docx 与嵌入图片路径在 Node 层与 Python 层（patched blocks.py::resolve_image_path + --base-dir）双重受控于 --data <dir> 沙箱，强制拦截 ~ 家目录展开、.. 穿越、越界绝对路径与逃逸符号链接，并对文档大纲文本执行提示注入扫描。"
+  },
+  "capability": {
+    "product_summary": "面向 Word/WPS 兼容场景的离线 .docx 文档结构解析、保格式原子编辑与规格化创建引擎：支持提取页面设置、默认字体、段落/表格索引大纲与表单槽位，支持全有或全无原子保格式修改（文本替换、段落插删改、单元格编辑、表格增行与表单填充），以及从结构化 DocSpec JSON 创建合规中英文文档。",
+    "usable_boundaries": "适用于标准 OOXML Word 文档（.docx）的离线结构解析、精细编辑与生成；不支持旧版二进制 .doc（OLE2）、Strict Open XML、.docm/.dotx 宏/模板格式，也不包含渲染转 PDF/图片能力。",
+    "known_limitations": [
+      "仅支持标准 .docx（OOXML Transitional）格式，旧版二进制 .doc（OLE2）及损坏压缩包将被拒绝并输出结构化错误。",
+      "内嵌图片仅允许引用当前租户 --data 沙箱内的常规图片文件，禁止引用沙箱外路径、家目录路径或符号链接。",
+      "不包含桌面 Word/WPS/LibreOffice 排版渲染与转 PDF 能力。"
+    ],
+    "upstream_fixes_applied": [
+      "高危安全修复（blocks.py::resolve_image_path）：修复原版先调用 Path(raw).expanduser() 再检查 base_dir 且缺少 is_relative_to 校验导致 DocSpec 图片块可通过绝对路径、~ 或 ../ 读取宿主机任意文件的漏洞，改为严格限定在 base_dir（--data）内并拦截符号链接逃逸。",
+      "安全加固（inspector.py / editor.py / ooxml.py）：移除所有 Path(...).expanduser() 隐式家目录展开，并由 Node 入口绑定 HOME=<dataDir> 与 --base-dir <dataDir>。",
+      "极简离线打包优化：剥离依赖 27 个重型 PyPI 包（含 Rust 编译链 pydantic_core/cryptography）的上游 mcp_server.py，由零依赖 Node bin/mcp.mjs 提供标准 MCP 服务，仅离线内嵌 3 个核心双架构 wheel（python-docx、lxml、typing-extensions）。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "inspect_docx_structure",
+      "description": "Inspect a .docx file inside --data and return page setup, default fonts, indexed paragraph/table outline, heading hierarchy, and fillable form slots (or list .docx files when given a sandbox directory).",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "docx"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "docx_path"
+        ],
+        "properties": {
+          "docx_path": {
+            "type": "string",
+            "description": "Relative .docx file path (or directory path such as '.') inside --data"
+          },
+          "max_items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000,
+            "default": 400
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "page_setup",
+          "outline"
+        ],
+        "properties": {
+          "page_setup": {
+            "type": "object"
+          },
+          "default_fonts": {
+            "type": "object"
+          },
+          "outline": {
+            "type": "array"
+          },
+          "form": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "edit_docx_inplace",
+      "description": "Apply all-or-nothing format-preserving edits (replace_text, insert, replace_paragraph, delete, set_cell, add_table_row, fill_form) to a .docx inside --data while maintaining Word/WPS schema-valid OOXML ordering.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "docx",
+          "png",
+          "jpg"
+        ],
+        "produced_formats": [
+          "docx",
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "input_path",
+          "operations",
+          "output_path"
+        ],
+        "properties": {
+          "input_path": {
+            "type": "string"
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "minItems": 1
+          },
+          "output_path": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "output_path",
+          "operations_applied"
+        ],
+        "properties": {
+          "output_path": {
+            "type": "string"
+          },
+          "operations_applied": {
+            "type": "integer"
+          },
+          "warnings": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "name": "create_docx_from_spec",
+      "description": "Create a styled, Word/WPS-clean .docx from a structured DocSpec JSON (page setup, CJK/Latin fonts, headers/footers, headings, paragraphs, tables, images inside --data).",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "png",
+          "jpg"
+        ],
+        "produced_formats": [
+          "docx",
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "spec",
+          "output_path"
+        ],
+        "properties": {
+          "spec": {
+            "type": "object"
+          },
+          "output_path": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "output_path"
+        ],
+        "properties": {
+          "output_path": {
+            "type": "string"
+          },
+          "stats": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

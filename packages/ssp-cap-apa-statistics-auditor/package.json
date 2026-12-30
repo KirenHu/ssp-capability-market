@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-apa-statistics-auditor",
+  "version": "1.0.0",
+  "description": "Offline APA statistical test extractor (t, F, r, chi2, z), exact p-value recomputer, decision-error auditor, and GRIM granularity checker.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.0.0" },
+  "bin": {
+    "ssp-apa-statistics-auditor": "./bin/cli.mjs",
+    "ssp-apa-statistics-auditor-mcp": "./bin/mcp.mjs"
+  }
+}

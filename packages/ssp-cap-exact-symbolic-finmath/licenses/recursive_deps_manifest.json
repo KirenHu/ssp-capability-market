@@ -1,0 +1,35 @@
+[
+  {
+    "service_id": "ssp-cap-exact-symbolic-finmath",
+    "service_name": "精确有理数、符号计算与金融工程引擎",
+    "ecosystem": "bundled",
+    "pkg": "exact-symbolic-finmath-core",
+    "version": "0.3.9",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/exact-symbolic-finmath-core@0.3.9-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-exact-symbolic-finmath",
+    "service_name": "精确有理数、符号计算与金融工程引擎",
+    "ecosystem": "PyPI",
+    "pkg": "mpmath",
+    "version": "1.3.0",
+    "spdx": "BSD-3-Clause",
+    "license_rel_path": "licenses/deps/mpmath@1.3.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-exact-symbolic-finmath",
+    "service_name": "精确有理数、符号计算与金融工程引擎",
+    "ecosystem": "PyPI",
+    "pkg": "sympy",
+    "version": "1.14.0",
+    "spdx": "BSD-3-Clause",
+    "license_rel_path": "licenses/deps/sympy@1.14.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

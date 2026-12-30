@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-crossborder-fintax-reconcile",
+  "version": "1.0.0",
+  "description": "Offline cross-border e-commerce statement reconciler, domestic corporate bank receipt Stage-3 matcher, BigInt deterministic tax calculator, and tenant-scoped history store.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-crossborder-fintax-reconcile": "./bin/cli.mjs",
+    "ssp-crossborder-fintax-reconcile-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

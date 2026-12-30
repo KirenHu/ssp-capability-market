@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-domain-vocabulary-drift
+Service Name: 企业业务领域词表与多语言代码语义漂移检测引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [npm] yaml@2.9.1 | SPDX: ISC | License: licenses/deps/yaml@2.9.1-LICENSE | Status: GREEN_PERMISSIVE

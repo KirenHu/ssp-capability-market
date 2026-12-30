@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-hashchain-audit-log",
+  "service_name": "SHA-256 防篡改哈希链审计日志与 SIEM 导出引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.3.7",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "SECURITY_SAST_SBOM_CRYPTO",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "有状态防篡改本地日志账本，所有审计流文件与 SIEM 导出路径均严格受限于 --data 沙箱，绝不写入宿主家目录。"
+  },
+  "capability": {
+    "product_summary": "SHA-256 防篡改哈希链审计日志与多格式 SIEM（CEF / LEEF / OCSF / NDJSON）导出引擎：采用原子文件锁与 prev-hash 链式签名持久化写入租户隔离账本，支持逐行防篡改校验（精准定位被修改、删除或截断的序号）及防 CRLF/管道符日志伪造转义导出。",
+    "usable_boundaries": "适用于单机及容器化服务的离线合规审计落盘、完整性核验与 SIEM 对接导出；账本默认落盘于 --data/audit-log。",
+    "known_limitations": [
+      "采用本地文件锁保障单机多进程顺序写入，不包含跨节点分布式共识协议。"
+    ],
+    "upstream_fixes_applied": [
+      "重写 lib/audit.mjs::defaultHome()，彻底移除原上游环境变量与默认家目录回退，未指定 --data / SSP_DATA_DIR 时快速失败。",
+      "替换锁超时报错与 OCSF 导出字段 audit.schema 为宿主中立标识 hashchain-audit-log/v1，清理文件头注释。",
+      "新增 CEF/LEEF/OCSF/NDJSON SIEM 导出器，对换行符（CR/LF）、管道符（|）与等号执行严格转义，阻断 SIEM 日志注入伪造。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "append_audit_event",
+      "description": "Append a structured audit event into the tenant-isolated SHA-256 hash-chained append-only ledger inside --data with atomic file locking and prev-hash linking.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action",
+          "actor"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "resource": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "success",
+              "failure",
+              "denied",
+              "unknown"
+            ],
+            "default": "success"
+          },
+          "details": {
+            "type": "object"
+          },
+          "stream": {
+            "type": "string",
+            "default": "default"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json",
+          "ndjson"
+        ]
+      }
+    },
+    {
+      "name": "verify_audit_hashchain",
+      "description": "Verify cryptographic SHA-256 hash-chain integrity across all persisted audit log entries in --data, pinpointing the exact sequence number of any tampered, deleted, or reordered line.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "stream": {
+            "type": "string",
+            "default": "default"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "ndjson"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "export_audit_siem",
+      "description": "Query and export persisted hash-chained audit events from --data in CEF, LEEF, OCSF, or NDJSON SIEM format.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "ndjson",
+              "cef",
+              "leef",
+              "ocsf"
+            ],
+            "default": "ocsf"
+          },
+          "since": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "default": 500
+          },
+          "out_path": {
+            "type": "string",
+            "description": "Optional relative export file path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "ndjson"
+        ],
+        "produced_formats": [
+          "json",
+          "ndjson",
+          "txt"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

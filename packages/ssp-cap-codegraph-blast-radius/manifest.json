@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-codegraph-blast-radius",
+  "service_name": "多语言代码依赖图谱与变更爆炸半径影响面分析引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.22",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "CODE_AST_LINT_QUALITY",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "全离线静态代码图谱索引与影响面分析引擎，图谱缓存（ARCHLENS_HOME）与目标代码仓库严格隔离在租户 --data 沙箱内，绝不启动本地 HTTP 服务或读写宿主机用户目录。"
+  },
+  "capability": {
+    "product_summary": "纯离线静态解析 TypeScript/JavaScript/Python/Go/Rust 多语言代码库模块依赖、导出符号、路由、数据表及测试关联，提供全量代码依赖图谱索引、重构前 N-hop 反向调用爆炸半径评估以及基于 Tarjan 强连通分量（SCC）算法的循环依赖与架构分层违规审计。",
+    "usable_boundaries": "仅暴露纯离线无头分析指令（index_codebase_graph / compute_blast_radius / audit_architecture_cycles），禁用 Web UI 服务与本机编辑器安装命令；对空仓库与含损坏语法/二进制文件仓库具备容错能力。",
+    "known_limitations": [
+      "上游核心引擎在 compute_blast_radius 子命令内置免费额度限制（每个独立 ARCHLENS_HOME 沙箱状态目录下免费支持 3 个不同目标文件的爆炸半径分析；重复查询同一目标不计次，index_codebase_graph 与 audit_architecture_cycles 完全无限次免费离线使用）。",
+      "基于静态导入与词法解析，高度动态的反射/运行时拼接路径导入无法完全静态追踪。"
+    ],
+    "upstream_fixes_applied": [
+      "彻底剥离原版桌面客户端、Web UI（web/、client.js、host.js）及所有交互式 serve/open/install/uninstall 入口，仅暴露 3 个纯离线无头分析工具。",
+      "清理内置 CJS 核心中残留的外部宿主安装器标识符，实现零宿主机标识泄露且保持全部图谱分析算法完整。",
+      "强制通过 HOME / YUNFAN_HOME / ARCHLENS_HOME=<dataDir>/.state 环境变量将所有缓存状态隔离在租户 --data 目录内，并在调用前拦截越界符号链接与目录遍历逃逸。",
+      "补齐内置 CJS 打包的 8 个第三方开源组件（含 fast-uri BSD-3-Clause 等）完整许可证全文归档。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "index_codebase_graph",
+      "description": "离线扫描租户沙箱内的 TS/JS/Python/Go/Rust 代码仓库，构建模块依赖图谱、导出符号、路由、数据表与测试映射关系。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repo_path"
+        ],
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的代码仓库路径"
+          },
+          "full": {
+            "type": "boolean",
+            "default": true,
+            "description": "是否输出完整图谱明细"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "properties": {
+          "nodes": {
+            "type": "array"
+          },
+          "edges": {
+            "type": "array"
+          },
+          "summary": {
+            "type": "object"
+          },
+          "raw": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "ts",
+          "js",
+          "py",
+          "go",
+          "rs"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "compute_blast_radius",
+      "description": "离线计算代码库中指定目标文件或符号重构前的 N-hop 反向调用爆炸半径（受影响模块、路由、数据表、测试覆盖与风险评分）。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repo_path",
+          "target_file"
+        ],
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的代码仓库路径"
+          },
+          "target_file": {
+            "type": "string",
+            "description": "相对仓库根目录的目标文件路径"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "可选：限定分析目标符号名"
+          },
+          "full": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "impacted_files"
+        ],
+        "properties": {
+          "impacted_files": {
+            "type": "array"
+          },
+          "risk_level": {
+            "type": "string"
+          },
+          "risk_score": {
+            "type": "number"
+          },
+          "unmatched_targets": {
+            "type": "array"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "raw": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "ts",
+          "js",
+          "py",
+          "go",
+          "rs"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "audit_architecture_cycles",
+      "description": "基于 Tarjan 强连通分量（SCC）算法离线检测代码仓库循环依赖、架构分层违规、上帝模块与死导出。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repo_path"
+        ],
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的代码仓库路径"
+          },
+          "full": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "cycles"
+        ],
+        "properties": {
+          "cycles": {
+            "type": "array"
+          },
+          "violations": {
+            "type": "array"
+          },
+          "health_score": {
+            "type": "number"
+          },
+          "raw": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "ts",
+          "js",
+          "py",
+          "go",
+          "rs"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

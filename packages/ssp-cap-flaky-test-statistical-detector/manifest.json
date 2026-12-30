@@ -1,0 +1,227 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-flaky-test-statistical-detector",
+  "service_name": "自动化测试不稳定用例（Flaky Test）批量复跑与统计隔离引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.5.6",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "有状态本地台账服务，隔离清单与历史文件原子加锁写入 --data/.flakefinder，临时测试报告写入 --data/.flakefinder/tmp，所有 repo_dir/target/report_path 严格校验沙箱边界。"
+  },
+  "capability": {
+    "product_summary": "自动化测试不稳定用例（Flaky Test）批量复跑与统计隔离引擎：支持受控并发复跑 node:test / Vitest / Jest / pytest 用例、确定性解析 JUnit XML / TAP v13-v14 / JSON 测试报告、自动脱敏错误日志中的凭证，并基于租户隔离文件锁维护 Flaky 隔离台账与历史统计。",
+    "usable_boundaries": "适用于沙箱工作区内确定性多轮复跑测试与报告解析；内置 node:child_process（shell:false）子进程适配器，强制拒绝以连字符开头的目标参数以防选项注入。",
+    "known_limitations": [
+      "运行 pytest/vitest/jest 需目标测试框架在离线运行环境内已就绪；node:test 在 Node >= 22 离线开箱即用。",
+      "单次复跑并发上限 4、最大轮次 50，单份报告上限 8 MiB。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离上游宿主入口、审批流与前端界面，完全移除外部宿主更新器依赖，仅保留 proper-lockfile@4.1.2 及其 3 个轻量传递依赖。",
+      "重写 lib/config.js 默认存储路径与 lib/adapters.js 临时报告路径，彻底移除原家目录与系统临时目录写入，强制全部落盘至 --data/.flakefinder/。",
+      "内置无 shell 的标准 node:child_process.spawn 适配器，并在入口层前置拦截 --eval/-r 选项注入与路径穿越。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "flaky_detect",
+      "description": "Re-run a test target N times (node:test, vitest, jest, or pytest) with controlled concurrency, optional order shuffling/seed, and early-stop modes to classify tests as stable-pass, stable-fail, or flaky.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Relative repository root inside --data (default '.')"
+          },
+          "target": {
+            "type": "string",
+            "description": "Relative test file or directory inside repo_dir"
+          },
+          "framework": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "node",
+              "vitest",
+              "jest",
+              "pytest"
+            ],
+            "default": "auto"
+          },
+          "runs": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 50,
+            "default": 5
+          },
+          "concurrency": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "default": 1
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "full",
+              "until-flaky",
+              "verify-fix"
+            ],
+            "default": "full"
+          },
+          "test_name": {
+            "type": "string"
+          },
+          "shuffle": {
+            "type": "boolean",
+            "default": false
+          },
+          "seed": {
+            "type": "integer"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "js",
+          "mjs",
+          "ts",
+          "py"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "flaky_parse_report",
+      "description": "Deterministically parse raw JUnit XML, TAP v13/v14, or Vitest/Jest JSON test reports and compute per-case status and failure signatures without executing any subprocess.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "report_path",
+          "format"
+        ],
+        "properties": {
+          "report_path": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "junit",
+              "tap",
+              "json"
+            ]
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "xml",
+          "tap",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "flaky_quarantine_ledger",
+      "description": "Manage the tenant-isolated flaky test quarantine ledger and stability history (quarantine, clear, history, report).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "quarantine",
+              "clear",
+              "history",
+              "report"
+            ]
+          },
+          "test_ref": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

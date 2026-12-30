@@ -1,0 +1,10 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-hashchain-audit-log
+Service Name: SHA-256 防篡改哈希链审计日志与 SIEM 导出引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 0 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================

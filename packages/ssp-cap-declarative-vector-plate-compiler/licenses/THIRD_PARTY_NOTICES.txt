@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-declarative-vector-plate-compiler
+Service Name: 声明式矢量图表与因果图示编译引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] declarative-vector-plate-compiler-core@0.1.5 | SPDX: MIT | License: licenses/deps/declarative-vector-plate-compiler-core@0.1.5-LICENSE | Status: GREEN_PERMISSIVE

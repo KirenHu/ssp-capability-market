@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-cpp-doxygen-signature-sync",
+  "service_name": "C/C++ Tree-sitter 函数签名解析与 Doxygen 注释同步校验引擎",
+  "version": "1.0.0",
+  "upstream_version": "1.0.3",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P2",
+  "enterprise_domain": "CODE_AST_LINT_QUALITY",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.10.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": true
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态静态代码分析服务（apply 模式仅在 --data 内原地更新目标文件），所有文件与目录参数严格限制在 --data 沙箱内并阻断逃逸符号链接。"
+  },
+  "capability": {
+    "product_summary": "基于离线 Tree-sitter-cpp 原生双架构轮子的 C/C++ 函数签名解析与 Doxygen 注释同步校验引擎，精准提取模板参数、返回值、const/noexcept 修饰与参数漂移（缺失/陈旧 @param、@tparam、@return）并生成统一补丁。",
+    "usable_boundaries": "适用于 C/C++ 源码与头文件（.c/.h/.cpp/.hpp/.cc/.cxx）的函数签名提取与 Doxygen 注释漂移检查；已内置 Linux x86_64 与 aarch64 双架构 manylinux 离线轮子。",
+    "known_limitations": [
+      "依赖预编译重度宏展开的非常规函数声明可能需先经预处理或仅按字面 AST 解析。",
+      "非 UTF-8 编码文件按 GBK/replace 容错解码，不会因注释中存在非 UTF-8 字节崩溃。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离会修改本机编辑器配置目录的 snippet 安装脚本与宿主包装，移除 SKIP_DIRS 中的旧宿主隐藏目录名。",
+      "在目录扫描 scan_tree 中增加 followlinks=False 与 realpath 沙箱边界校验，阻断指向 --data 外部的符号链接遍历与越界落盘。",
+      "增强模板参数提取与陈旧 @param / 缺失 @tparam 漂移检测，保障现代 C++20 模板签名审计准确度。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "parse_cpp_function_signatures",
+      "description": "Parse C/C++ source/header files inside --data (or inline C++ code) with tree-sitter-cpp to extract exact function/method signatures, template parameters, return types, const/noexcept qualifiers, and existing Doxygen blocks.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Relative C/C++ file path inside --data"
+          },
+          "source_code": {
+            "type": "string",
+            "description": "Inline C/C++ source code (alternative to file_path)"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "functions"
+        ],
+        "properties": {
+          "functions": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "c",
+          "h",
+          "cpp",
+          "hpp",
+          "cc",
+          "cxx"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "audit_and_generate_doxygen",
+      "description": "Audit Doxygen comment drift against actual C/C++ function signatures (missing/stale `@param`, `@tparam`, `@return`) and generate synchronized Doxygen comment blocks or unified diffs inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "target_path"
+        ],
+        "properties": {
+          "target_path": {
+            "type": "string",
+            "description": "Relative C/C++ file or directory inside --data"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "check",
+              "diff",
+              "apply"
+            ],
+            "default": "check"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "files_checked",
+          "drift_issues"
+        ],
+        "properties": {
+          "files_checked": {
+            "type": "integer"
+          },
+          "drift_issues": {
+            "type": "array"
+          },
+          "diff": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "c",
+          "h",
+          "cpp",
+          "hpp"
+        ],
+        "produced_formats": [
+          "json",
+          "diff"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

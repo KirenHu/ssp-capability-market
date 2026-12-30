@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-crossborder-fintax-reconcile
+Service Name: 跨境电商月结核对与对公回单算税引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] crossborder-fintax-core@0.9.5 | SPDX: MIT | License: licenses/deps/crossborder-fintax-core@0.9.5-LICENSE | Status: GREEN_PERMISSIVE

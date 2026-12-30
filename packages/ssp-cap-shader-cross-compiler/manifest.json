@@ -1,0 +1,200 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-shader-cross-compiler",
+  "service_name": "跨平台着色器AST转译与SPIR-V二进制编译引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P2",
+  "enterprise_domain": "MEDIA_IMAGE_AUDIO_VIDEO_SUBTITLE",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "纯内存无状态编译与求值服务，可选的输入 GLSL 文件与输出着色器文件严格限制在 --data 沙箱目录内。"
+  },
+  "capability": {
+    "product_summary": "零依赖跨平台着色器 AST 转译与 SPIR-V 二进制编译引擎，纯内存将 GLSL 片元着色器转译为 HLSL（SM 5.0）、Metal Shading Language（MSL）、SPIR-V 二进制（0x07230203 魔数）与 SPIR-V 汇编，并提供有界步数 CPU 语义求值器。",
+    "usable_boundaries": "适用于片元着色器与 Shadertoy GLSL 子集的 AST 编译与语义验证；不覆盖完整 Khronos glslang 计算/光线追踪扩展或结构体数组。",
+    "known_limitations": [
+      "聚焦片元/Shadertoy GLSL 子集（不支持 struct 与非常量数组长度）。",
+      "递归语法解析限制最大嵌套深度 128 层，CPU 语义求值器强制限制最大步数防死循环。"
+    ],
+    "upstream_fixes_applied": [
+      "清除生成的 HLSL、MSL 与 SPIR-V 汇编头注释以及 8 个核心模块 JSDoc 中的外部宿主标识残留。",
+      "在 shared/glsl-parse.js 递归下降解析器中新增最大嵌套深度上限（128），将深层括号攻击转化为干净的解析错误而非 V8 栈溢出。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "shader_cross_compile",
+      "description": "Parse a GLSL fragment / Shadertoy shader and cross-compile its typed AST into HLSL (SM 5.0), Metal Shading Language (MSL), SPIR-V binary (Uint32Array base64 with 0x07230203 magic), or SPIR-V assembly.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "glsl_source": {
+            "type": "string",
+            "description": "GLSL fragment shader source text"
+          },
+          "glsl_path": {
+            "type": "string",
+            "description": "Optional relative path inside --data to .frag/.glsl file"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "hlsl",
+              "msl",
+              "spirv",
+              "spvasm"
+            ]
+          },
+          "entry_point": {
+            "type": "string",
+            "default": "main"
+          },
+          "out_path": {
+            "type": "string",
+            "description": "Optional relative output file path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "source_code": {
+            "type": "string"
+          },
+          "spirv_binary_base64": {
+            "type": "string"
+          },
+          "spirv_word_count": {
+            "type": "integer"
+          },
+          "diagnostics": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "glsl",
+          "frag",
+          "txt"
+        ],
+        "produced_formats": [
+          "hlsl",
+          "metal",
+          "spv",
+          "spvasm",
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "shader_semantic_evaluate",
+      "description": "Deterministically evaluate a GLSL fragment shader AST on CPU sample coordinates/uniforms (with bounded `maxSteps` loop cap) to inspect RGBA output values or verify semantic equivalence before/after shader edits.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "glsl_source"
+        ],
+        "properties": {
+          "glsl_source": {
+            "type": "string"
+          },
+          "samples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fragCoord": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "uniforms": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "max_steps": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 500000,
+            "default": 100000
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "results"
+        ],
+        "properties": {
+          "results": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "glsl",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

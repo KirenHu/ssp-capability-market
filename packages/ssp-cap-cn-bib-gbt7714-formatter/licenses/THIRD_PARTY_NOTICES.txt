@@ -1,0 +1,10 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-cn-bib-gbt7714-formatter
+Service Name: 中文学术题录解析与 GB/T 7714 参考文献格式化引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 0 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================

@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-cn-einvoice-expense-packer
+Service Name: 中文数电票（OFD/XML/PDF）解析查重、水单匹配与 A4 拼版报销引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] cn-einvoice-expense-core@0.1.0 | SPDX: Apache-2.0 | License: licenses/deps/cn-einvoice-expense-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

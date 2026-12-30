@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-headless-html-rasterizer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "无浏览器原生HTML/CSS图像渲染引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-headless-html-rasterizer": "./bin/cli.mjs",
+    "ssp-cap-headless-html-rasterizer-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

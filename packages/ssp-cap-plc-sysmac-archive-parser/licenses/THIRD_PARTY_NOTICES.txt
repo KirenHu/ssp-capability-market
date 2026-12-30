@@ -1,0 +1,10 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-plc-sysmac-archive-parser
+Service Name: 欧姆龙 Sysmac PLC 工程离线解析引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 0 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================

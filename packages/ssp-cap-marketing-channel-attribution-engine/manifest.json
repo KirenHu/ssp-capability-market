@@ -1,0 +1,200 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-marketing-channel-attribution-engine",
+  "service_name": "营销投放多触点归因与渠道报表引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P2",
+  "enterprise_domain": "MARKETING_CONTENT_POSTER_DESIGN",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态只读分析服务，所有可选事件文件路径均严格限定于 --data 沙箱内，零磁盘写入。"
+  },
+  "capability": {
+    "product_summary": "零依赖营销投放多触点归因与渠道报表引擎，离线规范化触点与转化事件（含容错 UTM 解析），支持首次触点、末次触点、线性、时间衰减与位置加权五种守恒归因模型及跨模型渠道份额差异对比。",
+    "usable_boundaries": "适用于本地 JSON/NDJSON/CSV 触点与转化事件日志的离线归因与对比分析；完全不联网、不埋点、不依赖第三方统计 SDK。",
+    "known_limitations": [
+      "不执行跨设备身份图谱合并，严格按用户/点击标识与时间窗口匹配归因。",
+      "样本转化数不足时仅输出描述性渠道汇总，不作统计显著性推断。"
+    ],
+    "upstream_fixes_applied": [
+      "修复 lib/time.mjs 委托 Date.parse 导致 2026-02-31 等非法日历日期静默滚动为 2026-03-03 的日期错位缺陷，增加年月日回环校验严格拒绝非法日期。",
+      "扩展支持线性、时间衰减（可配 half_life_days）与位置加权（40/20/40）三类多触点守恒归因模型及异常百分号编码 UTM URL 容错解析。",
+      "清除 lib/report.mjs 与 lib/format.mjs 全部报告标题、工具名和注释中的外部宿主标识残留。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "attribute_marketing_channels",
+      "description": "Normalize touchpoint/conversion events (with UTM parsing) and run multi-touch marketing attribution (first_touch, last_touch, linear, time_decay, position_based) with revenue/conversion rollup and formatted Markdown/CSV/JSON report.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "events_path": {
+            "type": "string",
+            "description": "Optional relative path inside --data to JSON/NDJSON events"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "first_touch",
+              "last_touch",
+              "linear",
+              "time_decay",
+              "position_based"
+            ],
+            "default": "linear"
+          },
+          "lookback_days": {
+            "type": "number",
+            "minimum": 0,
+            "default": 30
+          },
+          "half_life_days": {
+            "type": "number",
+            "minimum": 0.1,
+            "default": 7
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "model",
+          "channels",
+          "totals"
+        ],
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "channels": {
+            "type": "array"
+          },
+          "totals": {
+            "type": "object"
+          },
+          "markdown": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json",
+          "ndjson",
+          "csv"
+        ],
+        "produced_formats": [
+          "json",
+          "md",
+          "csv"
+        ]
+      }
+    },
+    {
+      "name": "compare_attribution_models",
+      "description": "Compare two or more attribution models side-by-side on the same marketing touchpoint dataset and compute channel credit shifts and deltas.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "models"
+        ],
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "events_path": {
+            "type": "string"
+          },
+          "models": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "lookback_days": {
+            "type": "number",
+            "default": 30
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "models",
+          "comparison"
+        ],
+        "properties": {
+          "models": {
+            "type": "array"
+          },
+          "comparison": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json",
+          "ndjson"
+        ],
+        "produced_formats": [
+          "json",
+          "md"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

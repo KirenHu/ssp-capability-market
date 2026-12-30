@@ -1,0 +1,18 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-pptx-deck-engine
+Service Name: PPT 演示文稿生成与企业母版品牌合规引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 8 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] pptx-deck-engine-core@1.3.5 | SPDX: MIT | License: licenses/deps/pptx-deck-engine-core@1.3.5-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @office-kit/pptx@0.21.0 | SPDX: MIT | License: licenses/deps/office-kit__pptx@0.21.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] commander@11.1.0 | SPDX: MIT | License: licenses/deps/commander@11.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] csv-parse@6.1.0 | SPDX: MIT | License: licenses/deps/csv-parse@6.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] fflate@0.8.4 | SPDX: MIT | License: licenses/deps/fflate@0.8.4-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] jsep@1.4.0 | SPDX: MIT | License: licenses/deps/jsep@1.4.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] latex-utensils@7.0.0 | SPDX: MIT | License: licenses/deps/latex-utensils@7.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] pegjs-backtrace@0.2.1 | SPDX: ISC | License: licenses/deps/pegjs-backtrace@0.2.1-LICENSE | Status: GREEN_PERMISSIVE

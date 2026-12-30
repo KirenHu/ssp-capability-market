@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-legacy-cjk-encoding-guardian",
+  "version": "1.0.0",
+  "description": "Lossless multi-charset (GB18030/GBK/Big5/Shift_JIS/EUC-KR/UTF-16/UTF-8) file detection and atomic encoding-preserving editor.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-legacy-cjk-encoding-guardian": "./bin/cli.mjs",
+    "ssp-legacy-cjk-encoding-guardian-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

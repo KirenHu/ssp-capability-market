@@ -1,0 +1,263 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-xlsx-native-engine",
+  "service_name": "Excel 工作簿原生读写与公式计算引擎",
+  "version": "1.0.0",
+  "upstream_version": "1.4.1",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "OFFICE_EXCEL_SPREADSHEET",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "租户状态严格落盘在 --data <dir>/.ssp-xlsx/（backups 与 audit.jsonl）；所有工作簿读写、模板复制及备份路径通过沙箱解析强制拦截 ~ 家目录展开、.. 路径穿越、越界绝对路径、空字节与逃逸符号链接，并对非信任单元格文本执行提示注入扫描。"
+  },
+  "capability": {
+    "product_summary": "零外部依赖的纯 JavaScript 原生 OOXML Excel（.xlsx/.xlsm）工作簿引擎，支持离线创建、结构探查、范围读取、数据画像、公式审计、原子编辑（含行列增删自动公式引用平移）、内置纯 JS 公式重算缓存回写，以及租户沙箱内自动备份与操作审计日志。",
+    "usable_boundaries": "适用于标准 OOXML 格式（.xlsx/.xlsm/.xltx/.xltm）工作簿的离线全功能读写、格式化、表格/图表/批注操作与内置公式重算；旧版二进制 .xls/.xlsb、.ods 转换以及 PDF/PNG 视觉渲染不在无头离线引擎范围内，遇旧版二进制格式将显式报类型化错误。",
+    "known_limitations": [
+      "已剥离 LibreOffice 桌面桥接模块，不支持旧版二进制 .xls/.ods 离线格式转换、PNG 视觉渲染与 PDF 导出。",
+      "内置纯 JS 公式计算引擎覆盖常用汇总、查找、条件、日期与文本函数及结构化表格引用，但不计算易失性函数、外部工作簿链接或旧式 CSE 数组公式，且不执行 VBA 宏（原样逐字节保留）。",
+      "加密工作簿（OLE/CFB 容器）需先解密后再交由本引擎处理。"
+    ],
+    "upstream_fixes_applied": [
+      "安全修复：重构 src/core/fsutil.js::resolveFilePath 与 src/core/sandbox.js，彻底移除 ~ 展开至 os.homedir() 及无宿主策略时允许任意路径写入的越权漏洞，全部路径强制收口至 --data 沙箱并拦截符号链接逃逸。",
+      "状态目录与品牌去宿主化：将工作区状态目录统一更名为 <dataDir>/.ssp-xlsx/（含 backups、audit.jsonl 与 previews），移除 os.tmpdir() 外溢默认路径及旧宿主默认批注作者与提示文案。",
+      "无头离线化：剥离桌面桥接与视觉渲染模块（office.js / visual.js），补齐 writeFileAtomic 父目录自动创建，并修复 create.js::prepareSheets 显式传入首表名 Sheet1 时与骨架默认表冲突的缺陷。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "xlsx_inspect_and_read",
+      "description": "Inspect workbook structure (sheets, used ranges, tables, named ranges), list .xlsx/.xlsm files in a sandbox directory, or read cell values, formulas, data profile, formula audit, and quality checks inside --data.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "xlsx",
+          "xlsm"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "file_path"
+        ],
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Relative .xlsx/.xlsm file path (or directory path such as '.') inside --data"
+          },
+          "sheet": {
+            "type": "string"
+          },
+          "range": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "inspect",
+              "values",
+              "formulas",
+              "both",
+              "profile",
+              "analyze",
+              "quality"
+            ],
+            "default": "inspect"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "sheets": {
+            "type": "array"
+          },
+          "rows": {
+            "type": "array"
+          },
+          "summary": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "xlsx_create_workbook",
+      "description": "Create a new standards-compliant .xlsx workbook inside --data with sheets, typed cells, formulas, styles, tables, and charts.",
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": true,
+        "accepted_formats": [],
+        "produced_formats": [
+          "xlsx",
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "file_path"
+        ],
+        "properties": {
+          "file_path": {
+            "type": "string"
+          },
+          "sheets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "recalculate": {
+            "type": "boolean",
+            "default": true
+          },
+          "overwrite": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "file",
+          "version"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "file": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "sheets": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "name": "xlsx_edit_and_recalc",
+      "description": "Apply atomic OOXML edits (set cells/formulas, insert/delete rows/cols with automatic reference shifting, styles, tables, charts, comments) with automatic tenant backup under .ssp-xlsx/backups and pure-JS formula recalculation.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "xlsx",
+          "xlsm"
+        ],
+        "produced_formats": [
+          "xlsx",
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "file_path"
+        ],
+        "properties": {
+          "file_path": {
+            "type": "string"
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "recalculate": {
+            "type": "boolean",
+            "default": true
+          },
+          "backup": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "file"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "file": {
+            "type": "string"
+          },
+          "recalculated_count": {
+            "type": "integer"
+          },
+          "backup_id": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array"
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "service_id": "ssp-cap-schema-er-migration-audit",
+  "version": "1.0.0",
+  "uname_m": "aarch64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [],
+  "tested_at": "2026-12-29T11:07:35.130Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "aarch64",
+      "actual_uname_m": "aarch64",
+      "node_arch": "arm64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 21,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-schema-er-migration-audit",
+        "version": "1.0.0",
+        "arch": "arm64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "colocated_wasm_present",
+            "passed": true,
+            "wasm_bytes": 1700781
+          },
+          {
+            "name": "node_sqlite_in_memory",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 17
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 4,
+      "tool_names": [
+        "inspect_schema_er",
+        "audit_sql_migration",
+        "dryrun_sql_sandbox",
+        "seed_synthetic_data"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 145,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-schema-er-migration-audit",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 4,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 1448,
+      "report": {
+        "service_id": "ssp-cap-schema-er-migration-audit",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "dirty_data_cases": 4,
+        "cases": [
+          {
+            "name": "e2e_sql_and_prisma_inspect_json_and_mermaid",
+            "dirty_data": false,
+            "passed": true,
+            "duration_ms": 312
+          },
+          {
+            "name": "T1_destructive_pg_migration_risk_scoring",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 213
+          },
+          {
+            "name": "T2_sqlite_dryrun_rollback_and_attach_escape_attempt",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 342
+          },
+          {
+            "name": "T3_malformed_ddl_and_circular_foreign_keys",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 350
+          },
+          {
+            "name": "T4_path_traversal_and_home_isolation",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 207
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:arm64",
+  "platform": "linux/arm64",
+  "expected_uname_m": "aarch64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 1869,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 17,
+    "leak_hits": []
+  }
+}

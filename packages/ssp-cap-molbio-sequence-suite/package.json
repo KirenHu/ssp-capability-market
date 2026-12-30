@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-molbio-sequence-suite",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "分子生物学序列计算、引物设计与克隆仿真工作台",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-molbio-sequence-suite": "./bin/cli.mjs",
+    "ssp-cap-molbio-sequence-suite-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

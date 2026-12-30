@@ -1,0 +1,13 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-sql-ast-security-firewall
+Service Name: 多方言 SQL AST 安全校验与高危操作防火墙引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 3 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] sql-ast-security-core@1.0.0-rc.2 | SPDX: MIT | License: licenses/deps/sql-ast-security-core@1.0.0-rc.2-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] node-sql-parser@5.4.0 | SPDX: Apache-2.0 | License: licenses/deps/node-sql-parser@5.4.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] big-integer@1.6.52 | SPDX: Unlicense | License: licenses/deps/big-integer@1.6.52-LICENSE | Status: GREEN_PERMISSIVE

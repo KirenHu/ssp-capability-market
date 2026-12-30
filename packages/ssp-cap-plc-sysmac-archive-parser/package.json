@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-plc-sysmac-archive-parser",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "欧姆龙 Sysmac PLC 工程离线解析引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-plc-sysmac-archive-parser": "./bin/cli.mjs",
+    "ssp-cap-plc-sysmac-archive-parser-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

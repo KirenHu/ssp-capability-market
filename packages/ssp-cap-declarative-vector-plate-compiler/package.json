@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-declarative-vector-plate-compiler",
+  "version": "1.0.0",
+  "description": "声明式矢量图表与因果图示编译引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-declarative-vector-plate-compiler": "./bin/cli.mjs",
+    "ssp-declarative-vector-plate-compiler-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

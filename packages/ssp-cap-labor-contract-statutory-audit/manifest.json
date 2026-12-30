@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-labor-contract-statutory-audit",
+  "service_name": "劳动合同法定条款与试用期合规批量核查引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.16",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "HR_RECRUIT_PAYROLL_OA",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态合规核查引擎，所有 CSV 输入与报告输出均严格限制在 --data 沙箱内，强制拦截路径穿越与符号链接逃逸。"
+  },
+  "capability": {
+    "product_summary": "中国劳动合同法定条款与试用期合规批量核查引擎：支持批量审核员工合同台账 CSV/JSON 的合同期限倒挂、到期预警、劳动合同法第十九条试用期上限（含 <3 个月不得约定试用期）及第二十条试用期工资 80% 整型分下限校验。",
+    "usable_boundaries": "适用于中国《劳动合同法》法定形式要件、日期期限与试用期比例的离线合规初筛；仅作 HR 合规预审，不构成正式法律意见。",
+    "known_limitations": [
+      "地方最低工资标准需由调用方通过 local_min_wage 参数显式传入，未内置各省市年度调标表。",
+      "对非结构化扫描件合同文本需先经上游 OCR 提取后以 CSV 或 JSON 传入。"
+    ],
+    "upstream_fixes_applied": [
+      "修复 lib/v2-domain-ops.js 缺失《劳动合同法》第十九条“合同期限不满三个月不得约定试用期（0 个月）”档位的问题。",
+      "修复 lib/v2-domain-ops.js::parseCents 对超两位小数直接静默截断的问题，改为 BigInt 整型分半入舍入并对非法金额抛出结构化错误 E_LABOR_SALARY_INVALID。",
+      "加固 lib/core/safe-path.js 目标文件 lstat 符号链接拦截，并清理 lib/core/labor.js 头部宿主包名注释。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "audit_labor_contracts_batch",
+      "description": "Batch-audit PRC labor contracts from CSV/TSV inside --data or inline JSON against statutory Art. 17 mandatory clauses, Art. 19 probation-period caps, Art. 20 probation wage floor (>= 80% base), and renewal/unsigned-contract risk.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "csv_path": {
+            "type": "string",
+            "description": "Relative path inside --data to labor contracts CSV"
+          },
+          "csv_text": {
+            "type": "string",
+            "description": "Inline UTF-8 CSV content"
+          },
+          "contracts": {
+            "type": "array",
+            "description": "Optional structured JSON array of contract records"
+          },
+          "as_of_date": {
+            "type": "string",
+            "description": "ISO date YYYY-MM-DD for expiry/unsigned-window evaluation"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "csv",
+          "tsv",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "verify_probation_and_wage_floor",
+      "description": "Deterministic single-contract check of PRC Labor Contract Law Art. 19 probation duration ceiling (including <3m => 0 probation) and Art. 20 80% probation salary floor using integer-cent arithmetic.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "term_months",
+          "probation_months",
+          "base_salary",
+          "probation_salary"
+        ],
+        "properties": {
+          "term_months": {
+            "type": "number",
+            "minimum": 0
+          },
+          "probation_months": {
+            "type": "number",
+            "minimum": 0
+          },
+          "base_salary": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "probation_salary": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "local_min_wage": {
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-sealed-evidence-report-verifier
+Service Name: 研究报告不可篡改证据账本与离线验真引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] sealed-evidence-report-core@0.5.9 | SPDX: Apache-2.0 | License: licenses/deps/sealed-evidence-report-core@0.5.9-LICENSE | Status: GREEN_PERMISSIVE

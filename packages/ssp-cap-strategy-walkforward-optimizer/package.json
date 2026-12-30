@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-strategy-walkforward-optimizer",
+  "version": "1.0.0",
+  "description": "纯 Python 3 标准库交易策略网格/走步（Walk-Forward）参数优化与随机入场/块重采样防过拟合显著性评估引擎，零第三方依赖，支持确定性随机种子复现。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-strategy-walkforward-optimizer": "./bin/cli.mjs",
+    "ssp-strategy-walkforward-optimizer-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

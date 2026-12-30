@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-eda-schematic-pcb",
+  "service_name": "电子电路原理图、网表仿真与 PCB 规则校验引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.11.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "DIAGRAM_MERMAID_CAD_RENDER",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "纯内存确定性 EDA 引擎，所有原理图/PCB JSON、矢量 SVG、BOM CSV 与 EDIF 2.0.0 产物读写严格限定于单租户 --data <dir> 沙箱内。"
+  },
+  "capability": {
+    "product_summary": "离线提供完整电子电路原理图构建、电气规则校验（ERC）、设计审查、网表/BOM/EDIF 2.0.0 导出、4 态（0/1/X/Z）组合/时序数字逻辑仿真与测试激励验证，以及双层 PCB 转换、布线、飞线连通性检查、DRC 与矢量 SVG 渲染。",
+    "usable_boundaries": "内置 4 态（0/1/X/Z）确定性数字逻辑仿真（含组合环路迭代上限与时序周期上限保护），不执行连续模拟 SPICE 仿真；PCB 布局布线面向双层教学/原型设计校验。",
+    "known_limitations": [
+      "仅支持 4 态（0/1/X/Z）数字逻辑仿真，不支持连续模拟电路 SPICE 求解。",
+      "时序仿真周期数受安全上限保护，超限将显式报错拒绝以防资源耗尽。"
+    ],
+    "upstream_fixes_applied": [
+      "彻底剥离宿主工具适配层与独立旧 MCP 入口，直连纯零依赖 dist/engine 核心引擎并接入统一 --data 沙箱与周期上限校验。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "schematic_build_and_verify",
+      "description": "查询元件库、新建/导入/编辑原理图 JSON、运行 ERC 与设计审查、派生网表与 BOM CSV、比对原理图差异或导出矢量 SVG / EDIF 2.0.0。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["library", "new", "import", "check_erc", "review", "netlist", "bom", "render_svg", "export_edif", "diff"],
+            "default": "library"
+          },
+          "design_json": { "type": "string" },
+          "design_path": { "type": "string", "description": "可选：相对 --data 的原理图 JSON 文件路径" },
+          "baseline_path": { "type": "string" },
+          "out_path": { "type": "string" },
+          "ops": { "type": "array", "items": { "type": "object" } }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "design": { "type": "object" },
+          "erc": { "type": "object" },
+          "bom_csv": { "type": "string" },
+          "svg": { "type": "string" },
+          "out_path": { "type": "string" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": true, "accepted_formats": ["json"], "produced_formats": ["json", "svg", "csv", "edif"] }
+    },
+    {
+      "name": "simulate_digital_circuit",
+      "description": "对原理图执行确定性 4 态（0/1/X/Z）组合逻辑、时钟时序或测试激励（testbench）数字仿真。",
+      "input_schema": {
+        "type": "object",
+        "required": ["mode"],
+        "properties": {
+          "mode": { "type": "string", "enum": ["combinational", "clocked", "testbench"] },
+          "design_json": { "type": "string" },
+          "design_path": { "type": "string" },
+          "inputs": { "type": "object" },
+          "cycles": { "type": "integer", "minimum": 1, "maximum": 500 },
+          "testbench": { "type": "object" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "result"],
+        "properties": { "ok": { "type": "boolean" }, "result": { "type": "object" } }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": false, "accepted_formats": ["json"], "produced_formats": ["json"] }
+    },
+    {
+      "name": "pcb_layout_route_drc",
+      "description": "将原理图转为双层 PCB、自动布线、运行 DRC 与飞线（ratsnest）连通性分析，并输出矢量 PCB SVG。",
+      "input_schema": {
+        "type": "object",
+        "required": ["action"],
+        "properties": {
+          "action": { "type": "string", "enum": ["from_design", "route_all", "check_drc", "ratsnest", "render_svg"] },
+          "design_json": { "type": "string" },
+          "pcb_json": { "type": "string" },
+          "out_path": { "type": "string" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": { "ok": { "type": "boolean" }, "pcb": { "type": "object" }, "drc": { "type": "object" }, "svg": { "type": "string" } }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": true, "accepted_formats": ["json"], "produced_formats": ["json", "svg"] }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

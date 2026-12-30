@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-git-secfix-attribution-gate",
+  "version": "1.0.0",
+  "description": "Git 安全修复归因验证与反敷衍（Anti-Bypass）代码门禁引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-git-secfix-attribution-gate": "./bin/cli.mjs",
+    "ssp-git-secfix-attribution-gate-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

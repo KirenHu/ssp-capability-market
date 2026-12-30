@@ -1,0 +1,10 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-json-tabular-store
+Service Name: 轻量结构化多维表与嵌入式关系查询引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 0 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================

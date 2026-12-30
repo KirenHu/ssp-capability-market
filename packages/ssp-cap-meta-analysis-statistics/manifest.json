@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-meta-analysis-statistics",
+  "service_name": "循证研究 Meta 分析效应量合并与异质性统计引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.23",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "DETERMINISTIC_MATH_STATS_VALIDATION",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态统计计算引擎，可选输入 JSON 及输出 Markdown/SARIF/R metafor 脚本路径严格限定在单租户 --data <dir> 沙箱目录内。"
+  },
+  "capability": {
+    "product_summary": "离线执行循证医学与实验研究 Meta 分析：支持 OR/logOR、RR/logRR、Cohen's d、Pearson r、均值差 SMD 与置信区间反推标准误转换；执行固定效应与 DerSimonian-Laird 随机效应逆方差合并，输出 Cochran Q、I²、τ²、Egger 偏倚检验（k≥10 门控）、森林图数据及可复现 R metafor 脚本。",
+    "usable_boundaries": "所有输入效应量与置信区间必须位于同一对称分析尺度（如 logOR/logRR 而非原始非对称 OR/RR），非对称置信区间将显式报错拦截；随机效应采用 DerSimonian-Laird 估计量，不含 REML/Paule-Mandel。",
+    "known_limitations": [
+      "随机效应仅实现 DerSimonian-Laird 矩估计，不含 REML 或 Paule-Mandel 迭代估计。",
+      "Egger 回归偏倚筛选按循证指南严格限定在研究数量 k ≥ 10 时输出，k < 10 时不计算。"
+    ],
+    "upstream_fixes_applied": [
+      "将生成 R metafor 脚本头部的注释标识去宿主化为 ssp-cap-meta-analysis-statistics v2，消除外部宿主标识残留。",
+      "在服务适配层统一兼容 rr-to-logrr / means-to-smd / se-from-ci 与 ci_low/ci_high 参数别名，并支持单研究（k=1）边界明确报错与沙箱文件读写。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "pool_meta_analysis",
+      "description": "对多项研究执行固定效应与 DerSimonian-Laird 随机效应逆方差合并，计算 Cochran Q、I²、τ²、Egger 偏倚筛查（k≥10）与森林图数据，支持导出 Markdown/SARIF/R 脚本。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "studies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["label", "effect"],
+              "properties": {
+                "label": { "type": "string" },
+                "effect": { "type": "number" },
+                "se": { "type": "number" },
+                "ciLow": { "type": "number" },
+                "ciHigh": { "type": "number" }
+              }
+            }
+          },
+          "input_path": { "type": "string", "description": "可选：相对 --data 的研究列表 JSON 文件路径" },
+          "model": { "type": "string", "enum": ["fixed", "random", "both"], "default": "both" },
+          "level": { "type": "number", "default": 0.95 },
+          "measure": { "type": "string", "default": "effect" },
+          "export_r_script": { "type": "boolean", "default": false },
+          "out_path": { "type": "string", "description": "可选：相对 --data 的报告/脚本输出路径" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["k", "fixed", "heterogeneity", "forest"],
+        "properties": {
+          "k": { "type": "integer" },
+          "fixed": { "type": "object" },
+          "random": { "type": "object" },
+          "heterogeneity": { "type": "object" },
+          "egger": { "type": "object" },
+          "forest": { "type": "object" },
+          "markdown": { "type": "string" },
+          "r_script": { "type": "string" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": true, "accepted_formats": ["json"], "produced_formats": ["json", "md", "sarif", "r"] }
+    },
+    {
+      "name": "convert_effect_size",
+      "description": "在 OR/logOR、RR/logRR、Cohen's d、Pearson r、两组均值 SMD 及双侧置信区间标准误之间执行确定性统计换算。",
+      "input_schema": {
+        "type": "object",
+        "required": ["conversion"],
+        "properties": {
+          "conversion": {
+            "type": "string",
+            "enum": ["or-to-logor", "logor-to-or", "rr-to-logrr", "logrr-to-rr", "d-to-r", "r-to-d", "d-to-or", "or-to-d", "means-to-smd", "se-from-ci"]
+          },
+          "value": { "type": "number" },
+          "ci_low": { "type": "number" },
+          "ci_high": { "type": "number" },
+          "level": { "type": "number", "default": 0.95 },
+          "m1": { "type": "number" },
+          "sd1": { "type": "number" },
+          "n1": { "type": "integer" },
+          "m2": { "type": "number" },
+          "sd2": { "type": "number" },
+          "n2": { "type": "integer" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["value", "formula"],
+        "properties": {
+          "value": { "type": "number" },
+          "se": { "type": "number" },
+          "formula": { "type": "string" },
+          "notes": { "type": "array" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": false, "writes_to_data_dir": false, "accepted_formats": [], "produced_formats": ["json"] }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

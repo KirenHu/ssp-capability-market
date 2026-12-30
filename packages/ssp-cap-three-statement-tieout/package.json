@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-three-statement-tieout",
+  "version": "1.0.0",
+  "description": "Deterministic multi-period three-statement financial tie-out engine with Markdown workpaper and SHA-256 evidence manifest.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.0.0" },
+  "bin": {
+    "ssp-three-statement-tieout": "./bin/cli.mjs",
+    "ssp-three-statement-tieout-mcp": "./bin/mcp.mjs"
+  }
+}

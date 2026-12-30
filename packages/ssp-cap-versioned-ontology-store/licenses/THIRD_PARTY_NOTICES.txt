@@ -1,0 +1,10 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-versioned-ontology-store
+Service Name: 可演进企业语义本体库与受控知识图谱查询引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 0 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================

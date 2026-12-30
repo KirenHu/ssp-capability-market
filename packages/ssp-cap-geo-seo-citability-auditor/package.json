@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-geo-seo-citability-auditor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI 搜索可读性审计与 llms.txt/JSON-LD 生成引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-geo-seo-citability-auditor": "./bin/cli.mjs",
+    "ssp-cap-geo-seo-citability-auditor-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

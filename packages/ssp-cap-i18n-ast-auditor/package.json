@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-i18n-ast-auditor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-i18n-ast-auditor": "./bin/cli.mjs",
+    "ssp-cap-i18n-ast-auditor-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

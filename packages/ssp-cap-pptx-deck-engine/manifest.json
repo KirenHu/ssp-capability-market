@@ -1,0 +1,213 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-pptx-deck-engine",
+  "service_name": "PPT 演示文稿生成与企业母版品牌合规引擎",
+  "version": "1.0.0",
+  "upstream_version": "1.3.5",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "OFFICE_PPT_SLIDES",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "所有演示文稿工程状态、品牌宪章（.ssp-ppt/）、输入 DeckSpec/参考 PPTX 与输出 .pptx/.html/.md 严格限定在 --data <dir> 租户沙箱内，强制拦截路径穿越、越界图片/数据源读取与逃逸符号链接，并对提取的外部幻灯片文本执行提示注入扫描。"
+  },
+  "capability": {
+    "product_summary": "纯离线演示文稿编译与企业母版品牌合规引擎，支持从结构化 DeckSpec JSON 编译原生 OOXML .pptx、独立单文件 .html 放映稿及 Markdown 讲义（内置 24 套大师视觉主题、母版骨架、图表、架构图、Mermaid、LaTeX 公式与受控表达式数据绑定），并支持从已有 .pptx 提取内容、吸收企业品牌视觉 Token、无损拼装多份文稿与执行品牌禁用词/主色合规审计。",
+    "usable_boundaries": "适用于离线批量生成标准 16:9 演示文稿、提取已有 .pptx 页面结构与吸收品牌母版；无头离线模式下不包含基于 LibreOffice 的幻灯片光栅截图预览，调用光栅预览将返回显式 unavailable 状态而非崩溃。",
+    "known_limitations": [
+      "已彻底剥离 deck-render.mjs 及桌面回收站/工作台模块（lib/），无头离线容器不支持基于 LibreOffice 的幻灯片光栅图片渲染。",
+      "本地图片与数据源文件必须位于当前租户 --data 沙箱内，拒绝外链 URL、符号链接及沙箱外路径。",
+      "数据绑定表达式仅支持安全算术运算及 min/max/sum/abs/floor/ceil/round 函数，严格禁止原型链或任意代码执行。"
+    ],
+    "upstream_fixes_applied": [
+      "无头离线导入修复：移除 deck-advanced.mjs 对 deck-render.mjs（LibreOffice 桥接）的静态重导出与动态导入，替换为显式无头 unavailable 响应，彻底剥离 lib/ 桌面回收站（powershell/gio trash）与外部更新器。",
+      "全量品牌与目录去宿主化：将全部 41 个核心脚本重定位至 src/core/scripts/，统一清理 .ssp-ppt 状态目录、HTML 样式前缀、OOXML 主题名称与示例占位域名，保证源码及生成 HTML/PPTX 零宿主残留。",
+      "沙箱与离线依赖收口：在 addAsset、sourceInput、readDocument、extractPptxSlides、absorbPptx、mergeDecks 与 buildDeckAsync 强制执行 --data 沙箱路径校验与防符号链接逃逸，移除 deck-taste.mjs 默认 process.cwd() 泄漏，并离线内嵌 @office-kit/pptx、csv-parse、jsep、latex-utensils 四个 MIT/ISC 运行时依赖。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "build_presentation_deck",
+      "description": "Compile a structured DeckSpec JSON (themes, masters, charts, diagrams, Mermaid, LaTeX math, data bindings, brand kit) into native .pptx, standalone .html, and handout .md inside --data with deterministic XML/contrast/overflow validation, or inspect a sandbox directory for deck files.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "csv"
+        ],
+        "produced_formats": [
+          "pptx",
+          "html",
+          "md",
+          "json"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "spec_path": {
+            "type": "string",
+            "description": "Relative DeckSpec JSON path (or directory path such as '.') inside --data"
+          },
+          "spec": {
+            "type": "object",
+            "description": "Inline DeckSpec object"
+          },
+          "out_dir": {
+            "type": "string",
+            "default": "out"
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "pptx",
+                "html",
+                "handout_md"
+              ]
+            },
+            "default": [
+              "pptx",
+              "html"
+            ]
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "slide_count"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "pptx_path": {
+            "type": "string"
+          },
+          "html_path": {
+            "type": "string"
+          },
+          "slide_count": {
+            "type": "integer"
+          },
+          "xml_valid": {
+            "type": "boolean"
+          },
+          "warnings": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "name": "absorb_or_extract_pptx",
+      "description": "Extract slides/text/tables or absorb visual theme/master tokens from an existing .pptx inside --data, merge multiple decks losslessly, or audit brand compliance.",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "pptx"
+        ],
+        "produced_formats": [
+          "json",
+          "pptx"
+        ]
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "extract",
+              "absorb_brand",
+              "merge",
+              "audit_brand"
+            ]
+          },
+          "pptx_path": {
+            "type": "string"
+          },
+          "deck_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "out_path": {
+            "type": "string"
+          },
+          "brand_kit": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "slides": {
+            "type": "array"
+          },
+          "brand_kit": {
+            "type": "object"
+          },
+          "audit": {
+            "type": "object"
+          },
+          "out_path": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

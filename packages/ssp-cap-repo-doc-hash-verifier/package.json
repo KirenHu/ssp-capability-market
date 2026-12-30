@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-repo-doc-hash-verifier",
+  "version": "1.0.0",
+  "description": "代码仓库文档自动生成与哈希一致性校验引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-repo-doc-hash-verifier": "./bin/cli.mjs",
+    "ssp-repo-doc-hash-verifier-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

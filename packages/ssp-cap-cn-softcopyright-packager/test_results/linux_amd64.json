@@ -1,0 +1,138 @@
+{
+  "service_id": "ssp-cap-cn-softcopyright-packager",
+  "version": "1.0.0",
+  "uname_m": "x86_64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [
+    "python_docx-1.2.0-py3-none-any.whl",
+    "typing_extensions-4.16.0-py3-none-any.whl",
+    "lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl"
+  ],
+  "tested_at": "2026-12-29T12:14:40.363Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "x86_64",
+      "actual_uname_m": "x86_64",
+      "node_arch": "x64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 493,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-cn-softcopyright-packager",
+        "version": "1.0.0",
+        "arch": "x64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 4
+          },
+          {
+            "name": "python_version",
+            "passed": true,
+            "value": "Python 3.11.2"
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 3,
+      "tool_names": [
+        "extract_copyright_source_code",
+        "generate_copyright_manual_docx",
+        "generate_copyright_application_info"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 377,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-cn-softcopyright-packager",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 3,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 2019,
+      "report": {
+        "service_id": "ssp-cap-cn-softcopyright-packager",
+        "passed": 4,
+        "failed": 0,
+        "dirty_data_cases": 4,
+        "results": [
+          {
+            "name": "W2C_S36_T1_manualgen_image_traversal_blocked",
+            "dirty": true,
+            "passed": true
+          },
+          {
+            "name": "W2C_S36_T2_source_dir_with_binary_and_symlink_files",
+            "dirty": true,
+            "passed": true
+          },
+          {
+            "name": "W2C_S36_T3_short_project_under_60_pages_front_back_dedup",
+            "dirty": true,
+            "passed": true
+          },
+          {
+            "name": "W2C_S36_T4_xml_control_chars_in_source_comments",
+            "dirty": true,
+            "passed": true
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:amd64",
+  "platform": "linux/amd64",
+  "expected_uname_m": "x86_64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 10856,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 4,
+    "leak_hits": []
+  }
+}

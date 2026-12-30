@@ -1,0 +1,201 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-dsse-attestation-verifier",
+  "service_name": "软件供应链制品签名与证明核验引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.1",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "SECURITY_SAST_SBOM_CRYPTO",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态确定性计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Pin `workspaceRoot` strictly to `--data`; validate all input paths and optional `artifactDir` via `sandbox.resolveInDataDir(dataDir, p)` with `lstat`/`realpath` symlink rejection."
+  },
+  "capability": {
+    "product_summary": "软件供应链制品签名与证明核验引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 verify_dsse_attestation_bundle、verify_dsse_attestation_inline 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATELESS，运行栈：node_only）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "本引擎严格以离线确定性方式运行，不主动访问外部互联网或调用宿主 GUI/Office 组件。"
+    ],
+    "upstream_fixes_applied": [
+      "Strip `index.js`, `mcp-server.mjs`, `bin/`, `scripts/` (10-line CI script `validate-plugin-ci.py` — service is 100% pure Node.js!), `test/`, `.codex-plugin/`, `.github/`, `.mcp.json`, `.gitignore`, `host-plugin.patch.yml`, `package.json`, `README*.md`, `SECURITY.md`.",
+      "CRITICAL SECURITY FIX #1 (Cryptographic Quorum Bypass) in `lib/attestation-proof.mjs:L56-66`: `verifiedSigners` currently collects valid signers from EVERY attestation regardless of whether that attestation passed `subjectMatch`, `predicateAllowed`, and `claims`! Thus Signer K1 signing an unrelated artifact + Signer K2 signing the target artifact falsely satisfies `threshold: 2`. Patch so a signer is added to `verifiedSigners` ONLY when the attestation itself passes signature AND subjectMatch AND predicateAllowed AND all claim assertions!",
+      "CRITICAL BUG FIX #2 (Unhandled TypeError on Missing Claim Pointer) in `lib/attestation-proof.mjs:L59`: when `jsonPointer(statement, c.pointer)` returns `undefined`, `stable(undefined)` returns `undefined`, causing `createHash('sha256').update(undefined)` to throw an uncaught `TypeError` instead of returning `{ matched: false }`. Patch to treat `undefined` pointer target as `{ matched: false, reason: 'pointer_not_found' }`.",
+      "HIGH SECURITY FIX #3 (Inline Envelope Hash Pinning & Artifact Symlink Escape) in `lib/attestation-proof.mjs:L75-77,L82-88`: (a) in `verifyAttestationInline`, verify `sha256(envelopeBytes[i]) === manifestAttestation.sha256` whenever `a.sha256` is present; (b) in artifact writing (`L75-77`), `lstat` + `realpath` check `artifactDir` after `mkdir` so a pre-existing symlink inside `workspaceRoot` cannot escape `--data`.",
+      "[CRITICAL] lib/attestation-proof.mjs:L56-66: CONFIRMED CRYPTOGRAPHIC QUORUM BYPASS BUG: `verifiedSigners` accumulates valid signatures across all attestations even when an attestation fails `subjectMatch`, `predicateAllowed`, or `claims`, enabling a mismatched-subject attestation to satisfy multi-signer `threshold`.",
+      "[HIGH] lib/attestation-proof.mjs:L59: CONFIRMED CRASH BUG: Missing claim JSON Pointer yields `undefined`, causing `stable(undefined)` -> `createHash('sha256').update(undefined)` to throw unhandled `TypeError`.",
+      "[HIGH] lib/attestation-proof.mjs:L75-77,L82-88: `verifyAttestationInline` skips verifying `sha256(envelopeBytes)` against manifest `a.sha256`, and `artifactDir` lacks post-mkdir symlink/realpath containment check."
+    ]
+  },
+  "tools": [
+    {
+      "name": "verify_dsse_attestation_bundle",
+      "description": "Offline-verify a DSSE software supply-chain attestation bundle (manifest, target artifact digest, Ed25519/RSA/ECDSA signatures, signer quorum threshold, predicate allowlist, and JSON-Pointer claim assertions) inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "manifest_path",
+          "policy"
+        ],
+        "properties": {
+          "manifest_path": {
+            "type": "string",
+            "description": "Relative path inside --data to attestation bundle manifest JSON"
+          },
+          "policy": {
+            "type": "object",
+            "description": "Verification policy (trustedSigners, threshold, allowedPredicates, requiredClaims)"
+          },
+          "artifact_out_dir": {
+            "type": "string",
+            "description": "Optional relative output directory inside --data for verification receipt"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "verified",
+          "verified_signers",
+          "attestation_results"
+        ],
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          },
+          "verified_signers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "attestation_results": {
+            "type": "array"
+          },
+          "failure_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "pem",
+          "bin"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "verify_dsse_attestation_inline",
+      "description": "Offline-verify inline DSSE envelopes, subject artifact digest, pinned envelope SHA-256 hashes, public keys, and policy quorum in memory without writing to disk.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "manifest",
+          "envelopes",
+          "artifact_sha256",
+          "policy"
+        ],
+        "properties": {
+          "manifest": {
+            "type": "object"
+          },
+          "envelopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "artifact_sha256": {
+            "type": "string"
+          },
+          "policy": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "verified",
+          "verified_signers",
+          "attestation_results"
+        ],
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          },
+          "verified_signers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "attestation_results": {
+            "type": "array"
+          },
+          "failure_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

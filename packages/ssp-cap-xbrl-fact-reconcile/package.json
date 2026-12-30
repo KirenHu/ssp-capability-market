@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-xbrl-fact-reconcile",
+  "version": "1.0.0",
+  "description": "零依赖 XBRL 财务事实勾稽与重述差异比对引擎，支持 US-GAAP、IFRS 与中国 CAS 中英文财务科目别名，离线校验资产负债表与利润表恒等式、重述变动及跨币种单位冲突告警。",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-xbrl-fact-reconcile": "./bin/cli.mjs",
+    "ssp-xbrl-fact-reconcile-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

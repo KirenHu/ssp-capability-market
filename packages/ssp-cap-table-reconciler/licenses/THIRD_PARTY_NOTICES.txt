@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-table-reconciler
+Service Name: 跨工作簿主键对账与差异核查引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] table-ingest-core@0.2.20 | SPDX: Apache-2.0 | License: licenses/deps/table-ingest-core@0.2.20-LICENSE | Status: GREEN_PERMISSIVE

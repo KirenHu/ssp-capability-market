@@ -1,0 +1,14 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-headless-html-rasterizer
+Service Name: 无浏览器原生HTML/CSS图像渲染引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 4 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [npm] @takumi-rs/core@2.24.2 | SPDX: (MIT OR Apache-2.0) | License: licenses/deps/takumi-rs__core@2.24.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @takumi-rs/helpers@2.24.2 | SPDX: (MIT OR Apache-2.0) | License: licenses/deps/takumi-rs__helpers@2.24.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @takumi-rs/wasm@2.24.2 | SPDX: (MIT OR Apache-2.0) | License: licenses/deps/takumi-rs__wasm@2.24.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] takumi-js@2.24.2 | SPDX: (MIT OR Apache-2.0) | License: licenses/deps/takumi-js@2.24.2-LICENSE | Status: GREEN_PERMISSIVE

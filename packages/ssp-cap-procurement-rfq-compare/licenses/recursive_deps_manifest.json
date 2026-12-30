@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-procurement-rfq-compare",
+    "service_name": "采购多供应商多币种报价标准化比价引擎",
+    "ecosystem": "bundled",
+    "pkg": "procurement-rfq-core",
+    "version": "0.2.16",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/procurement-rfq-core@0.2.16-LICENSE",
+    "notice_rel_path": "licenses/deps/procurement-rfq-core@0.2.16-NOTICE",
+    "status": "GREEN_PERMISSIVE"
+  }
+]

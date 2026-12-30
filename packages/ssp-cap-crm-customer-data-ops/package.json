@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-crm-customer-data-ops",
+  "version": "1.0.0",
+  "description": "Offline multi-source enterprise CRM customer cleaning, entity reconciliation, SQLite versioning, and closed-vocabulary RFM analytics engine.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-crm-customer-data-ops": "./bin/cli.mjs",
+    "ssp-crm-customer-data-ops-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

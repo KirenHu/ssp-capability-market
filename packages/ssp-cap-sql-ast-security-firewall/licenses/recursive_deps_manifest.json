@@ -1,0 +1,35 @@
+[
+  {
+    "service_id": "ssp-cap-sql-ast-security-firewall",
+    "service_name": "多方言 SQL AST 安全校验与高危操作防火墙引擎",
+    "ecosystem": "bundled",
+    "pkg": "sql-ast-security-core",
+    "version": "1.0.0-rc.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/sql-ast-security-core@1.0.0-rc.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-sql-ast-security-firewall",
+    "service_name": "多方言 SQL AST 安全校验与高危操作防火墙引擎",
+    "ecosystem": "bundled",
+    "pkg": "node-sql-parser",
+    "version": "5.4.0",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/node-sql-parser@5.4.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-sql-ast-security-firewall",
+    "service_name": "多方言 SQL AST 安全校验与高危操作防火墙引擎",
+    "ecosystem": "npm",
+    "pkg": "big-integer",
+    "version": "1.6.52",
+    "spdx": "Unlicense",
+    "license_rel_path": "licenses/deps/big-integer@1.6.52-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

@@ -1,0 +1,208 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-repo-doc-hash-verifier",
+  "service_name": "代码仓库文档自动生成与哈希一致性校验引擎",
+  "version": "1.0.0",
+  "upstream_version": "4.5.2",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "DOC_CONVERT_REDLINE_LAYOUT",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.11.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态确定性计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Resolve `repo_dir` and `docs_dir` strictly inside --data via sandbox.resolveInDataDir(dataDir, ...), pass `-B` (`PYTHONDONTWRITEBYTECODE=1`) so read-only `/pkg` never errors, and isolate all manifest/scaffold outputs inside --data."
+  },
+  "capability": {
+    "product_summary": "代码仓库文档自动生成与哈希一致性校验引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 repo_doc_scan、repo_doc_verify_links_and_contract、repo_doc_sync_manifest 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATELESS，运行栈：node_and_python）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "本引擎严格以离线确定性方式运行，不主动访问外部互联网或调用宿主 GUI/Office 组件。"
+    ],
+    "upstream_fixes_applied": [
+      "Strip host-plugin skill-provider wrapper index.js, SKILL.md, references/, tests/, locale/, icon.svg, and host-plugin.patch.yml; retain ONLY the pure Python stdlib toolkit under `skills/proj-doc-builder/tools/` (copy into `src/core/tools/` inside the SSP package so the delivered package has no `skills/` host path!).",
+      "Patch `skills/proj-doc-builder/tools/core/proj_doc_config.py:L36` to remove the literal `\".upstream host\"` entry from `DEFAULT_EXCLUDED_DIRS` (zero forbidden tokens in delivered source files!).",
+      "Invoke Python scripts (`scan/scan_dirs.py`, `scan/link_check.py`, `validate/validate_doc.py`, `pipeline/gen_docs_from_scaffold.py`, `pipeline/sync_project_docs.py`) via `child_process.execFile('python3', ['-B', scriptPath, ...])` (`-B` suppresses `__pycache__` writes on read-only `/pkg` mount!) with all repo/docs paths validated strictly inside --data.",
+      "Note on Python stdlib OS-conditional file locking in `project_docs_contract.py` and `phase4_exit.py`: Linux containers use POSIX stdlib `fcntl` (Windows-only stdlib `msvcrt` branch is guarded by platform check and never imported on Linux).",
+      "[MEDIUM] skills/proj-doc-builder/tools/core/proj_doc_config.py:L36: Hardcodes `\".upstream host\"` in `DEFAULT_EXCLUDED_DIRS` (forbidden token in static leak scan); remove that literal and relocate `skills/proj-doc-builder/tools/` to `src/core/tools/` in the SSP package.",
+      "[LOW] skills/proj-doc-builder/tools/ (Python 3.12+ annotations/tomllib): Pure Python stdlib (zero PyPI wheels) requiring Python >=3.11/3.12; always invoke with `-B` (`PYTHONDONTWRITEBYTECODE=1`) because Docker verification mounts `/pkg` read-only."
+    ]
+  },
+  "tools": [
+    {
+      "name": "repo_doc_scan",
+      "description": "Deterministically scan a source repository inside --data to snapshot directory inventories, compute SHA-256 hashes, and generate documentation scaffold manifests.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "repo_dir"
+        ],
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Relative repository path inside --data"
+          },
+          "docs_dir": {
+            "type": "string",
+            "description": "Optional relative docs directory inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "scannedDirs": {
+            "type": "array"
+          },
+          "fileHashes": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "directory",
+          "toml"
+        ],
+        "produced_formats": [
+          "json",
+          "md"
+        ]
+      }
+    },
+    {
+      "name": "repo_doc_verify_links_and_contract",
+      "description": "Validate Markdown documentation contracts, check internal relative links and anchors across a repo, and detect stale claims or hash drift against source files.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "repo_dir"
+        ],
+        "properties": {
+          "repo_dir": {
+            "type": "string"
+          },
+          "doc_path": {
+            "type": "string",
+            "description": "Optional single Markdown doc relative path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "brokenLinks": {
+            "type": "array"
+          },
+          "validationErrors": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "md",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "repo_doc_sync_manifest",
+      "description": "Synchronize and hash-seal repository documentation manifests and phase-4 verification receipts inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "repo_dir"
+        ],
+        "properties": {
+          "repo_dir": {
+            "type": "string"
+          },
+          "check_only": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "manifest": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "md",
+          "json"
+        ],
+        "produced_formats": [
+          "json",
+          "md"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

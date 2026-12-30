@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-wechat-miniapp-compliance-auditor",
+  "version": "1.0.0",
+  "description": "零依赖微信小程序提审合规静态审计引擎，离线扫描隐私敏感接口（wx.*）与 app.json requiredPrivateInfos 声明匹配、静默 fail 回调、主分包体积预算、未引用资源与提审阻断项。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-wechat-miniapp-compliance-auditor": "./bin/cli.mjs",
+    "ssp-wechat-miniapp-compliance-auditor-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

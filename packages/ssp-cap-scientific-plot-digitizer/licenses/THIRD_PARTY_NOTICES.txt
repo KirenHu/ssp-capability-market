@@ -1,0 +1,12 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-scientific-plot-digitizer
+Service Name: 科研图表坐标轴标定与像素级曲线数据反演引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 2 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [npm] jpeg-js@0.4.4 | SPDX: BSD-3-Clause | License: licenses/deps/jpeg-js@0.4.4-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] pngjs@7.0.0 | SPDX: MIT | License: licenses/deps/pngjs@7.0.0-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-aigc-png-workflow-audit",
+  "version": "1.0.0",
+  "description": "纯 Python 3 标准库 ComfyUI / AIGC PNG 元数据离线解析与 LoRA/基础模型清单审计工具，提取 tEXt/zTXt/iTXt 块中的正向/反向提示词、基础模型、LoRA 权重链、采样器/CFG/种子与工作流节点图。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-aigc-png-workflow-audit": "./bin/cli.mjs",
+    "ssp-aigc-png-workflow-audit-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

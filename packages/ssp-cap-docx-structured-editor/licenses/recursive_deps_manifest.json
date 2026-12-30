@@ -1,0 +1,46 @@
+[
+  {
+    "service_id": "ssp-cap-docx-structured-editor",
+    "service_name": "Word 文档结构解析与保格式编辑引擎",
+    "ecosystem": "bundled",
+    "pkg": "docx-structured-editor-core",
+    "version": "0ea81797a0b8ed9ee63a3d6df70f5dbbd8482905",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/docx-structured-editor-core@0ea81797a0b8ed9ee63a3d6df70f5dbbd8482905-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-docx-structured-editor",
+    "service_name": "Word 文档结构解析与保格式编辑引擎",
+    "ecosystem": "PyPI",
+    "pkg": "python-docx",
+    "version": "1.2.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/python-docx@1.2.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-docx-structured-editor",
+    "service_name": "Word 文档结构解析与保格式编辑引擎",
+    "ecosystem": "PyPI",
+    "pkg": "typing_extensions",
+    "version": "4.16.0",
+    "spdx": "PSF-2.0",
+    "license_rel_path": "licenses/deps/typing_extensions@4.16.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-docx-structured-editor",
+    "service_name": "Word 文档结构解析与保格式编辑引擎",
+    "ecosystem": "PyPI",
+    "pkg": "lxml",
+    "version": "6.2.1",
+    "spdx": "BSD-3-Clause",
+    "license_rel_path": "licenses/deps/lxml@6.2.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

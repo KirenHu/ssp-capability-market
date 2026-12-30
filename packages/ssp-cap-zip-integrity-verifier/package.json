@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-zip-integrity-verifier",
+  "version": "1.0.0",
+  "description": "零依赖 ZIP/ZIP64 压缩包完整性与哈希核验引擎，不落盘解压直接验证中央目录结构、逐条目 DEFLATE 解压与 CRC-32、Zip-Slip 越界路径、GBK/UTF-8 文件名编码风险及源目录 SHA-256/MD5 比对。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-zip-integrity-verifier": "./bin/cli.mjs",
+    "ssp-zip-integrity-verifier-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

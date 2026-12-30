@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-dsse-attestation-verifier",
+  "version": "1.0.0",
+  "description": "软件供应链制品签名与证明核验引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-dsse-attestation-verifier": "./bin/cli.mjs",
+    "ssp-dsse-attestation-verifier-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

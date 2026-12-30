@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-llm-finetune-dataset-gate",
+  "service_name": "大模型微调语料质量门禁、显存与训练成本核算引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "DETERMINISTIC_MATH_STATS_VALIDATION",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态离线计算服务，所有可选 JSONL 语料文件均严格从 --data 沙箱目录只读加载，零磁盘写入。"
+  },
+  "capability": {
+    "product_summary": "大模型微调语料质量门禁、三档显存与训练成本核算及效果验收闸门引擎：离线完成 JSONL 语料六项确定性体检（结构、空轮次、超长异常、精确与 Jaccard 近似去重、标签均衡、SHA-256 快照）、三档 token 与费用估算（未提供单价明确返回 unknown 绝不伪造 0）及微调前后效果统计验收判定。",
+    "usable_boundaries": "适用于微调启动前的语料质检、预算核算与训练后评测验收；不发起实际模型训练或外部 API 调用。",
+    "known_limitations": [
+      "Token 数采用确定性启发式估算（chars / 2.5），与特定模型 BPE 分词器存在约 ±10% 偏差。",
+      "近似重复 Jaccard 采样默认比对前 400 条样本以保证确定性响应速度。"
+    ],
+    "upstream_fixes_applied": [
+      "移除上游宿主适配插件与内置 CLI，清理 lib/finetune.mjs、lib/format.mjs、lib/cost.mjs、lib/dataset.mjs 中的宿主标识与配置注释。",
+      "强制通过 --data 沙箱校验 dataset_path，拦截路径穿越与越界符号链接。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "finetune_dataset_audit",
+      "description": "Run 6 deterministic quality checks on an LLM fine-tuning JSONL dataset (schema validity, empty turns, length outliers, exact & near-duplicate Jaccard rate, label balance, and SHA-256 dataset snapshot).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "dataset_path"
+        ],
+        "properties": {
+          "dataset_path": {
+            "type": "string",
+            "description": "Relative JSONL dataset path inside --data"
+          },
+          "label": {
+            "type": "string"
+          },
+          "chars_per_token": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 10,
+            "default": 2.5
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "jsonl",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "finetune_cost_and_plan",
+      "description": "Compute deterministic 3-tier token & cost estimates (lean/recommended/conservative, outputting 'unknown' rather than 0 when unit price is omitted) and generate a reproducible training plan with deterministic runId.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "cost",
+              "plan"
+            ]
+          },
+          "dataset_path": {
+            "type": "string"
+          },
+          "samples": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "avg_tokens": {
+            "type": "number",
+            "minimum": 1
+          },
+          "epochs": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pricing": {
+            "type": "object"
+          },
+          "base_model": {
+            "type": "string"
+          },
+          "lora_rank": {
+            "type": "integer"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "jsonl",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "finetune_eval_gate",
+      "description": "Evaluate pre- vs post-fine-tuning benchmark scores with sample-size noise band to return a deterministic release gate verdict (improved / flat / regressed).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "before_score",
+          "after_score"
+        ],
+        "properties": {
+          "metric": {
+            "type": "string",
+            "default": "accuracy"
+          },
+          "before_score": {
+            "type": "number"
+          },
+          "after_score": {
+            "type": "number"
+          },
+          "eval_samples": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "min_improvement": {
+            "type": "number"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-wechat-miniapp-compliance-auditor",
+  "service_name": "微信小程序提审合规与资源静态审计引擎",
+  "version": "1.0.0",
+  "upstream_version": "1.2.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态只读源码审计服务，严格限定 project_dir 在 --data 沙箱内，禁止 ~ 主目录展开、路径穿越与符号链接逃逸。"
+  },
+  "capability": {
+    "product_summary": "零依赖微信小程序提审合规静态审计引擎，离线扫描隐私敏感接口（wx.*）与 app.json requiredPrivateInfos 声明匹配、静默 fail 回调、主分包体积预算、未引用资源与提审阻断项。",
+    "usable_boundaries": "适用于微信小程序源码目录（含 app.json、.js/.ts/.wxml/.wxss 及静态媒体资源）的离线合规初检；动态拼接的资源文件名作为保守待复核清单输出，不自动删改源码。",
+    "known_limitations": [
+      "动态拼接的运行时图片路径可能出现在保守未引用资源提示中，仅供人工复核。",
+      "后台类目资质与真机隐私弹窗实际表现需结合平台人工核验。"
+    ],
+    "upstream_fixes_applied": [
+      "移除 resolveMiniRoot 中的 ~ 用户主目录展开逻辑，强制项目路径限定于 --data 沙箱内。",
+      "在目录遍历 walk() 中加固符号链接逃逸校验，跳过任何指向项目根目录之外的符号链接。",
+      "清除源码注释中的外部宿主与旧工具名残留。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "miniapp_privacy_audit",
+      "description": "Scan a WeChat Mini Program source tree for privacy-sensitive wx.* API calls, missing requiredPrivateInfos declarations in app.json, authorization hooks, and silent fail callbacks.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "project_dir"
+        ],
+        "properties": {
+          "project_dir": {
+            "type": "string",
+            "description": "Relative Mini Program root directory (containing app.json) inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "data",
+          "text"
+        ],
+        "properties": {
+          "data": {
+            "type": "object"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "js",
+          "ts",
+          "json",
+          "wxml",
+          "wxss"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "miniapp_asset_audit",
+      "description": "Audit Mini Program static image/audio asset budgets per main/subpackage, identify largest files, and detect unreferenced or broken asset paths.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "project_dir"
+        ],
+        "properties": {
+          "project_dir": {
+            "type": "string"
+          },
+          "limit_mb": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 50,
+            "default": 2
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "data",
+          "text"
+        ],
+        "properties": {
+          "data": {
+            "type": "object"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json",
+          "wxml",
+          "wxss",
+          "js",
+          "png",
+          "jpg",
+          "svg"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "miniapp_release_audit",
+      "description": "Run a combined pre-submission compliance audit checking app.json pages on disk, tabBar icons/limits, privacy declarations, asset budgets, and main/subpackage size caps.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "project_dir"
+        ],
+        "properties": {
+          "project_dir": {
+            "type": "string"
+          },
+          "limit_mb": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 50,
+            "default": 2
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "data",
+          "text"
+        ],
+        "properties": {
+          "data": {
+            "type": "object"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json",
+          "wxml",
+          "wxss",
+          "js"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

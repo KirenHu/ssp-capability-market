@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-cn-bib-gbt7714-formatter",
+  "service_name": "中文学术题录解析与 GB/T 7714 参考文献格式化引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.19",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P2",
+  "enterprise_domain": "DETERMINISTIC_MATH_STATS_VALIDATION",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态只读文本解析服务，所有可选题录文件读取严格限制在 --data 沙箱目录内。"
+  },
+  "capability": {
+    "product_summary": "零依赖中文学术题录解析与 GB/T 7714-2025 / GB/T 7714-2015 / APA 7th 参考文献格式化引擎，离线解析 CNKI RefWorks、NoteExpress、RIS、EndNote 与 BibTeX，并执行元数据完整性校验与确定性作者截断。",
+    "usable_boundaries": "适用于标准 CNKI RefWorks、NoteExpress、RIS、EndNote 与 BibTeX 文本题录；仅格式化输入中已存在的字段，不虚构缺失卷期页码或 DOI。",
+    "known_limitations": [
+      "不联网反查 DOI 或补全缺失元数据，对缺失字段或异常年份仅输出结构化校验告警。",
+      "非标定制题录格式可能需要先整理为标准 RIS/CNKI/BibTeX 标签格式。"
+    ],
+    "upstream_fixes_applied": [
+      "修复 lib/cite.js 中 apaAuthors 对单名西方作者（如 Plato）缺少 parts.length === 1 守卫导致输出悬空逗号 \"Plato, \" 的格式化缺陷。",
+      "补齐 BibTeX 基础条目解析与 UTF-8 BOM/CRLF 归一化，清除所有核心模块 JSDoc 中的旧宿主命名残留。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "parse_and_validate_cn_bibliography",
+      "description": "Parse CNKI RefWorks, NoteExpress, RIS, EndNote, or BibTeX bibliography exports (inline or inside --data) into structured records and validate completeness (missing title/authors/journal, malformed DOI, impossible publication years, duplicates).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Raw bibliography text (CNKI/RIS/BibTeX/NoteExpress)"
+          },
+          "file_path": {
+            "type": "string",
+            "description": "Relative path inside --data"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "cnki",
+              "ris",
+              "bibtex",
+              "noteexpress"
+            ],
+            "default": "auto"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "records",
+          "issues",
+          "has_errors"
+        ],
+        "properties": {
+          "records": {
+            "type": "array"
+          },
+          "issues": {
+            "type": "array"
+          },
+          "has_errors": {
+            "type": "boolean"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "ris",
+          "bib",
+          "enw",
+          "txt"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "format_gbt7714_citations",
+      "description": "Format bibliographic records into GB/T 7714-2025 (default), GB/T 7714-2015, or APA 7th citation strings with deterministic author truncation (`等` / `et al.`) and DOI formatting.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "records"
+        ],
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "gbt7714-2025",
+              "gbt7714-2015",
+              "apa"
+            ],
+            "default": "gbt7714-2025"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "style",
+          "citations"
+        ],
+        "properties": {
+          "style": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json",
+          "txt"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

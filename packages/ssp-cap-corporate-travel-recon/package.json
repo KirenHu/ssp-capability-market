@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-corporate-travel-recon",
+  "version": "1.0.0",
+  "description": "Offline corporate travel three-way reconciliation engine (orders vs invoices vs corporate card transactions), cross-trip double-claim fraud detection, policy cap auditing, and formula-safe XLSX ledger export.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-corporate-travel-recon": "./bin/cli.mjs",
+    "ssp-corporate-travel-recon-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

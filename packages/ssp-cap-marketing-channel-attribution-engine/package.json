@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-marketing-channel-attribution-engine",
+  "version": "1.0.0",
+  "description": "零依赖营销投放多触点归因与渠道报表引擎，离线规范化触点与转化事件（含容错 UTM 解析），支持首次触点、末次触点、线性、时间衰减与位置加权五种守恒归因模型及跨模型渠道份额差异对比。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-marketing-channel-attribution-engine": "./bin/cli.mjs",
+    "ssp-marketing-channel-attribution-engine-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

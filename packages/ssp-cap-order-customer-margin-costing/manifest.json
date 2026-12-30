@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-order-customer-margin-costing",
+  "service_name": "订单与客户真实毛利核算与亏损拆解引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.3",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "FINANCE_ACCOUNTING_AUDIT",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "有状态本地账本服务，MarginStore 严格持久化在 --data/margin_store/margin.json，禁止 ~ 展开与路径穿越，拦截一切越界读写。"
+  },
+  "capability": {
+    "product_summary": "面向制造与项目型企业的订单及客户真实毛利核算与亏损拆解引擎：支持导入订单收入、材料/BOM 成本与人工工时 CSV 台账，完成订单号归一化模糊匹配、单笔与客户维度毛利率统计、低毛利预警及材料超支/工时超支/报价偏低根因拆解。",
+    "usable_boundaries": "适用于中小型制造/贸易企业的订单级与客户级毛利离线核算；收入与成本通过租户隔离 JSON 账本持久化在 --data/margin_store 内。",
+    "known_limitations": [
+      "材料与人工导入支持 UTF-8 CSV 及常见中英文别名表头，未映射单号将纳入未匹配诊断。",
+      "零收入订单毛利率返回 null 以避免除零 NaN/Infinity 污染报表。"
+    ],
+    "upstream_fixes_applied": [
+      "修复上游 lib/core/money.js::parseMoney 严重财务缺陷：消除 (-1000) 双重取反变成 +1000 的错误（统一返回 -1000），修复空括号 () 与裸货币符号 ¥ 静默变成 0 的缺陷（统一返回 NaN），并规范处理 -(1,000) 与非法数字后缀。",
+      "修复上游 lib/core/dates.js::daysBetween 对无效日期静默返回 0 天差的缺陷，改为返回 NaN。",
+      "重写 lib/core/paths.js，彻底移除 os.homedir()、~ 展开及宿主默认家目录存储回退，所有 CSV 与账本严格限定在 --data 沙箱目录内。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "margin_import_tables",
+      "description": "Import order revenue, material/BOM cost, and labor/overhead CSV tables into the tenant's isolated margin costing ledger with fuzzy header alias matching and order-ID normalization.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "orders_csv": {
+            "type": "string",
+            "description": "Relative orders CSV path inside --data"
+          },
+          "materials_csv": {
+            "type": "string",
+            "description": "Relative materials/BOM CSV path inside --data"
+          },
+          "labor_csv": {
+            "type": "string",
+            "description": "Relative labor/overhead CSV path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "csv",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "margin_compute_report",
+      "description": "Compute per-order and per-customer gross margin, material/labor cost attribution sources, low-margin alerts, and root-cause loss breakdown from the tenant margin ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "target_margin_pct": {
+            "type": "number",
+            "default": 20
+          },
+          "customer": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

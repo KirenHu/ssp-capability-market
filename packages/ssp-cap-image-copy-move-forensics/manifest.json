@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-image-copy-move-forensics",
+  "service_name": "图像复制粘贴与镜像篡改取证引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.19",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "MEDIA_IMAGE_AUDIO_VIDEO_SUBTITLE",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态离线图像取证服务，所有 image_path 严格限定在 --data 沙箱内并校验文件体积与像素上限，零磁盘写入。"
+  },
+  "capability": {
+    "product_summary": "纯离线图像复制粘贴（Copy-Move）与水平/垂直镜像篡改取证引擎：内置零依赖纯 JS PNG 解码器、像素与解压炸弹硬上限、感知块哈希与归一化互相关（NCC）区域比对及标准 SARIF 2.1.0 报告生成。",
+    "usable_boundaries": "适用于 8-bit 灰度/RGB/RGBA 非交错 PNG 图像（<= 1600 万像素）的离线复制粘贴与镜像篡改取证；JPEG/WebP 需先由上游转为 PNG。",
+    "known_limitations": [
+      "纯 JS 离线解码器仅原生支持 8-bit 非交错 PNG（colorType 0/2/6），不支持直接解码 JPEG/WebP。",
+      "单图最大像素上限 16,000,000（64 MiB RGBA），超限立即熔断以防解压炸弹 OOM。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离依赖外部宿主存储与配置的 runtime/config/tools 模块，实现 100% 零依赖无状态取证引擎。",
+      "清理 lib/report.js SARIF driver 名称与全部模块注释中的宿主标识，统一输出 image-copy-move-forensics。",
+      "强化 lib/png.js 解压上限与超大尺寸熔断，强制 16M 像素与 inflateSync maxOutputLength 防护并统一抛出 IMAGE_DIMENSION_OR_SIZE_LIMIT_EXCEEDED。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "detect_image_copy_move",
+      "description": "Decode a PNG image from --data (or base64) and run deterministic block-hash / DCT-style copy-move and horizontal/vertical mirror tampering forensics, returning candidate regions, similarity metrics, and optional SARIF report.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "image_path": {
+            "type": "string",
+            "description": "Relative path inside --data to PNG image"
+          },
+          "image_base64": {
+            "type": "string"
+          },
+          "block_size": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 64,
+            "default": 16
+          },
+          "include_sarif": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "png"
+        ],
+        "produced_formats": [
+          "json",
+          "sarif"
+        ]
+      }
+    },
+    {
+      "name": "inspect_png_integrity_metadata",
+      "description": "Validate PNG chunk structure, dimensions, bit depth, color type, and asset-guard thresholds on a PNG inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "image_path"
+        ],
+        "properties": {
+          "image_path": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "png"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

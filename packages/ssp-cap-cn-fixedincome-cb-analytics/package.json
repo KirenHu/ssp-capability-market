@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-cn-fixedincome-cb-analytics",
+  "version": "1.0.0",
+  "description": "债券与可转债 YTM/久期/条款触发定价分析引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cn-fixedincome-cb-analytics": "./bin/cli.mjs",
+    "ssp-cn-fixedincome-cb-analytics-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

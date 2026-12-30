@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-corporate-travel-recon",
+  "service_name": "企业差旅订单/发票/商旅卡三方对账引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.16",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "TRAVEL_EXPENSE_PROCUREMENT",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "单租户状态隔离服务，差旅台账状态（travel-state.json）与导出双页签 XLSX（exports/）严格限定在 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任员工/城市字段提示注入。"
+  },
+  "capability": {
+    "product_summary": "离线完成企业差旅订单、电子发票与商旅卡消费流水三方整型分对账（±1 分容差），自动识别重复行程单、跨行程发票/卡单重复报销舞弊、同行程多单重复付款、超单笔/日消费政策上限及缺票异常，支持差标明细 BigInt 核算并导出防电子表格公式注入的双页签 XLSX 台账。",
+    "usable_boundaries": "适用于标准 RFC 4180 CSV 格式（含 UTF-8 BOM/CRLF）的差旅行程、发票、商旅卡流水对账及按酒店/餐饮晚数天数限额的差标核算；金额最多 2 位小数（CSV 严格校验，v2 差标解析支持 3 位小数半入舍入）。",
+    "known_limitations": [
+      "三方对账通过 trip_id 精确关联行程、发票与商旅卡记录，缺失 trip_id 的原始银行账单需在上游完成行程归属映射。",
+      "政策合规与跨行程复核仅输出确定性审计结果，不自动执行审批或打款动作。"
+    ],
+    "upstream_fixes_applied": [
+      "将原版 lib/plugin/tools.js 中的三方对账、重复行程保留、跨行程重复报销检测、政策/日限额核查与 XLSX 导出逻辑完全去宿主化移植至独立核心，裁剪未使用的 fflate 与 zod 依赖，仅离线预置 xlsx@0.18.5 及其 8 个 Apache-2.0 传递依赖。",
+      "修复原版 v2-domain-ops.js::parseCents 对超过 2 位小数静默截断（10.009 -> 10.00）及非法字符串抛出未捕获 BigInt SyntaxError 的缺陷，改为严格格式校验 + BigInt 半入舍入并支持 JSON 整数分政策上限自动转换。",
+      "在 XLSX 台账导出中新增电子表格公式注入防护，对 =/+/-/@ 开头的非数值文本单元格（员工/出发地/目的地等）执行前置单引号中和。",
+      "将跨行程重复报销（invoice_reuse / card_reuse）纳入三方对账异常判定，确保一票多报不再静默被首次入库覆盖或误标为 matched。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "reconcile_corporate_travel",
+      "description": "导入差旅订单、发票与商旅卡流水 CSV（支持沙箱路径或内联文本），执行 ±1 分容差三方对账，识别重复行程、跨行程一票多报/一卡多报、超单笔与日限额及缺票异常，并可选导出防公式注入的双页签 XLSX 台账。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "trips_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的行程 CSV 文件或包含 trips.csv 的目录路径"
+          },
+          "invoices_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的发票 CSV 文件路径"
+          },
+          "cards_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的商旅卡 CSV 文件路径"
+          },
+          "trips_csv": { "type": "string" },
+          "invoices_csv": { "type": "string" },
+          "cards_csv": { "type": "string" },
+          "max_order_cents": { "type": "integer" },
+          "require_invoice": { "type": "boolean", "default": true },
+          "daily_cap_cents": { "type": "integer" },
+          "reset_state": { "type": "boolean", "default": true },
+          "export_filename": {
+            "type": "string",
+            "description": "可选导出单层安全文件名（如 travel-ledger.xlsx），写入 <dataDir>/exports/"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ingest", "match", "duplicates", "reuse", "policy"],
+        "properties": {
+          "ingest": { "type": "object" },
+          "match": { "type": "object" },
+          "duplicates": { "type": "array" },
+          "reuse": { "type": "object" },
+          "policy": { "type": "object" },
+          "daily_limit": { "type": "object" },
+          "export_path": { "type": "string" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["csv"],
+        "produced_formats": ["json", "xlsx"]
+      }
+    },
+    {
+      "name": "check_travel_policy_claims",
+      "description": "基于固定差旅政策版本（生效期与酒店每晚/餐饮每日分精度上限），采用 BigInt 半入分精度逐项核查报销明细并输出允许金额与超标金额。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claims", "snapshot", "as_of_date"],
+        "properties": {
+          "claims": {
+            "type": "array",
+            "items": { "type": "object" }
+          },
+          "snapshot": { "type": "object" },
+          "as_of_date": { "type": "string" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["data", "warnings"],
+        "properties": {
+          "schemaVersion": { "type": "string" },
+          "domain": { "type": "string" },
+          "pinnedSnapshotId": { "type": "string" },
+          "data": { "type": "array" },
+          "warnings": { "type": "array" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

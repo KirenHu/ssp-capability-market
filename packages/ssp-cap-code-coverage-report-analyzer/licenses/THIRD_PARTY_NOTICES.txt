@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-code-coverage-report-analyzer
+Service Name: 多格式代码测试覆盖率解析与缺口定位引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] code-coverage-report-analyzer-core@0.1.0 | SPDX: MIT | License: licenses/deps/code-coverage-report-analyzer-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

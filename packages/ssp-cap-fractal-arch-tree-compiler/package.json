@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-fractal-arch-tree-compiler",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "分形系统架构树与规范化技术图谱编译器",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-fractal-arch-tree-compiler": "./bin/cli.mjs",
+    "ssp-cap-fractal-arch-tree-compiler-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

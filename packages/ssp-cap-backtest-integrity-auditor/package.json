@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-backtest-integrity-auditor",
+  "version": "1.0.0",
+  "description": "零依赖量化回测完整性静态与统计审计引擎，针对回测交易工件与 OHLCV 行情柱离线核验成交价可行性、未来函数静态模式、交易独立性、随机入场蒙特卡洛基准与统计样本功效。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-backtest-integrity-auditor": "./bin/cli.mjs",
+    "ssp-backtest-integrity-auditor-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

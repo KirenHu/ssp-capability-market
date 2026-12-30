@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-data-quality-profiling",
+  "version": "1.0.0",
+  "description": "Offline enterprise tabular dataset profiler (CSV/TSV/JSON/JSONL/gz), 6-dimension scorecard, rule-based cleaner, and schema/citation contract verifier.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.0.0" },
+  "bin": {
+    "ssp-data-quality-profiling": "./bin/cli.mjs",
+    "ssp-data-quality-profiling-mcp": "./bin/mcp.mjs"
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-forward-chain-rule-engine",
+  "service_name": "171 原子确定性前向链业务规则推理引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.5",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "SQL_DATABASE_BI_ANALYTICS",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "纯内存隔离 node:vm 规则推理服务（无 fs/process/net 访问权限），支持可选沙箱内规则/事实 JSON 文件读取，强制防原型污染与步数上限熔断。"
+  },
+  "capability": {
+    "product_summary": "内置 171 个确定性原子算子的前向链业务规则推理与 IR 编译引擎：在隔离 node:vm 沙箱（零进程/文件系统/网络访问）中确定性执行多跳业务规则推导，输出逐字节可复现的最终状态与完整触发轨迹。",
+    "usable_boundaries": "适用于定价折扣、风控分层、绩效评定等确定性前向链业务规则求值；强制 max_steps 步数熔断，不支持非确定性外部调用。",
+    "known_limitations": [
+      "前向链循环推理受 max_steps（默认 100，最大 10000）硬限制，超限停止并返回 stopped_reason=\"max_iter\"。",
+      "不支持原型链危险键（__proto__/constructor/prototype），输入事实对象在进入 VM 前自动剥离危险键。"
+    ],
+    "upstream_fixes_applied": [
+      "将 lib/chain_engine.js 与 lib/ir.js 中的全局导出标识符重命名为宿主中立的 ForwardChainEngine，清除全部宿主标识。",
+      "移除依赖外部 LLM 的宿主插件与浏览器界面，改用零权限 node:vm 隔离上下文加载 atoms.js、chain_engine.js 与 ir.js。",
+      "新增输入事实原型污染过滤、未知原子显式诊断拦截与除零异常结构化捕获。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "list_rule_engine_atoms",
+      "description": "List available deterministic rule-engine atoms (171 built-in operators), their categories, parameter signatures, and descriptions.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "search": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "evaluate_forward_chain_rules",
+      "description": "Execute a deterministic forward-chaining business rule graph (using the 171 built-in typed arithmetic/logic/date/collection/finance/stat atoms and IR compiler) against input facts and return derived conclusions plus full firing trace.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "ir",
+          "facts"
+        ],
+        "properties": {
+          "ir": {
+            "type": "object",
+            "description": "Rule graph / chain IR definition (nodes, edges, rules)"
+          },
+          "facts": {
+            "type": "object",
+            "description": "Initial input facts key-value map"
+          },
+          "max_steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "default": 500
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

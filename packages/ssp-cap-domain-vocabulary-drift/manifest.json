@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-domain-vocabulary-drift",
+  "service_name": "企业业务领域词表与多语言代码语义漂移检测引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.3.1",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "CODE_AST_LINT_QUALITY",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态离线静态扫描服务，repo_dir 与 vocabulary_path 严格受限于 --data 沙箱目录，零磁盘写入。"
+  },
+  "capability": {
+    "product_summary": "企业业务领域词表与多语言代码语义漂移检测引擎：基于版本化 YAML 领域词表离线扫描 TypeScript/JavaScript/Python 等源码仓库，精准定位重复实体类型（duplicate-type）、字段契约漂移（contract-drift）、符号命名变体（symbol-variant）及未映射业务术语（term-unmapped）。",
+    "usable_boundaries": "适用于多语言源码仓库的离线全量（mode=\"all\"）语义漂移静态扫描；已移除全部宿主插件与配置框架依赖，仅保留 yaml@2.9.1（ISC）依赖。",
+    "known_limitations": [
+      "mode=\"changed\" 依赖仓库内的 git 历史比对，在无 git 环境中请使用 100% 纯 JS 的 mode=\"all\"。"
+    ],
+    "upstream_fixes_applied": [
+      "移除 lib/index.js、lib/client.js 及 @deepseek-ai/schemastery 配置依赖，改为零外部配置依赖的纯 JS 默认对象，仅保留 yaml@2.9.1（ISC）。",
+      "替换默认词表路径为宿主中立的 semantics.yaml，内联版本号避免迁移路径后 ENOENT，清理帮助文本中的宿主标识。",
+      "强制通过 --data 沙箱校验 repo_dir 与 vocabulary_path，直接导出核心函数避免写入 MCP stdout 通道。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "vocab_drift_scan",
+      "description": "Scan a multi-language source repository against a versioned YAML domain vocabulary to detect duplicate types, contract drift, symbol variants, and unmapped business terms.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "repo_dir",
+          "vocabulary_path"
+        ],
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Relative directory inside --data containing source files"
+          },
+          "vocabulary_path": {
+            "type": "string",
+            "description": "Relative path inside --data to versioned semantics YAML"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "all",
+              "changed"
+            ],
+            "default": "all"
+          },
+          "base_ref": {
+            "type": "string",
+            "description": "Git base ref when mode='changed'"
+          },
+          "detectors": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "duplicate-type",
+                "contract-drift",
+                "symbol-variant",
+                "term-unmapped"
+              ]
+            }
+          },
+          "min_confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "default": "medium"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "yaml",
+          "yml",
+          "ts",
+          "js",
+          "py",
+          "cs",
+          "go",
+          "java"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

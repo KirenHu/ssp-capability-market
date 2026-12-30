@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-clinical-data-pipeline",
+  "service_name": "临床医疗数据脱敏标准化与质量治理流水线",
+  "version": "1.0.0",
+  "upstream_version": "0.1.3",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P2",
+  "enterprise_domain": "VERTICAL_INDUSTRY_SCIENCE_EDU_MED",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.10.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": true
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "带本地 SQLite 状态库（--data/medical_governed.db）的多租户临床治理服务，强制绑定 MEDPIPE_OUTPUT_DIR=--data、输入文件沙箱校验与 Fail-Closed 租户盐隔离。"
+  },
+  "capability": {
+    "product_summary": "临床医疗数据离线脱敏标准化与质量治理 8 阶段流水线（采集 -> 画像 -> 中英文同义字段映射 -> 清洗 -> ICD-10/科室标准化 -> 五维质量评分与隔离 -> HMAC-SHA256 伪匿名与 PHI 脱敏 -> SQLite/CSV 落盘），内置纯 Python openpyxl 离线轮子。",
+    "usable_boundaries": "适用于临床 CSV、TSV 与 Excel .xlsx 表格数据的离线清洗治理与隐私脱敏；调用真实流水线时必须通过 MEDPIPE_SALT 环境变量或显式 salt 参数注入 >= 16 字节租户密钥盐。",
+    "known_limitations": [
+      "强制实施 Fail-Closed 密钥策略：未注入 MEDPIPE_SALT 或长度小于 16 字节时立即拒绝执行，绝不自动生成明文盐文件。",
+      "XLSX 解析上限 50 MiB 文件大小与 100,000 行，防止超大 XML 压缩炸弹耗尽内存。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离 FastAPI/uvicorn/pydantic HTTP 服务端层，裁剪 14 个重型依赖，仅保留纯 Python openpyxl@3.1.5 + et-xmlfile@2.0.0 离线双架构兼容轮子。",
+      "修复 _salt() 在未配置 MEDPIPE_SALT 时静默生成明文 .pseudonym_salt 文件的严重安全漏洞，改为严格 Fail-Closed 强制要求 >= 16 字节租户密钥。",
+      "修复 OUTPUT_DIR 默认指向源码上级目录及后台守护线程每阶段休眠 600ms 导致的异步竞态，改为同步确定性落盘至 --data/medical_governed.db。",
+      "加固 _read_xlsx 文件/行数上限与 _write_csv 表格公式注入（=、+、-、@）中和保护。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "run_clinical_data_pipeline",
+      "description": "Execute the 8-stage clinical ETL governance pipeline (ingest -> profile -> Chinese/English synonym mapping -> cleaning -> ICD-10/department standardization -> 5-dimension quality scoring & quarantine -> HMAC-SHA256 pseudonymization & PHI masking -> SQLite & CSV load) synchronously inside --data.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "input_path": {
+            "type": "string",
+            "description": "Relative path inside --data to clinical CSV/TSV/XLSX dataset"
+          },
+          "use_synthetic_sample": {
+            "type": "boolean",
+            "default": false,
+            "description": "Run built-in fictitious 240-row clinical test dataset"
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "default": "zh"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "job_id",
+          "status",
+          "summary",
+          "database_path",
+          "output_files"
+        ],
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "object"
+          },
+          "stages": {
+            "type": "array"
+          },
+          "database_path": {
+            "type": "string"
+          },
+          "output_files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "csv",
+          "tsv",
+          "xlsx"
+        ],
+        "produced_formats": [
+          "json",
+          "csv",
+          "sqlite"
+        ]
+      }
+    },
+    {
+      "name": "query_governed_clinical_store",
+      "description": "Inspect persisted job history, quality report summaries, and row counts from the tenant-isolated `--data/medical_governed.db` SQLite store.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "total_rows",
+          "jobs"
+        ],
+        "properties": {
+          "total_rows": {
+            "type": "integer"
+          },
+          "jobs": {
+            "type": "array"
+          },
+          "records_preview": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "sqlite",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

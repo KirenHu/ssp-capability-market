@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-cn-equity-fee-attribution
+Service Name: A 股交割单佣金/印花税/过户费逐笔归因对账引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] cn-equity-fee-attribution-core@0.1.5 | SPDX: MIT | License: licenses/deps/cn-equity-fee-attribution-core@0.1.5-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-flaky-test-statistical-detector",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "自动化测试不稳定用例（Flaky Test）批量复跑与统计隔离引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-flaky-test-statistical-detector": "./bin/cli.mjs",
+    "ssp-cap-flaky-test-statistical-detector-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

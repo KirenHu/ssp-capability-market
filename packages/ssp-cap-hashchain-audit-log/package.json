@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-hashchain-audit-log",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SHA-256 防篡改哈希链审计日志与 SIEM 导出引擎",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-hashchain-audit-log": "./bin/cli.mjs",
+    "ssp-cap-hashchain-audit-log-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

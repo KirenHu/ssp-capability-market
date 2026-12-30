@@ -1,0 +1,13 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-legacy-cjk-encoding-guardian
+Service Name: 多字符集文件无损检测与编辑引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 3 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [npm] chardet@2.2.0 | SPDX: MIT | License: licenses/deps/chardet@2.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] iconv-lite@0.6.3 | SPDX: MIT | License: licenses/deps/iconv-lite@0.6.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] safer-buffer@2.1.2 | SPDX: MIT | License: licenses/deps/safer-buffer@2.1.2-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-corporate-dcf-comps-valuation",
+  "service_name": "企业底稿统一 DCF 与可比 PE/PS 估值计算引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "FINANCE_ACCOUNTING_AUDIT",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.11.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态确定性计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Resolve `base_dir` and optional `out_path` strictly inside --data via sandbox.resolveInDataDir before passing `--base` and `--out` to `python3 -B core/valuation_service.py`."
+  },
+  "capability": {
+    "product_summary": "企业底稿统一 DCF 与可比 PE/PS 估值计算引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 valuation_compute_formulas、valuation_run_workpapers 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATELESS，运行栈：node_and_python）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "Inconsistent CapEx sign convention: `compute_ratios` computes `free_cash_flow = ocf + capex` (expects negative capex outflow) whereas `compute_dcf` computes `fcff0 = ebit*(1-t) + da - capex - wc` (expects positive capex magnitude). Document clearly in manifest."
+    ],
+    "upstream_fixes_applied": [
+      "Strip host-plugin wrapper index.js, host python probe runner.js (which reads HOST_ENV_VAR / ~/.upstream host / HOST_ENV_VAR), SKILL.md, and host-plugin.patch.yml.",
+      "Patch `core/valuation_service.py:L26, L494, L502` to remove `HOST_ENV_VAR` and `os.path.expanduser(args.base)`, requiring explicit `--base <dir>` validated inside --data by Node wrapper `src/service.mjs`.",
+      "FIX 4 CONFIRMED REAL UPSTREAM FINANCIAL BUGS in `core/valuation_skill.py`: (1) `_num(v)` (L22-25) MUST reject `math.isnan(v)` and `math.isinf(v)` (`if not math.isfinite(val): return None`); (2) `compute_dcf` (L174-182) MUST enforce `wacc > g` (NOT `wacc != g`, which produced negative terminal values when `g > wacc`!) and `wacc > -1.0`; (3) validate every element of `fcff_projection` via `_num` before division (prevents `TypeError` crash when a projection slot is `None`); (4) preserve/document capex sign convention cleanly.",
+      "Invoke `python3 -B core/valuation_service.py ...` (plus direct pure-formula calls to `core/valuation_skill.py` via thin Python CLI dispatcher) with `--base` and `--out` strictly resolved inside --data.",
+      "[CRITICAL] core/valuation_skill.py:L22-25, L174-182: CONFIRMED REAL UPSTREAM FINANCIAL BUGS: (1) `compute_dcf` checks `wacc != g` instead of `wacc > g`, silently outputting a huge NEGATIVE terminal value & EV when `g > wacc`! (2) `wacc == -1.0` causes ZeroDivisionError; (3) `_num()` accepts `NaN`/`Infinity`; (4) `None` inside `fcff_projection` crashes with `TypeError`.",
+      "[HIGH] core/valuation_service.py:L26, L502 & runner.js:L16-50: Reads forbidden `HOST_ENV_VAR` / `HOST_ENV_VAR` / `HOST_ENV_VAR` env vars and expands `~` with no sandbox check; strip `runner.js` and patch `valuation_service.py` to accept explicit `--base` inside `--data`."
+    ]
+  },
+  "tools": [
+    {
+      "name": "valuation_compute_formulas",
+      "description": "Execute deterministic corporate financial ratios (6 groups), FCFF DCF (EV / terminal value / equity value with explicit missing-slot diagnostics), comparable PS/PE multiples, IRR, and assumption-diff formulas directly on JSON inputs.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "payload"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "ratios",
+              "dcf",
+              "comparable",
+              "irr",
+              "assumption_diff"
+            ]
+          },
+          "payload": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "result"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string"
+          },
+          "result": {
+            "type": [
+              "object",
+              "array",
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "valuation_run_workpapers",
+      "description": "Batch-run unified financial ratios, DCF, comparable PE/PS, and assumption consistency audits across structured project workpaper folders (`<project>/json/{01,02,04}.json`) inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "base_dir"
+        ],
+        "properties": {
+          "base_dir": {
+            "type": "string",
+            "description": "Relative workpaper root directory inside --data"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "write": {
+            "type": "boolean",
+            "default": false,
+            "description": "When false, runs strictly in --dry-run mode"
+          },
+          "out_path": {
+            "type": "string",
+            "description": "Optional relative JSON report path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "projects"
+        ],
+        "properties": {
+          "projects": {
+            "type": "array"
+          },
+          "outPath": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

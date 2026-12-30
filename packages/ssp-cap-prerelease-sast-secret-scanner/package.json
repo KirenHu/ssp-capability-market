@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-prerelease-sast-secret-scanner",
+  "version": "1.0.0",
+  "description": "Offline pre-release multi-language SAST, secret-leak, supply-chain hook, and license security release gate.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-prerelease-sast-secret-scanner": "./bin/cli.mjs",
+    "ssp-prerelease-sast-secret-scanner-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

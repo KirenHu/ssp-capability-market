@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-doc-evidence-anchor",
+  "version": "1.0.0",
+  "description": "Offline pure-JS multi-format document parser (PDF/HTML/LaTeX/Markdown/text) with SHA-256 content-addressed snapshots, verifiable byte/page evidence anchors, table extraction, and prompt-injection warnings.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-doc-evidence-anchor": "./bin/cli.mjs",
+    "ssp-doc-evidence-anchor-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

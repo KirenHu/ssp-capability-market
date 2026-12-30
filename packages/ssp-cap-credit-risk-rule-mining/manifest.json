@@ -1,0 +1,250 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-credit-risk-rule-mining",
+  "service_name": "金融风控规则挖掘与并行 OR 规则树最优搜索",
+  "version": "1.0.0",
+  "upstream_version": "1.0.2",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "FINANCE_ACCOUNTING_AUDIT",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "纯内存无状态规则挖掘引擎，所有输入 CSV 与输出 HTML 报告路径均严格限定在租户 --data 沙箱内，强制拦截路径穿越、符号链接逃逸、HTML XSS 注入与提示注入。"
+  },
+  "capability": {
+    "product_summary": "离线对带二分类好坏标签（0/1）的信贷或反欺诈风险 CSV 数据集进行字段类型推断与质量审计（自动识别并剔除 ID、常量、高缺失列与重复行），基于紧凑 Bitset 完成单特征分位数/分类/缺失规则挖掘与并行 OR 规则树最优 F1/Lift 搜索，并可生成零依赖内联 SVG HTML 分析报告。",
+    "usable_boundaries": "适用于标准 UTF-8/UTF-8-BOM 编码、20 万行以内的二分类有监督风控样本 CSV；全好（bad_rate=0）、全坏（bad_rate=1）或多分类目标列将显式校验报错而绝不输出 NaN/Infinity。",
+    "known_limitations": [
+      "组合搜索在租户容器内默认限制最大样本量 200,000 行、最大规则深度 5 层、最大候选规则池 80 条以防止组合爆炸。",
+      "超过 50,000 行时组合搜索阶段启用等步长抽样加速，最终入选规则集指标仍在全体数据上精确重算。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离原版 src/index.js 宿主注册与大段对话提示词，直接封装 src/engine.js 与 src/report.js 纯算法核心。",
+      "在服务边界强制执行 maxRows<=200000、maxDepth<=5、maxCandidates<=80 资源上限与 UTF-8 BOM 自动剥离。",
+      "加固 report.js HTML 报告转义（覆盖配置目标字段与全部特征表达式/类别取值），杜绝恶意 CSV 文本触发 XSS。",
+      "修复 profileDataset 与 mineRules 复用同一解析结果时原地列压缩副作用问题，确保双阶段数据独立一致。",
+      "修复原版 engine.js::candidatesForFeature 规则去重键对字符串类别值执行 Math.round(r.value * 1000) 产生 NaN 导致多条 cat-eq 单值规则相互覆盖丢弃的严重上游缺陷。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "profile_risk_dataset",
+      "description": "审计租户沙箱内带二分类标签的风控 CSV 数据集，校验目标列合法性、全局坏率、ID/常量/高缺失列自动剔除清单、重复行及质量告警。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "csv_path"
+        ],
+        "properties": {
+          "csv_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的 CSV 文件路径（传目录时列出可用 CSV）"
+          },
+          "target_column": {
+            "type": "string",
+            "description": "二分类目标列名（bad=1 / good=0）"
+          },
+          "exclude_columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "手动排除的特征列名列表"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "rows",
+          "bad_rate",
+          "columns",
+          "quality_issues"
+        ],
+        "properties": {
+          "rows": {
+            "type": "integer"
+          },
+          "bad_rate": {
+            "type": "number"
+          },
+          "columns": {
+            "type": "array"
+          },
+          "auto_excluded": {
+            "type": "array"
+          },
+          "quality_issues": {
+            "type": "array"
+          },
+          "duplicate_rows": {
+            "type": "integer"
+          },
+          "prompt_injection_flags": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "csv"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "mine_credit_risk_rules",
+      "description": "挖掘单特征风控候选规则（连续分位数/分类/缺失，含 IV、Lift、Precision、Recall、F1）并执行并行 OR 规则树最优搜索，可选原子输出离线自包含 HTML 分析报告。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "csv_path",
+          "target_column"
+        ],
+        "properties": {
+          "csv_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的 CSV 文件路径"
+          },
+          "target_column": {
+            "type": "string",
+            "description": "二分类目标列名"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "可选：指定参与挖掘的特征列表"
+          },
+          "exclude": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "可选：显式剔除的列名列表"
+          },
+          "max_depth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "default": 3,
+            "description": "并行 OR 规则最大条数（上限 5）"
+          },
+          "min_lift": {
+            "type": "number",
+            "minimum": 1,
+            "default": 1.2,
+            "description": "最小 Lift 阈值"
+          },
+          "min_support": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 0.6,
+            "default": 0.01,
+            "description": "最小命中率阈值"
+          },
+          "hit_rate_budget": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 0.95,
+            "default": 0.5,
+            "description": "组合命中率预算上限"
+          },
+          "max_candidates": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 80,
+            "default": 20,
+            "description": "候选规则池上限（最高 80）"
+          },
+          "out_html_path": {
+            "type": "string",
+            "description": "可选：相对 --data 输出自包含 HTML 报告路径"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "single_rules",
+          "optimal_or_ruleset",
+          "selection"
+        ],
+        "properties": {
+          "single_rules": {
+            "type": "array"
+          },
+          "optimal_or_ruleset": {
+            "type": "object"
+          },
+          "selection": {
+            "type": "object"
+          },
+          "pr_curve": {
+            "type": "array"
+          },
+          "out_html_path": {
+            "type": "string"
+          },
+          "prompt_injection_flags": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "csv"
+        ],
+        "produced_formats": [
+          "json",
+          "html"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

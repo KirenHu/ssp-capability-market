@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-corporate-dcf-comps-valuation",
+    "service_name": "企业底稿统一 DCF 与可比 PE/PS 估值计算引擎",
+    "ecosystem": "bundled",
+    "pkg": "corporate-dcf-comps-valuation-core",
+    "version": "0.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/corporate-dcf-comps-valuation-core@0.1.0-LICENSE",
+    "notice_rel_path": "licenses/deps/corporate-dcf-comps-valuation-core@0.1.0-NOTICE",
+    "status": "GREEN_PERMISSIVE"
+  }
+]

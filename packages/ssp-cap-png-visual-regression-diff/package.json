@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-png-visual-regression-diff",
+  "version": "1.0.0",
+  "description": "Offline headless PNG visual regression pixel diff, bounding-box localization, broken DOM selector healer, and declarative journey compiler.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22.0.0" },
+  "bin": {
+    "ssp-png-visual-regression-diff": "./bin/cli.mjs",
+    "ssp-png-visual-regression-diff-mcp": "./bin/mcp.mjs"
+  }
+}

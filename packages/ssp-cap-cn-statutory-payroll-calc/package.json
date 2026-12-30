@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-cn-statutory-payroll-calc",
+  "version": "1.0.0",
+  "description": "Offline China 12-city statutory social insurance, housing fund, and cumulative YTD individual income tax payroll calculation engine.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22.0.0" },
+  "bin": {
+    "ssp-cn-statutory-payroll-calc": "./bin/cli.mjs",
+    "ssp-cn-statutory-payroll-calc-mcp": "./bin/mcp.mjs"
+  }
+}

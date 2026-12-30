@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-meta-analysis-statistics",
+    "service_name": "循证研究 Meta 分析效应量合并与异质性统计引擎",
+    "ecosystem": "bundled",
+    "pkg": "meta-analysis-statistics-core",
+    "version": "0.1.23",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/meta-analysis-statistics-core@0.1.23-LICENSE",
+    "notice_rel_path": "licenses/deps/meta-analysis-statistics-core@0.1.23-NOTICE",
+    "status": "GREEN_PERMISSIVE"
+  }
+]

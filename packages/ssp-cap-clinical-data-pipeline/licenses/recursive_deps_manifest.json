@@ -1,0 +1,24 @@
+[
+  {
+    "service_id": "ssp-cap-clinical-data-pipeline",
+    "service_name": "临床医疗数据脱敏标准化与质量治理流水线",
+    "ecosystem": "PyPI",
+    "pkg": "et_xmlfile",
+    "version": "2.0.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/et_xmlfile@2.0.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-clinical-data-pipeline",
+    "service_name": "临床医疗数据脱敏标准化与质量治理流水线",
+    "ecosystem": "PyPI",
+    "pkg": "openpyxl",
+    "version": "3.1.5",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/openpyxl@3.1.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

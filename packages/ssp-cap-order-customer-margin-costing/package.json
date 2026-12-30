@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-order-customer-margin-costing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "订单与客户真实毛利核算与亏损拆解引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-order-customer-margin-costing": "./bin/cli.mjs",
+    "ssp-cap-order-customer-margin-costing-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

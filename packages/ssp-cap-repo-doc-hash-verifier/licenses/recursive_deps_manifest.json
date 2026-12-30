@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-repo-doc-hash-verifier",
+    "service_name": "代码仓库文档自动生成与哈希一致性校验引擎",
+    "ecosystem": "bundled",
+    "pkg": "repo-doc-hash-verifier-core",
+    "version": "4.5.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/repo-doc-hash-verifier-core@4.5.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

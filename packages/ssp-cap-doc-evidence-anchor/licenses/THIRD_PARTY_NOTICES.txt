@@ -1,0 +1,12 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-doc-evidence-anchor
+Service Name: 多格式文档纯 JS 解析与可定位证据锚点引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 2 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] doc-evidence-anchor-core@0.2.31 | SPDX: Apache-2.0 | License: licenses/deps/doc-evidence-anchor-core@0.2.31-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] evidence-store-core@0.1.24 | SPDX: Apache-2.0 | License: licenses/deps/evidence-store-core@0.1.24-LICENSE | Status: GREEN_PERMISSIVE

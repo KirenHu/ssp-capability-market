@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-cn-statutory-payroll-calc",
+  "service_name": "中国 12 城法定社保公积金与个税算薪核对引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "HR_RECRUIT_PAYROLL_OA",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "租户企业薪资配置与自定义城市参数采用写时复制方式严格存放在单租户 --data <dir> 内，不写入只读程序目录，拦截路径穿越与工资条 CSV 公式注入。"
+  },
+  "capability": {
+    "product_summary": "离线计算中国 12 城法定五险一金（支持分项基数上下限夹紧与行业工伤费率）与 7 级累计预扣法个人所得税，支持安全绩效表达式求值、任意企业算薪表头智能映射、算薪一致性校验与防注入工资条 CSV 导出。",
+    "usable_boundaries": "内置北京、上海、深圳、广州、杭州、成都、天津、西安等 8 城 2026 年度通告参考基数与费率；武汉、南京、苏州、重庆 4 城 2026 基数待地方发文暂沿用 2025 参考值，生产算薪前可通过 manage_payroll_profile(refresh_statutory) 按属地最新公告更新。",
+    "known_limitations": [
+      "武汉、南京、苏州、重庆 4 城内置基数为 2025 参考占位值，正式发薪前需按当年地方人社/公积金公告更新。",
+      "未涵盖年终奖单独计税与股权激励专项计税规则，仅覆盖月度综合所得累计预扣法。"
+    ],
+    "upstream_fixes_applied": [
+      "修复原版致命财务缺陷：calcSocial 将公积金计入 emp_total/per_total 后，computePayroll 与 validatePayroll 又二次加减 housing_fund 导致员工公积金被双重扣除、企业公积金被双重计入人力成本；现已拆分为清晰的 insurance_*、fund_* 与 combined_* 字段并确保公积金仅扣/计一次。",
+      "修复原版 safeEval 在除零（/0）、取模零（%0）、一元负号及未闭合括号下静默产生 Infinity/NaN 的缺陷，并显式拦截函数调用与非法符号。",
+      "修复原版 calcSocial 将负薪资/负基数静默夹紧抬升至社保下限的缺陷，改为严格报错拒绝。",
+      "修复原版 emitPayslip 缺少 RFC 4180 CSV 转义与表格公式注入（=/+/@/非数值-）中和防护的缺陷，并将 profile/statutory 写入严格绑定至 --data 沙箱目录。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "manage_payroll_profile",
+      "description": "读取或保存租户企业薪资配置（严格写入 --data）、执行任意企业算薪表头规范化映射，或刷新租户城市法定参数。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "action": { "type": "string", "enum": ["load_profile", "save_profile", "import_table", "refresh_statutory"], "default": "load_profile" },
+          "profile_path": { "type": "string", "description": "相对 --data 的配置文件路径（默认 company_profile.json）" },
+          "profile": { "type": "object" },
+          "rows": { "type": "array" },
+          "hint_map": { "type": "object" },
+          "city": { "type": "string" },
+          "city_config": { "type": "object" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": { "ok": { "type": "boolean" }, "data": { "type": "object" } }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": true, "accepted_formats": ["json"], "produced_formats": ["json"] }
+    },
+    {
+      "name": "calc_social_insurance",
+      "description": "按 12 城法定费率与基数上下限计算五险一金单位/个人分项金额，分别返回社保小计、公积金金额与五险一金合计。",
+      "input_schema": {
+        "type": "object",
+        "required": ["city", "base"],
+        "properties": {
+          "city": { "type": "string" },
+          "base": { "type": "number", "minimum": 0 },
+          "fund_base": { "type": "number", "minimum": 0 },
+          "injury_rate": { "type": "number", "minimum": 0, "maximum": 0.1, "default": 0.004 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["city", "social_base", "fund_base", "insurance", "housing_fund", "insurance_per_total", "insurance_emp_total", "combined_per_total", "combined_emp_total"],
+        "properties": {
+          "city": { "type": "string" },
+          "social_base": { "type": "number" },
+          "fund_base": { "type": "number" },
+          "insurance": { "type": "array" },
+          "housing_fund": { "type": "object" },
+          "insurance_per_total": { "type": "number" },
+          "insurance_emp_total": { "type": "number" },
+          "combined_per_total": { "type": "number" },
+          "combined_emp_total": { "type": "number" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": false, "accepted_formats": ["json"], "produced_formats": ["json"] }
+    },
+    {
+      "name": "calc_cumulative_iit",
+      "description": "按中国 7 级超额累进累计预扣法计算累计应纳税所得额、适用税率、速算扣除数与本期应预扣个税。",
+      "input_schema": {
+        "type": "object",
+        "required": ["cum_income", "cum_social_per", "cum_fund_per", "cum_special", "months", "already_withheld"],
+        "properties": {
+          "cum_income": { "type": "number", "minimum": 0 },
+          "cum_social_per": { "type": "number", "minimum": 0 },
+          "cum_fund_per": { "type": "number", "minimum": 0 },
+          "cum_special": { "type": "number", "minimum": 0 },
+          "months": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "already_withheld": { "type": "number", "minimum": 0 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["cum_taxable", "rate", "quick", "cum_tax", "this_tax"],
+        "properties": {
+          "cum_taxable": { "type": "number" },
+          "rate": { "type": "number" },
+          "quick": { "type": "number" },
+          "cum_tax": { "type": "number" },
+          "this_tax": { "type": "number" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": false, "accepted_formats": ["json"], "produced_formats": ["json"] }
+    },
+    {
+      "name": "compute_employee_payroll",
+      "description": "执行月度端到端算薪编排（薪资拆分 + 安全绩效公式 -> 应发 -> 五险一金 -> 累计预扣个税 -> 实发 -> 公司总人力成本 + 一致性核验与可选防注入工资条 CSV 导出）。",
+      "input_schema": {
+        "type": "object",
+        "required": ["city", "contract_salary"],
+        "properties": {
+          "city": { "type": "string" },
+          "contract_salary": { "type": "number", "minimum": 0 },
+          "employee_name": { "type": "string" },
+          "perf_formula": { "type": "string" },
+          "perf_vars": { "type": "object" },
+          "additions": { "type": "number", "default": 0 },
+          "deductions": { "type": "number", "default": 0 },
+          "social_base": { "type": "number" },
+          "fund_base": { "type": "number" },
+          "months": { "type": "integer", "minimum": 1, "maximum": 12, "default": 1 },
+          "cum_income": { "type": "number", "default": 0 },
+          "cum_social_per": { "type": "number", "default": 0 },
+          "cum_fund_per": { "type": "number", "default": 0 },
+          "cum_special": { "type": "number", "default": 0 },
+          "already_withheld": { "type": "number", "default": 0 },
+          "special_additional": { "type": "object" },
+          "out_payslip_path": { "type": "string", "description": "可选：相对 --data 输出工资条 CSV 路径" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["gross", "social", "iit", "net", "company_cost", "validation"],
+        "properties": {
+          "gross": { "type": "number" },
+          "social": { "type": "object" },
+          "iit": { "type": "object" },
+          "net": { "type": "number" },
+          "company_cost": { "type": "object" },
+          "ytd": { "type": "object" },
+          "validation": { "type": "object" },
+          "payslip": { "type": "object" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": true, "accepted_formats": ["json"], "produced_formats": ["json", "csv"] }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

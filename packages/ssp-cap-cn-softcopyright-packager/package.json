@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-cn-softcopyright-packager",
+  "version": "1.0.0",
+  "description": "软著登记鉴别材料自动排页打包引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cn-softcopyright-packager": "./bin/cli.mjs",
+    "ssp-cn-softcopyright-packager-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

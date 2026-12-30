@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-treesitter-complexity-delta",
+  "version": "1.0.0",
+  "description": "基于离线 Tree-sitter WASM 语法树的多语言函数圈复杂度、认知复杂度、最大嵌套深度、直接/互递归识别与代码演进增量分析引擎，支持 TypeScript、TSX、Python 与 Go。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-treesitter-complexity-delta": "./bin/cli.mjs",
+    "ssp-treesitter-complexity-delta-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

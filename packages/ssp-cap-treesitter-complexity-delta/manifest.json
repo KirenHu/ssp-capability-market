@@ -1,0 +1,196 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-treesitter-complexity-delta",
+  "service_name": "Tree-sitter WASM 多语言函数圈复杂度与演进增量分析引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.3.0-rc.2",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "CODE_AST_LINT_QUALITY",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态静态 AST 分析服务，所有文件或目录读取均严格限定在 --data 沙箱目录内，零磁盘写入，自动拦截路径穿越与符号链接逃逸，并对非信任代码路径进行文本安全检查。"
+  },
+  "capability": {
+    "product_summary": "基于离线 Tree-sitter WASM 语法树的多语言函数圈复杂度、认知复杂度、最大嵌套深度、直接/互递归识别与代码演进增量分析引擎，支持 TypeScript、TSX、Python 与 Go。",
+    "usable_boundaries": "适用于 TypeScript（.ts/.mts/.cts）、TSX（.tsx）、Python（.py）与 Go（.go）源码文件的单版复杂度评估与前后快照增量比对；不支持 Java、Rust、C/C++ 等未内置语法树的文件类型。",
+    "known_limitations": [
+      "内置 Tree-sitter WASM 语法仅覆盖 TypeScript、TSX、Python、Go 四种语言，其余扩展名将显式标记为 unsupported 跳过。",
+      "存在严重语法错误的源码文件将返回 status=\"not_analyzed\"（reason=\"parse_error\"）并安全释放 WASM 内存。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离全部宿主会话、RPC、UI 与存储封装，消除 55 个非必要传递依赖，仅保留 4 个纯 MIT 运行时依赖与 3 个 MIT WASM 语法包。",
+      "所有磁盘源码读取强制绑定 --data 沙箱目录并拦截相对穿越、绝对越界与逃逸符号链接。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "ast_complexity_analyze",
+      "description": "Parse TypeScript, TSX, Python, or Go source files with offline Tree-sitter WASM grammars to measure per-function cyclomatic/cognitive complexity, nesting depth, and direct/mutual recursion.",
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "File path (relative inside --data when content is omitted)"
+                },
+                "content": {
+                  "type": "string",
+                  "description": "Optional inline source text"
+                }
+              }
+            }
+          },
+          "dir_path": {
+            "type": "string",
+            "description": "Optional relative directory inside --data to scan for TypeScript, TSX, Python, and Go files"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "results"
+        ],
+        "properties": {
+          "results": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "ts",
+          "tsx",
+          "py",
+          "go"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "ast_complexity_delta",
+      "description": "Compare before/after snapshots of TypeScript, TSX, Python, or Go files using syntax fingerprints to compute exact scope-level complexity deltas and regressions.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "before_files",
+          "after_files"
+        ],
+        "properties": {
+          "before_files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "after_files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "properties": {
+          "files": {
+            "type": "array"
+          },
+          "summary": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "ts",
+          "tsx",
+          "py",
+          "go"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

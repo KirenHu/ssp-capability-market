@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-contract-driven-data-curation",
+    "service_name": "契约驱动多表数据治理、不可变溯源与裁决引擎",
+    "ecosystem": "bundled",
+    "pkg": "contract-driven-data-curation-core",
+    "version": "0.29.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/contract-driven-data-curation-core@0.29.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

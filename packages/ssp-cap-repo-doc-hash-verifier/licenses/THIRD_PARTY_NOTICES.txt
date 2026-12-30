@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-repo-doc-hash-verifier
+Service Name: 代码仓库文档自动生成与哈希一致性校验引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] repo-doc-hash-verifier-core@4.5.2 | SPDX: MIT | License: licenses/deps/repo-doc-hash-verifier-core@4.5.2-LICENSE | Status: GREEN_PERMISSIVE

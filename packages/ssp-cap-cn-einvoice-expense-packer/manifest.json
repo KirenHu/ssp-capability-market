@@ -1,0 +1,256 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-cn-einvoice-expense-packer",
+  "service_name": "中文数电票（OFD/XML/PDF）解析查重、水单匹配与 A4 拼版报销引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "TAX_EINVOICE_RECONCILIATION",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态计算服务，所有输入发票目录、水单 CSV 及输出报销明细 CSV / A4 拼版 PDF 严格限定在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。"
+  },
+  "capability": {
+    "product_summary": "离线解析中国数电票与电子发票（OFD/XML/文本层 PDF）及微信/支付宝/银行导出 CSV 支付水单，基于 BigInt 整型分精度完成发票去重、价税倒挂/红字票/连号/周末餐饮风控审计与水单金额日期匹配，一键输出 UTF-8 BOM 报销明细 CSV 与可打印 A4 多拼版 PDF。",
+    "usable_boundaries": "适用于带标准 XML 结构的 OFD/XML 数电票、含文本层的电子发票 PDF 及标准 CSV 流水账单；纯扫描图像型 PDF（无内嵌文本层）和加密 PDF 需先经上游 OCR/解密预处理，本引擎会按单文件隔离告警而不会中断整批解析。",
+    "known_limitations": [
+      "纯扫描图像型 PDF 发票（无内嵌文本层/XML 附件）无法离线提取字段，需由平台先经 OCR 能力识别后补充。",
+      "极端非标自定义 XML 命名空间或加密 PDF 将显式隔离记录至 warnings 而不静默吞错。",
+      "A4 拼版 PDF 使用内置标准 Helvetica 字体渲染英文/数字汇总卡与哈希指纹，中文原件预览需搭配原始 OFD/PDF 文件归档。"
+    ],
+    "upstream_fixes_applied": [
+      "修复原版 XML 标签解析漏匹配国税数电票标准连字符标签 <TotalTax-includedAmount> 导致误取不含税 <TotalAmount> 的缺陷，并新增价税倒挂（TAX_FIELDS_SWAPPED）与价税勾稽超差（TAX_ARITHMETIC_MISMATCH）审计规则。",
+      "修复原版 CSV 水单金额列仅匹配首个含“金额/amount”列导致在“不含税金额,税额,含税金额”乱序表头下误读不含税金额的缺陷。",
+      "新增可配置的金额容差参数 amount_tolerance_fen（默认 0 分精确匹配，可选 1 分即 0.01 元舍入容差），并保持 BigInt 半入舍入（0.005 元进 0.01 元）零浮点误差。",
+      "新增 20 位全电发票号码跨缺失发票代码场景的统一查重与毛额/重复剔除额/净额对账输出。",
+      "清除原版 PDF 页眉与报错文案中的外部宿主标识残留，补齐空字节/畸形 XML 严格校验、符号链接沙箱逃逸拦截与非信任文本提示注入检测。",
+      "修复原版水单日期匹配 dayDiff 对空/非法日期返回 0 天导致无日期发票误匹配水单的缺陷（改为返回 Infinity 拒绝误匹配），并在报销明细 CSV 导出中对 =/+/@/非数值- 公式前缀执行防注入中和。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "expense_scan_folder",
+      "description": "离线递归扫描租户沙箱目录内的 OFD/XML/PDF 电子发票与微信/支付宝/银行 CSV 支付水单，按文件魔数识别并隔离损坏文件，输出结构化发票、水单、告警与提示注入检测标记。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["folder_path"],
+        "properties": {
+          "folder_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的发票与水单目录路径（如 '.' 或 'batch_01'）"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "folder": { "type": "string" },
+          "invoice_count": { "type": "integer" },
+          "slip_count": { "type": "integer" },
+          "warning_count": { "type": "integer" },
+          "invoices": { "type": "array" },
+          "slips": { "type": "array" },
+          "warnings": { "type": "array" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["ofd", "xml", "pdf", "csv"],
+        "produced_formats": ["json"]
+      }
+    },
+    {
+      "name": "expense_dedup_invoices",
+      "description": "扫描沙箱目录并对发票执行重复查重（含 20 位全电票号归一化）、BigInt 分精度净额汇总以及价税倒挂、价税勾稽偏差、红字冲销票、连号票、周末餐饮风控审计。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["folder_path"],
+        "properties": {
+          "folder_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的发票目录路径"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "unique_count": { "type": "integer" },
+          "duplicate_count": { "type": "integer" },
+          "gross_scanned_total_fen": { "type": "string" },
+          "duplicate_excluded_total_fen": { "type": "string" },
+          "net_total_fen": { "type": "string" },
+          "net_total_cny": { "type": "string" },
+          "risk_flag_count": { "type": "integer" },
+          "risk_flags": { "type": "array" },
+          "duplicate_files": { "type": "array" },
+          "unique_invoices": { "type": "array" },
+          "warnings": { "type": "array" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["ofd", "xml", "pdf"],
+        "produced_formats": ["json"]
+      }
+    },
+    {
+      "name": "expense_match_slips",
+      "description": "将去重后的发票与支付水单按 BigInt 分精度金额及日期窗口进行自动勾稽匹配，支持自定义日期窗口与分精度舍入容差（如 0 分精确或 1 分=0.01 元容差）。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["folder_path"],
+        "properties": {
+          "folder_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的发票与水单目录路径"
+          },
+          "max_date_diff_days": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 3,
+            "description": "开票日期与付款日期允许的最大天数差（默认 3 天）"
+          },
+          "amount_tolerance_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "金额允许的绝对容差（单位：分，默认 0 表示精确匹配，设为 1 表示 0.01 元容差）"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "matched_count": { "type": "integer" },
+          "unmatched_invoice_count": { "type": "integer" },
+          "unmatched_slip_count": { "type": "integer" },
+          "matched": { "type": "array" },
+          "unmatched_invoices": { "type": "array" },
+          "unmatched_slips": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["ofd", "xml", "pdf", "csv"],
+        "produced_formats": ["json"]
+      }
+    },
+    {
+      "name": "expense_fill_sheet",
+      "description": "导出带 UTF-8 BOM 的 Excel 兼容报销明细汇总 CSV 文件，采用原子写入并确保 BigInt 分精度合计准确无误。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["folder_path", "output_path"],
+        "properties": {
+          "folder_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的发票目录路径"
+          },
+          "output_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的输出 CSV 文件路径"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "output_path": { "type": "string" },
+          "row_count": { "type": "integer" },
+          "net_total_fen": { "type": "string" },
+          "net_total_cny": { "type": "string" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["ofd", "xml", "pdf"],
+        "produced_formats": ["csv"]
+      }
+    },
+    {
+      "name": "expense_merge_a4_pdf",
+      "description": "纯离线原子生成可打印 A4 多拼版（2-up-portrait / 2-up-landscape / 4-up）报销贴票汇总 PDF 1.4 文件。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["folder_path", "output_path"],
+        "properties": {
+          "folder_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的发票目录路径"
+          },
+          "output_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的输出 PDF 文件路径"
+          },
+          "layout": {
+            "type": "string",
+            "enum": ["2-up-portrait", "2-up-landscape", "4-up"],
+            "default": "2-up-portrait",
+            "description": "A4 拼版模式"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "output_path": { "type": "string" },
+          "layout": { "type": "string" },
+          "page_count": { "type": "integer" },
+          "size_bytes": { "type": "integer" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["ofd", "xml", "pdf"],
+        "produced_formats": ["pdf"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-eda-schematic-pcb",
+  "version": "1.0.0",
+  "description": "Offline pure-JS electronic schematic design, ERC, 4-value digital logic simulation, BOM/EDIF export, and dual-layer PCB routing & DRC engine.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22.0.0" },
+  "bin": {
+    "ssp-eda-schematic-pcb": "./bin/cli.mjs",
+    "ssp-eda-schematic-pcb-mcp": "./bin/mcp.mjs"
+  }
+}

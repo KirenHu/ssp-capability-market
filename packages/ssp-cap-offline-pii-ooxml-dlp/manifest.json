@@ -1,0 +1,181 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-offline-pii-ooxml-dlp",
+  "service_name": "企业离线 PII 隐私脱敏与 Office（DOCX/XLSX/PPTX）DLP 防泄露引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.3.4",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "SECURITY_SAST_SBOM_CRYPTO",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态计算服务，所有待扫描文档、哈希基线、脱敏产物与受控明文恢复文件（<dataDir>/restore，权限 0700/0600 并通过 lstat 拒绝符号链接）严格限定在单租户 --data <dir> 沙箱目录内，绝不写入 os.tmpdir()，审计报告绝不回显原始明文密钥或敏感号段。"
+  },
+  "capability": {
+    "product_summary": "零外部依赖纯 Node.js 离线扫描文本与 Office OOXML（DOCX/XLSX/PPTX）文件，精准校验中国居民身份证号（GB 11643 Mod 11-2 与合法日期）、银行卡（Luhn）、统一社会信用代码（Mod 31）、手机号、锚定高熵凭据、国家秘密标识（DLP-001 不可豁免硬阻断）及 OOXML XXE/修订痕迹/隐藏表/演讲备注，并支持确定性可逆脱敏、AES-256-GCM 加密保险箱及脱敏后二次防残留核验。",
+    "usable_boundaries": "适用于纯文本（txt/md/csv/json）与标准 OOXML 容器（docx/xlsx/pptx）的本地离线涉敏初筛与确定性脱敏；仅作涉敏自检与脱敏初筛辅助，非涉密合规或脱密工具。",
+    "known_limitations": [
+      "纯文本模式基于确定性规则与校验算法，不包含机器学习 NER 通用中文人名/地址识别模型（中文姓名仅在明确身份标签共现语境触发以降低误报）。",
+      "PDF 仅支持对未压缩明文流做初筛，扫描图像型 PDF 或压缩字体层需先由上游文档解析或 OCR 能力提取文本后再扫描。",
+      "内建有界 ZIP 解压上限（单条目 4 MB、总解压 16 MB、单文件 20 MB），超出上限或畸形 ZIP 容器将显式报错中止以防御压缩炸弹。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离原版宿主适配层（index.mjs、lib/domain.mjs、lib/gate.mjs 与原 CLI 入口），移除全部外部宿主与 schema 依赖，实现零外部运行时依赖纯 Node 22 ESM 运行。",
+      "全面清除常量、审计基线、保险箱默认 AAD、报错前缀与交付目录中的历史宿主标识残留，并将 restore 交付目录从 os.tmpdir() 强制收口至单租户 <dataDir>/restore（保留 0700/0600 权限及 lstat 符号链接硬拦截）。",
+      "在扫描与脱敏工具入口接入单租户沙箱路径/符号链接逃逸校验与目录递归安全扫描，确保提示注入告警摘录同样经脱敏净化而不回显任何敏感明文。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "scan_pii_and_secrets",
+      "description": "离线扫描内联文本或沙箱内文件/目录（txt/md/csv/json/docx/xlsx/pptx），检测中国居民身份证号（Mod 11-2）、银行卡（Luhn）、统一社会信用代码（Mod 31）、手机号、锚定高熵密钥、国家秘密标识（DLP-001）与 OOXML XXE/旁路泄露面，绝不回显原始明文。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "待扫描的内联文本（与 file_path 二选一）"
+          },
+          "file_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的待扫描文件或目录路径（支持 txt/md/csv/json/docx/xlsx/pptx）"
+          },
+          "baseline_path": {
+            "type": "string",
+            "description": "可选相对 --data 的纯哈希基线 JSON 路径（仅豁免非 DLP-001 命中）"
+          },
+          "write_baseline_path": {
+            "type": "string",
+            "description": "可选相对 --data 的输出路径，将本次非 DLP-001 命中指纹写入纯哈希基线 JSON"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["blocked", "entity_count", "by_type", "findings"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "blocked": { "type": "boolean" },
+          "entity_count": { "type": "integer" },
+          "by_type": { "type": "object" },
+          "findings": { "type": "array" },
+          "state_secret_detected": { "type": "boolean" },
+          "files_scanned": { "type": "integer" },
+          "baseline_written": { "type": "string" },
+          "prompt_injection_flags": { "type": "array" },
+          "disclaimer": { "type": "string" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["txt", "md", "csv", "json", "docx", "xlsx", "pptx"],
+        "produced_formats": ["json"]
+      }
+    },
+    {
+      "name": "mask_and_verify_text",
+      "description": "对文本或沙箱文件执行确定性占位符脱敏（支持可选 AES-256-GCM 256 位加密保险箱）、受控还原（可选落盘至 <dataDir>/restore 0600 文件）或脱敏后二次防残留核验。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["mask", "unmask", "verify_post_mask"],
+            "description": "执行动作：mask 脱敏、unmask 还原、verify_post_mask 脱敏后防残留核验"
+          },
+          "text": {
+            "type": "string",
+            "description": "待处理的内联文本（与 file_path 二选一）"
+          },
+          "file_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的待处理文本文件路径"
+          },
+          "out_path": {
+            "type": "string",
+            "description": "可选相对 --data 的输出文件路径"
+          },
+          "deliver_session_id": {
+            "type": "string",
+            "description": "unmask 动作下可选会话标识：将还原明文受控写入 <dataDir>/restore/restore-<hash>.txt（0600 权限且拒绝符号链接），不回显明文"
+          },
+          "vault_key_hex": {
+            "type": "string",
+            "description": "可选 64 位十六进制 256-bit 密钥，用于 AES-256-GCM 保险箱加解密"
+          },
+          "vault_payload": {
+            "type": "object",
+            "description": "unmask 动作所需的加密保险箱对象（alg=aes-256-gcm）或映射对象（{ mapping }）"
+          },
+          "entities": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "mask 动作可选启用的实体类型列表（默认 phone/email/id-card/bank-card/key/ip）"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "masked_text": { "type": "string" },
+          "restored_text": { "type": "string" },
+          "out_path": { "type": "string" },
+          "restored_path": { "type": "string" },
+          "restored_bytes": { "type": "integer" },
+          "replacements": { "type": "integer" },
+          "distribution": { "type": "object" },
+          "post_mask_clean": { "type": "boolean" },
+          "residual_count": { "type": "integer" },
+          "residual_rule_ids": { "type": "array" },
+          "vault_payload": { "type": "object" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["txt", "md", "csv", "json"],
+        "produced_formats": ["json", "txt"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

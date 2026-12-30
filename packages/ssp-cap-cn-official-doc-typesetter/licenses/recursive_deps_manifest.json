@@ -1,0 +1,46 @@
+[
+  {
+    "service_id": "ssp-cap-cn-official-doc-typesetter",
+    "service_name": "国标公文（GB/T 9704）自动排版引擎",
+    "ecosystem": "bundled",
+    "pkg": "cn-official-doc-typesetter-core",
+    "version": "0.3.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/cn-official-doc-typesetter-core@0.3.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-cn-official-doc-typesetter",
+    "service_name": "国标公文（GB/T 9704）自动排版引擎",
+    "ecosystem": "PyPI",
+    "pkg": "python-docx",
+    "version": "1.2.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/python-docx@1.2.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-cn-official-doc-typesetter",
+    "service_name": "国标公文（GB/T 9704）自动排版引擎",
+    "ecosystem": "PyPI",
+    "pkg": "typing_extensions",
+    "version": "4.16.0",
+    "spdx": "PSF-2.0",
+    "license_rel_path": "licenses/deps/typing_extensions@4.16.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-cn-official-doc-typesetter",
+    "service_name": "国标公文（GB/T 9704）自动排版引擎",
+    "ecosystem": "PyPI",
+    "pkg": "lxml",
+    "version": "6.2.1",
+    "spdx": "BSD-3-Clause",
+    "license_rel_path": "licenses/deps/lxml@6.2.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

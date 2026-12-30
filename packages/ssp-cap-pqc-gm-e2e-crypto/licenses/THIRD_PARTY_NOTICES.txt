@@ -1,0 +1,17 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-pqc-gm-e2e-crypto
+Service Name: 后量子（ML-KEM/ML-DSA）与国密（SM2/SM3/SM4）混合端到端加密协议库
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 7 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] pqc-gm-e2e-crypto-core@0.4.0 | SPDX: Apache-2.0 | License: licenses/deps/pqc-gm-e2e-crypto-core@0.4.0-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] argon2-cffi@25.1.0 | SPDX: MIT | License: licenses/deps/argon2-cffi@25.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] pycparser@3.12 | SPDX: BSD-3-Clause | License: licenses/deps/pycparser@3.12-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] typing_extensions@4.16.0 | SPDX: PSF-2.0 | License: licenses/deps/typing_extensions@4.16.0-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] argon2-cffi-bindings@26.2.0 | SPDX: MIT | License: licenses/deps/argon2-cffi-bindings@26.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] cffi@2.1.1 | SPDX: MIT-0 | License: licenses/deps/cffi@2.1.1-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] cryptography@51.0.1 | SPDX: Apache-2.0 | License: licenses/deps/cryptography@51.0.1-LICENSE | Status: GREEN_PERMISSIVE

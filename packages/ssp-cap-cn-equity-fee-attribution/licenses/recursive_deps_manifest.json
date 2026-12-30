@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-cn-equity-fee-attribution",
+    "service_name": "A 股交割单佣金/印花税/过户费逐笔归因对账引擎",
+    "ecosystem": "bundled",
+    "pkg": "cn-equity-fee-attribution-core",
+    "version": "0.1.5",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/cn-equity-fee-attribution-core@0.1.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

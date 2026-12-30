@@ -1,0 +1,310 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-cn-fixedincome-cb-analytics",
+  "service_name": "债券与可转债 YTM/久期/条款触发定价分析引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "FINANCE_ACCOUNTING_AUDIT",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态确定性计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Default to read-only bundled `data/cb_seed.json`; if caller supplies `seed_path`, resolve strictly inside --data via sandbox.resolveInDataDir."
+  },
+  "capability": {
+    "product_summary": "债券与可转债 YTM/久期/条款触发定价分析引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 cb_analytics、cb_lookup_and_screen、bond_ytm_and_risk_metrics 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATELESS，运行栈：node_only）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "`Math.max(1, Math.round(years))` rounds fractional remaining years to whole integers (distorting sub-year YTM/duration); `data/cb_seed.json` is static reference terms only — real-time prices & adjusted conversion prices must be passed explicitly."
+    ],
+    "upstream_fixes_applied": [
+      "Strip `_selftest.py` (Windows dev test script containing forbidden hardcoded path `C:\\Users\\helib\\.local-dev\\...`) and `host-plugin.patch.yml` -> 100% zero-dependency `node_only`!",
+      "Refactor `fixedincome-mcp-server.mjs` into an importable pure core module (removing the top-level stdin loop and forbidden `serverInfo.name = 'upstream-module'` at L369 & L1 comment) consumed by SSP's standard `bin/cli.mjs` & `bin/mcp.mjs`.",
+      "FIX 4 CONFIRMED REAL UPSTREAM FINANCIAL BUGS in `fixedincome-mcp-server.mjs`: (1) `bondMetrics`/`riskMetrics` (L54-67, L215-229) MUST reject `price <= 0` or `y <= -1` (currently divides by 0 -> `Infinity`/`NaN`); (2) `solveYTM` (L34-51) MUST verify residual convergence `Math.abs(f) < 1e-5` and fall back to bisection or throw explicit non-convergence error instead of silently returning `-99.99%`; (3) `cbAnalytics` (L136) MUST guard `conversion_value > 0` (using unrounded `cv` for premium calculation) to avoid penny-stock division-by-zero; (4) `buildCashflows` (L20-31) MUST reject empty/non-numeric `couponRates` and warn/handle sub-year maturities cleanly.",
+      "Allow optional custom `seed_path` resolved strictly inside --data (defaulting to bundled read-only `data/cb_seed.json`).",
+      "[CRITICAL] fixedincome-mcp-server.mjs:L34-67, L136, L215-229: CONFIRMED REAL UPSTREAM FINANCIAL BUGS: (1) `bondMetrics`/`riskMetrics` never checks `price > 0` or `y > -1`, producing `Infinity`/`NaN`; (2) `solveYTM` clamps `y <= -0.9999` and exits without residual check, silently emitting `-99.99%` on non-convergent Newton steps; (3) `cbAnalytics` divides by `r2`-rounded `conversion_value` (div-by-zero when `< 0.005`).",
+      "[HIGH] _selftest.py:L5 & fixedincome-mcp-server.mjs:L369: `_selftest.py` hardcodes a Windows `.local-dev` path and L369 hardcodes `upstream-module` (both forbidden tokens!). Strip `_selftest.py` and replace MCP layer with SSP standard harness."
+    ]
+  },
+  "tools": [
+    {
+      "name": "cb_analytics",
+      "description": "Compute convertible bond conversion ratio, conversion value, conversion premium rate, double-low index, pure-bond floor value, YTM, and downward-revision/call/put clause trigger flags.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "stock_price": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "conversion_price": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "bond_price": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "par": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 100
+          },
+          "coupon_rates": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "years_to_maturity": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "maturity_redemption": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "bond_yield": {
+            "type": "number",
+            "exclusiveMinimum": -1,
+            "default": 0.03
+          },
+          "seed_path": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "conversion_ratio",
+          "conversion_value",
+          "clause_flags"
+        ],
+        "properties": {
+          "conversion_ratio": {
+            "type": "number"
+          },
+          "conversion_value": {
+            "type": "number"
+          },
+          "conversion_premium_rate": {
+            "type": "number"
+          },
+          "double_low": {
+            "type": "number"
+          },
+          "pure_bond_value": {
+            "type": "number"
+          },
+          "ytm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "clause_flags": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "cb_lookup_and_screen",
+      "description": "Look up a convertible bond by code/name or screen reference seed convertible bonds by max conversion premium, max price, min YTM, and downward-revision trigger status.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "lookup",
+              "screen"
+            ]
+          },
+          "query": {
+            "type": "string"
+          },
+          "max_premium_rate": {
+            "type": "number"
+          },
+          "max_bond_price": {
+            "type": "number"
+          },
+          "min_ytm": {
+            "type": "number"
+          },
+          "only_below_downward": {
+            "type": "boolean",
+            "default": false
+          },
+          "seed_path": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "found": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "bond_ytm_and_risk_metrics",
+      "description": "Build annual bond cashflow schedules, solve Yield-to-Maturity (YTM), and calculate Macaulay duration, modified duration, DV01, and convexity.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "ytm",
+              "metrics",
+              "cashflow"
+            ]
+          },
+          "price": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "ytm": {
+            "type": "number",
+            "exclusiveMinimum": -100
+          },
+          "par": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 100
+          },
+          "coupon_rates": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "years": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "redemption": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "cashflows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ytm": {
+            "type": "number"
+          },
+          "macaulay": {
+            "type": "number"
+          },
+          "modified": {
+            "type": "number"
+          },
+          "dv01": {
+            "type": "number"
+          },
+          "convexity": {
+            "type": "number"
+          },
+          "cashflows": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

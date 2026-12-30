@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-contract-driven-data-curation",
+  "version": "1.0.0",
+  "description": "契约驱动多表数据治理、不可变溯源与裁决引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-contract-driven-data-curation": "./bin/cli.mjs",
+    "ssp-contract-driven-data-curation-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

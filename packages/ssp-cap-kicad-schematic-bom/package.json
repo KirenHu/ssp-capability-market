@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-kicad-schematic-bom",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KiCad 原理图（.kicad_sch）解析、ERC 校验、SVG 渲染与 BOM 导出引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-kicad-schematic-bom": "./bin/cli.mjs",
+    "ssp-cap-kicad-schematic-bom-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

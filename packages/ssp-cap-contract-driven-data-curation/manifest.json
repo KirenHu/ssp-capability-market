@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-contract-driven-data-curation",
+  "service_name": "契约驱动多表数据治理、不可变溯源与裁决引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.29.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "DATA_ETL_PARQUET_CSV_JSON",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "本地状态持久化计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Pass `{ cwd: dataDir, stateDir: '.curation' }` to `openProject` and resolve every source/submission/export path strictly inside --data via sandbox.resolveInDataDir."
+  },
+  "capability": {
+    "product_summary": "契约驱动多表数据治理、不可变溯源与裁决引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 curation_init_and_pin、curation_submit_compare_apply、curation_verify_query_export 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATEFUL_LOCAL_STORE，运行栈：node_only）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "本引擎严格以离线确定性方式运行，不主动访问外部互联网或调用宿主 GUI/Office 组件。"
+    ],
+    "upstream_fixes_applied": [
+      "Strip host plugin glue (`lib/index.js`, `lib/client.js`, `lib/commands.js`, `lib/progress.js`, `lib/skills.js`, `lib/tools.js`) AND strip the optional Chez-WASM Scheme v2 subsystem (`lib/rules/scheme/v2/`, `lib/rules/scheme/tenant/`, `lib/rules/index.js`, `assets/chez-wasm/`, `native/`, `LICENSES/`, `NOTICE`) because `scheme-c.wasm` bakes `_host_symbol`/`_host_symbol` C ABI symbols and `'upstream-module/v2'` strings while core curation (`lib/project.js`, `lib/core.js`, plus pure-JS Scheme v1 rules `lib/rules/scheme/{compile,lower,module,reader,stdlib}.js`) has ZERO dependency on `scheme/v2`!",
+      "Patch the 4 remaining forbidden-token literals inside kept core files: `lib/db.js:L284` ('upstream-module' -> 'data-curation'), `lib/pack.js:L24` (`PACK_FORMAT = 'data-curation-pack/1'`), `lib/store.js:L58` (`-- data-curation workspace schema`), and `lib/rules/scheme/stdlib.scm:L1` (`; data-curation Scheme flat-contract library.`).",
+      "Guard `lib/strategies.js:L58` (`spawnSync`) and `lib/exporters.js:L145` (`spawnSync`) so custom external shell/binary strategy or exporter registrations are disabled in offline SSP mode (only built-in pure-JS compare/select strategies and built-in `csv`/`jsonl`/`markdown`/`sqlite` exporters are permitted).",
+      "Ensure `bin/cli.mjs` and `bin/mcp.mjs` run with Node `--experimental-sqlite` when on Node 22 (flag-free on Node >=23.4) and bind `openProject({ cwd: dataDir, stateDir: '.curation' })` strictly to `--data`.",
+      "[HIGH] lib/rules/scheme/v2/pin-lib.js:L12-14, L272 & assets/chez-wasm/10.4.1-c/scheme-c.wasm: The optional Chez-WASM Scheme v2 engine exports binary symbols `_host_symbol`/`_host_symbol` and enforces schema `'upstream-module/v2'`, which would trip forbidden-token leak checks and adds ChezScheme/Emscripten/UIUC/lz4 binary notices. Core curation (`lib/core.js` + pure-JS Scheme v1 rules) does NOT import `scheme/v2/` — strip `scheme/v2/`, `scheme/tenant/`, and `assets/chez-wasm/` cleanly.",
+      "[HIGH] lib/strategies.js:L58 & lib/exporters.js:L145: Allows arbitrary `spawnSync(spec.command, spec.args)` for user-registered custom strategies/exporters; packager must disable external command execution and keep only built-in deterministic strategies and csv/jsonl/markdown/sqlite exporters.",
+      "[MEDIUM] lib/db.js:L7, L284 & lib/pack.js:L24 & lib/store.js:L58 & lib/rules/scheme/stdlib.scm:L1: Uses Node built-in `node:sqlite` (requires `--experimental-sqlite` flag on Node 22; flag-free on Node >=23.4) and has 4 hardcoded `upstream-module` literals that must be scrubbed."
+    ]
+  },
+  "tools": [
+    {
+      "name": "curation_init_and_pin",
+      "description": "Initialize a contract-driven data curation project workspace (.curation/project.sqlite), record immutable SHA-256 baselines of read-only source files, and pin a validated schema/rule contract.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "init",
+              "pin",
+              "status"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Relative read-only source file paths inside --data"
+          },
+          "contract": {
+            "type": "object",
+            "description": "Table schema, key, fields, and adjudication rules contract"
+          },
+          "project_dir": {
+            "type": "string",
+            "default": "."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "manifest": {
+            "type": "object"
+          },
+          "pin": {
+            "type": "object"
+          },
+          "status": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "csv",
+          "json",
+          "jsonl",
+          "scm"
+        ],
+        "produced_formats": [
+          "sqlite",
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "curation_submit_compare_apply",
+      "description": "Submit candidate extracted rows per channel, compare multi-channel submissions against contract rules, adjudicate conflicts, and atomically apply curated rows into workspace SQLite.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "submit",
+              "compare",
+              "apply"
+            ]
+          },
+          "project_dir": {
+            "type": "string",
+            "default": "."
+          },
+          "channel": {
+            "type": "string"
+          },
+          "batch": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "file": {
+            "type": "string"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "result": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "csv",
+          "json",
+          "jsonl"
+        ],
+        "produced_formats": [
+          "sqlite",
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "curation_verify_query_export",
+      "description": "Verify source SHA-256 baseline integrity and curated table invariants, run structured read-only queries, or export curated tables to CSV/JSONL/Markdown/SQLite/ZIP delivery pack.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "query",
+              "export",
+              "pack",
+              "restore"
+            ]
+          },
+          "project_dir": {
+            "type": "string",
+            "default": "."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "jsonl",
+              "markdown",
+              "sqlite"
+            ]
+          },
+          "out_path": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "sqlite"
+        ],
+        "produced_formats": [
+          "csv",
+          "jsonl",
+          "md",
+          "sqlite",
+          "zip",
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

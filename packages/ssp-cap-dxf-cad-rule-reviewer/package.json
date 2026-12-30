@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-dxf-cad-rule-reviewer",
+  "version": "1.0.0",
+  "description": "零依赖工程 CAD（ASCII DXF）几何实体解析与合规规则审查引擎，支持图层清单、实体统计、边界盒计算、文本注释 SHA-256 脱敏摘要以及零长度图元、重复几何体、必选/禁用图层等规则审计。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-dxf-cad-rule-reviewer": "./bin/cli.mjs",
+    "ssp-dxf-cad-rule-reviewer-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

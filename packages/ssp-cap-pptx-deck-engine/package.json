@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-pptx-deck-engine",
+  "version": "1.0.0",
+  "description": "Offline native OOXML PPTX presentation generator, HTML slide deck compiler, enterprise brand kit absorber, deck merger, and brand compliance auditor.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-pptx-deck-engine": "./bin/cli.mjs",
+    "ssp-pptx-deck-engine-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-pptx-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-pptx-test-data"
+  }
+}

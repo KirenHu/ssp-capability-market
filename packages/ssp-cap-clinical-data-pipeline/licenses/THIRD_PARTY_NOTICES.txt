@@ -1,0 +1,12 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-clinical-data-pipeline
+Service Name: 临床医疗数据脱敏标准化与质量治理流水线
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 2 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [PyPI] et_xmlfile@2.0.0 | SPDX: MIT | License: licenses/deps/et_xmlfile@2.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] openpyxl@3.1.5 | SPDX: MIT | License: licenses/deps/openpyxl@3.1.5-LICENSE | Status: GREEN_PERMISSIVE

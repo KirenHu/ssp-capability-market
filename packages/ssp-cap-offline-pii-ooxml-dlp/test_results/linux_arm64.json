@@ -1,0 +1,143 @@
+{
+  "service_id": "ssp-cap-offline-pii-ooxml-dlp",
+  "version": "1.0.0",
+  "uname_m": "aarch64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [],
+  "tested_at": "2026-12-29T11:07:59.480Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "aarch64",
+      "actual_uname_m": "aarch64",
+      "node_arch": "arm64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 33,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-offline-pii-ooxml-dlp",
+        "version": "1.0.0",
+        "arch": "arm64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "zero_external_deps",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 1
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 2,
+      "tool_names": [
+        "scan_pii_and_secrets",
+        "mask_and_verify_text"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 27,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-offline-pii-ooxml-dlp",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 2,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 39,
+      "report": {
+        "service_id": "ssp-cap-offline-pii-ooxml-dlp",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "dirty_data_cases": 4,
+        "cases": [
+          {
+            "name": "e2e_ooxml_surfaces_baseline_mask_and_controlled_restore",
+            "dirty_data": false,
+            "passed": true,
+            "duration_ms": 8
+          },
+          {
+            "name": "T1_cn_id_checksum_valid_vs_invalid_date_and_digit",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 1
+          },
+          {
+            "name": "T2_ooxml_xxe_and_state_secret_dlp001_hard_block",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 2
+          },
+          {
+            "name": "T3_aes256gcm_vault_tamper_detection",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 1
+          },
+          {
+            "name": "T4_symlink_delivery_refusal_and_path_traversal",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 0
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:arm64",
+  "platform": "linux/arm64",
+  "expected_uname_m": "aarch64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 585,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 1,
+    "leak_hits": []
+  }
+}

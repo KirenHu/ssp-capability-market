@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-api-contract-drift-auditor",
+  "service_name": "全栈前后端 API 契约漂移与跨语言接口一致性审计引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.20",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "CODE_AST_LINT_QUALITY",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "纯离线静态代码与 OpenAPI 契约审计，子进程强制绑定 HOME/YUNFAN_HOME/PACTPULSE_HOME 至单租户 --data <dir>，扫描前递归校验符号链接防逃逸并屏蔽一切出站 HTTP 请求与 Studio 服务。"
+  },
+  "capability": {
+    "product_summary": "离线扫描多语言后端路由源码（Express/Fastify/Next.js/NestJS/FastAPI/Go Gin/Java Spring）与前端 fetch/axios 调用方，执行后端实现、OpenAPI 3.x/Swagger 2.0 规范与前端调用三方确定性契约漂移审计，精准定位方法不匹配、未文档化接口与路径/字段漂移。",
+    "usable_boundaries": "仅暴露纯离线静态分析能力（scan_api_endpoints 与 check_contract_drift），不包含任意外网 HTTP 发包（防止 SSRF）及需 Pro 授权的本地录制型 Mock 服务。",
+    "known_limitations": [
+      "刻意禁用上游任意 URL 出站请求工具与 Studio/Mock 服务，确保离线 A 池零网络外发安全边界。",
+      "动态拼接路由字符串或运行时反射注册接口无法完全静态还原，建议配合显式 OpenAPI 规范使用。"
+    ],
+    "upstream_fixes_applied": [
+      "屏蔽上游 pactpulse_send_request、pactpulse_manage_mock、serve、open 与 install/uninstall 命令，消除外网 SSRF 与宿主配置篡改风险。",
+      "新增待扫描仓库递归符号链接逃逸硬拦截、OpenAPI 描述与源码注释提示注入检测，以及全部 17 个内嵌三方组件原文许可归档。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "scan_api_endpoints",
+      "description": "离线扫描沙箱内代码仓库的后端 API 路由定义（Node/TS/Python/Go/Java）及前端 fetch/axios 调用清单。",
+      "input_schema": {
+        "type": "object",
+        "required": ["repo_path"],
+        "properties": {
+          "repo_path": { "type": "string", "description": "相对 --data 的代码仓库目录路径" },
+          "path_contains": { "type": "string", "description": "可选路由路径过滤子串" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["endpoints", "callers"],
+        "properties": { "endpoints": { "type": "array" }, "callers": { "type": "array" } }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": false, "accepted_formats": ["ts", "js", "py", "go", "java"], "produced_formats": ["json"] }
+    },
+    {
+      "name": "check_contract_drift",
+      "description": "对后端路由、OpenAPI 3.x/Swagger 2.0 规范（YAML/JSON）与前端 API 调用执行三方确定性契约漂移审计。",
+      "input_schema": {
+        "type": "object",
+        "required": ["repo_path"],
+        "properties": {
+          "repo_path": { "type": "string", "description": "相对 --data 的代码仓库目录路径" },
+          "openapi_path": { "type": "string", "description": "可选：相对 --data 的 OpenAPI YAML/JSON 文件路径" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["findings"],
+        "properties": { "findings": { "type": "array" }, "summary": { "type": "object" } }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": false, "accepted_formats": ["yaml", "json", "ts", "js", "py"], "produced_formats": ["json"] }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-import-customs-doc-crosscheck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "进口关务四单一致性与 12 项申报要素校验引擎",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-import-customs-doc-crosscheck": "./bin/cli.mjs",
+    "ssp-cap-import-customs-doc-crosscheck-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

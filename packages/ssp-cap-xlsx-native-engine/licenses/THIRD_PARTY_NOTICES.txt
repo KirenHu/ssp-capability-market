@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-xlsx-native-engine
+Service Name: Excel 工作簿原生读写与公式计算引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] xlsx-native-core@1.4.1 | SPDX: MIT | License: licenses/deps/xlsx-native-core@1.4.1-LICENSE | Status: GREEN_PERMISSIVE

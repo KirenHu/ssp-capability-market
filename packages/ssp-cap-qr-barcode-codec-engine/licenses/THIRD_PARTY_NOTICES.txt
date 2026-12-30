@@ -1,0 +1,45 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-qr-barcode-codec-engine
+Service Name: 二维码与工业条码编解码引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 35 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [npm] @zxing/library@0.23.0 | SPDX: Apache-2.0 | License: licenses/deps/zxing__library@0.23.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] @zxing/text-encoding@0.9.0 | SPDX: (Unlicense OR Apache-2.0) | License: licenses/deps/zxing__text-encoding@0.9.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ansi-regex@5.0.1 | SPDX: MIT | License: licenses/deps/ansi-regex@5.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ansi-styles@4.3.0 | SPDX: MIT | License: licenses/deps/ansi-styles@4.3.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] camelcase@5.3.1 | SPDX: MIT | License: licenses/deps/camelcase@5.3.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] cliui@6.0.0 | SPDX: ISC | License: licenses/deps/cliui@6.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] color-convert@2.0.1 | SPDX: MIT | License: licenses/deps/color-convert@2.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] color-name@1.1.4 | SPDX: MIT | License: licenses/deps/color-name@1.1.4-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] decamelize@1.2.0 | SPDX: MIT | License: licenses/deps/decamelize@1.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] dijkstrajs@1.0.3 | SPDX: MIT | License: licenses/deps/dijkstrajs@1.0.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] emoji-regex@8.0.0 | SPDX: MIT | License: licenses/deps/emoji-regex@8.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] find-up@4.1.0 | SPDX: MIT | License: licenses/deps/find-up@4.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] get-caller-file@2.0.5 | SPDX: ISC | License: licenses/deps/get-caller-file@2.0.5-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] is-fullwidth-code-point@3.0.0 | SPDX: MIT | License: licenses/deps/is-fullwidth-code-point@3.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] jpeg-js@0.4.4 | SPDX: BSD-3-Clause | License: licenses/deps/jpeg-js@0.4.4-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] jsqr@1.4.0 | SPDX: Apache-2.0 | License: licenses/deps/jsqr@1.4.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] locate-path@5.0.0 | SPDX: MIT | License: licenses/deps/locate-path@5.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] p-limit@2.3.0 | SPDX: MIT | License: licenses/deps/p-limit@2.3.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] p-locate@4.1.0 | SPDX: MIT | License: licenses/deps/p-locate@4.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] p-try@2.2.0 | SPDX: MIT | License: licenses/deps/p-try@2.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] path-exists@4.0.0 | SPDX: MIT | License: licenses/deps/path-exists@4.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] pngjs@7.0.0 | SPDX: MIT | License: licenses/deps/pngjs@7.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] qrcode@1.5.4 | SPDX: MIT | License: licenses/deps/qrcode@1.5.4-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] pngjs@5.0.0 | SPDX: MIT | License: licenses/deps/pngjs@5.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] require-directory@2.1.1 | SPDX: MIT | License: licenses/deps/require-directory@2.1.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] require-main-filename@2.0.0 | SPDX: ISC | License: licenses/deps/require-main-filename@2.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] set-blocking@2.0.0 | SPDX: ISC | License: licenses/deps/set-blocking@2.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] string-width@4.2.3 | SPDX: MIT | License: licenses/deps/string-width@4.2.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] strip-ansi@6.0.1 | SPDX: MIT | License: licenses/deps/strip-ansi@6.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ts-custom-error@3.3.1 | SPDX: MIT | License: licenses/deps/ts-custom-error@3.3.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] which-module@2.0.1 | SPDX: ISC | License: licenses/deps/which-module@2.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] wrap-ansi@6.2.0 | SPDX: MIT | License: licenses/deps/wrap-ansi@6.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] y18n@4.0.3 | SPDX: ISC | License: licenses/deps/y18n@4.0.3-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] yargs@15.4.1 | SPDX: MIT | License: licenses/deps/yargs@15.4.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] yargs-parser@18.1.3 | SPDX: ISC | License: licenses/deps/yargs-parser@18.1.3-LICENSE | Status: GREEN_PERMISSIVE

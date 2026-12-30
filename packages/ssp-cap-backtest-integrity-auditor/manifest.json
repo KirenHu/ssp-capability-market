@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-backtest-integrity-auditor",
+  "service_name": "量化回测未来函数、真实成交与样本功效审计引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P2",
+  "enterprise_domain": "DETERMINISTIC_MATH_STATS_VALIDATION",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态只读审计服务，所有可选 JSON 工件、行情文件与策略源码路径严格限定在 --data 沙箱目录内。"
+  },
+  "capability": {
+    "product_summary": "零依赖量化回测完整性静态与统计审计引擎，针对回测交易工件与 OHLCV 行情柱离线核验成交价可行性、未来函数静态模式、交易独立性、随机入场蒙特卡洛基准与统计样本功效。",
+    "usable_boundaries": "适用于标准 JSON 格式的回测交易记录工件、OHLCV K 线数组与 Python/JS 策略源码静态审计；不连接外部实时行情接口。",
+    "known_limitations": [
+      "静态未来函数检查基于规则模式匹配，未命中模式不代表绝对无逻辑泄漏。",
+      "成交价核验精度受输入 OHLCV 周期粒度约束，同柱进出交易在粗粒度 K 线下标记为不可验证。"
+    ],
+    "upstream_fixes_applied": [
+      "修复 artifact.js 对 costs === null 抛出 TypeError 的崩溃缺陷，并支持空交易数组安全审计。",
+      "修复 fill-validation.js 与 random-baseline.js 未校验 OHLCV 递增时间序、low <= high 及 close > 0 导致 close === 0 产生 Infinity/NaN 的严重数值缺陷。",
+      "修复 report.js 在 tradesChecked === 0 时除零产出 NaN 的问题，并清除所有核心文件 JSDoc 中的旧包名标识。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "audit_backtest_integrity",
+      "description": "Audit a quantitative strategy backtest artifact against OHLCV market bars for fill-price feasibility (inside bar high/low), lookahead-bias linting, trade independence, random-baseline comparison, and statistical sample power.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "artifact": {
+            "type": "object",
+            "description": "Backtest artifact JSON (trades, strategy_source, costs, metrics)"
+          },
+          "artifact_path": {
+            "type": "string",
+            "description": "Optional relative path inside --data to backtest artifact JSON"
+          },
+          "bars": {
+            "type": "array",
+            "description": "OHLCV bar array `[{ timestamp, open, high, low, close, volume }]`"
+          },
+          "bars_path": {
+            "type": "string",
+            "description": "Optional relative path inside --data to OHLCV bars JSON"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "verdict",
+          "checks",
+          "report_markdown"
+        ],
+        "properties": {
+          "verdict": {
+            "type": "string"
+          },
+          "checks": {
+            "type": "object"
+          },
+          "report_markdown": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json",
+          "md"
+        ]
+      }
+    },
+    {
+      "name": "lint_strategy_lookahead",
+      "description": "Statically lint quantitative strategy source code (Python/JS) for lookahead-bias anti-patterns (e.g. negative `.shift(-1)`, future-peeking global normalization, centered rolling windows).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "source_code": {
+            "type": "string"
+          },
+          "source_path": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "passed",
+          "findings"
+        ],
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "findings": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "py",
+          "js",
+          "ts"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

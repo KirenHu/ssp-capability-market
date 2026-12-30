@@ -1,0 +1,12 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-pcb-dfm-gerber-verifier
+Service Name: PCB 电气核算与 Gerber 几何核验引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 2 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] pcb-dfm-gerber-core@1.0.0 | SPDX: Apache-2.0 | License: licenses/deps/pcb-dfm-gerber-core@1.0.0-LICENSE | Notice: licenses/deps/pcb-dfm-gerber-core@1.0.0-NOTICE | Status: GREEN_PERMISSIVE
+- [PyPI] pillow@13.0.0 | SPDX: MIT-CMU | License: licenses/deps/pillow@13.0.0-LICENSE | Status: GREEN_PERMISSIVE

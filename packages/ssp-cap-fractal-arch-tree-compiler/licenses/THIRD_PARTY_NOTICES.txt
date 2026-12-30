@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-fractal-arch-tree-compiler
+Service Name: 分形系统架构树与规范化技术图谱编译器
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [npm] yaml@2.9.1 | SPDX: ISC | License: licenses/deps/yaml@2.9.1-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-ar-tiered-collection-plan",
+  "version": "1.0.0",
+  "description": "应收账款阶梯催收计划与催告函生成引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-ar-tiered-collection-plan": "./bin/cli.mjs",
+    "ssp-ar-tiered-collection-plan-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

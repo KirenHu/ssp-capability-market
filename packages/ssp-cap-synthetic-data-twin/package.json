@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-synthetic-data-twin",
+  "version": "1.0.0",
+  "description": "零依赖外键保真脱敏仿真测试数据集生成引擎，支持 CSV/TSV/JSONL/JSON 列类型与 PII 画像分析，并基于单租户独立 HMAC 密钥跨表保持外键引用一致性，同时脱敏邮箱、手机号、证件号、IP 与 API 密钥。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-synthetic-data-twin": "./bin/cli.mjs",
+    "ssp-synthetic-data-twin-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

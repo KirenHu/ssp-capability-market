@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-diff-mutation-testing",
+  "version": "1.0.0",
+  "description": "Git 变更范围精准变异测试（Mutation Testing）质量门禁引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-diff-mutation-testing": "./bin/cli.mjs",
+    "ssp-diff-mutation-testing-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

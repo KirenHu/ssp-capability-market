@@ -1,0 +1,24 @@
+[
+  {
+    "service_id": "ssp-cap-cpp-doxygen-signature-sync",
+    "service_name": "C/C++ Tree-sitter 函数签名解析与 Doxygen 注释同步校验引擎",
+    "ecosystem": "PyPI",
+    "pkg": "tree-sitter",
+    "version": "0.25.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/tree-sitter@0.25.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-cpp-doxygen-signature-sync",
+    "service_name": "C/C++ Tree-sitter 函数签名解析与 Doxygen 注释同步校验引擎",
+    "ecosystem": "PyPI",
+    "pkg": "tree-sitter-cpp",
+    "version": "0.23.4",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/tree-sitter-cpp@0.23.4-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

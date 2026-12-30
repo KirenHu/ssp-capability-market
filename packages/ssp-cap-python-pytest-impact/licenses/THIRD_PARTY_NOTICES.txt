@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-python-pytest-impact
+Service Name: Python 工程 AST 反向导入依赖图与 Pytest 精准回归选测引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] python-pytest-impact-core@0.1.0 | SPDX: MIT | License: licenses/deps/python-pytest-impact-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-clinical-data-pipeline",
+  "version": "1.0.0",
+  "description": "临床医疗数据离线脱敏标准化与质量治理 8 阶段流水线（采集 -> 画像 -> 中英文同义字段映射 -> 清洗 -> ICD-10/科室标准化 -> 五维质量评分与隔离 -> HMAC-SHA256 伪匿名与 PHI 脱敏 -> SQLite/CSV 落盘），内置纯 Python openpyxl 离线轮子。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-clinical-data-pipeline": "./bin/cli.mjs",
+    "ssp-clinical-data-pipeline-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

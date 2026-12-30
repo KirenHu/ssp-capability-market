@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-cn-einvoice-expense-packer",
+    "service_name": "中文数电票（OFD/XML/PDF）解析查重、水单匹配与 A4 拼版报销引擎",
+    "ecosystem": "bundled",
+    "pkg": "cn-einvoice-expense-core",
+    "version": "0.1.0",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/cn-einvoice-expense-core@0.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

@@ -1,0 +1,199 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-portfolio-tearsheet-metrics",
+  "service_name": "投资组合绩效归因与风险指标 Tearsheet 引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P2",
+  "enterprise_domain": "FINANCE_ACCOUNTING_AUDIT",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.10.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态财务绩效分析服务，所有输入收益率文件与可选 HTML/JSON 报表输出均严格限定于 --data 沙箱内。"
+  },
+  "capability": {
+    "product_summary": "纯 Python 3 标准库投资组合绩效归因与风险指标 Tearsheet 引擎，离线计算 CAGR、Sharpe、Sortino、Calmar、最大回撤、历史 VaR/CVaR、Ulcer 指数、基准相对 Alpha/Beta/信息比率并支持安全 SVG/HTML 报表导出。",
+    "usable_boundaries": "适用于周期收益率数组、{date, ret} JSON/CSV 或 OHLCV K 线序列的描述性绩效分析；样本期数小于 30 时显式标注统计噪声风险提示。",
+    "known_limitations": [
+      "VaR 与 CVaR 采用历史非参数分位数法，不包含参数尾部假设。",
+      "当累计净值跌破或等于零（如极端高杠杆爆仓 <-100%）时，CAGR 钳位为 -1.0 避免复数异常。"
+    ],
+    "upstream_fixes_applied": [
+      "修复 tearsheet.py 在 --save 模式下先写 reports/ 文件再调用 os.makedirs(\"reports\") 导致空目录必现 FileNotFoundError 的顺序崩溃缺陷。",
+      "加固 symbol 字符集校验阻断路径穿越，并对 HTML/SVG 报告标题执行 html.escape() 防御 XSS 注入。",
+      "修复 n<=1 除零、total<=0 复数幂运算崩溃 json.dumps、以及 peak<=0 除零三项高危数学缺陷，并清除源码文档串中的外部标识。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "compute_portfolio_tearsheet",
+      "description": "Compute institutional portfolio performance & risk metrics (CAGR, Sharpe, Sortino, Calmar, Max Drawdown, VaR/CVaR, Beta/Alpha/IR vs optional benchmark, monthly returns table) from daily/periodic returns JSON/CSV inside --data (pure Python 3 stdlib).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "returns_path": {
+            "type": "string",
+            "description": "Relative path inside --data to returns JSON/CSV"
+          },
+          "returns": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Inline periodic return series (decimals e.g. 0.012)"
+          },
+          "benchmark_returns": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "symbol": {
+            "type": "string",
+            "default": "PORTFOLIO"
+          },
+          "risk_free_rate": {
+            "type": "number",
+            "default": 0
+          },
+          "periods_per_year": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "default": 252
+          },
+          "save_html_path": {
+            "type": "string",
+            "description": "Optional relative HTML tearsheet output path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "metrics"
+        ],
+        "properties": {
+          "metrics": {
+            "type": "object"
+          },
+          "html_path": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "csv"
+        ],
+        "produced_formats": [
+          "json",
+          "html"
+        ]
+      }
+    },
+    {
+      "name": "compare_portfolio_vs_benchmark",
+      "description": "Compare two return series (strategy vs benchmark) and return excess return, tracking error, information ratio, upside/downside capture, and alpha/beta.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "returns",
+          "benchmark_returns"
+        ],
+        "properties": {
+          "returns": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2
+          },
+          "benchmark_returns": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2
+          },
+          "periods_per_year": {
+            "type": "integer",
+            "default": 252
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "alpha",
+          "beta",
+          "information_ratio",
+          "excess_return"
+        ],
+        "properties": {
+          "alpha": {
+            "type": "number"
+          },
+          "beta": {
+            "type": "number"
+          },
+          "information_ratio": {
+            "type": "number"
+          },
+          "excess_return": {
+            "type": "number"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-media-container-binary-inspector",
+    "service_name": "音视频容器与编码头无依赖解析引擎",
+    "ecosystem": "bundled",
+    "pkg": "media-container-inspector-core",
+    "version": "0.3.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/media-container-inspector-core@0.3.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

@@ -1,0 +1,90 @@
+[
+  {
+    "service_id": "ssp-cap-pptx-deck-engine",
+    "service_name": "PPT 演示文稿生成与企业母版品牌合规引擎",
+    "ecosystem": "bundled",
+    "pkg": "pptx-deck-engine-core",
+    "version": "1.3.5",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/pptx-deck-engine-core@1.3.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-pptx-deck-engine",
+    "service_name": "PPT 演示文稿生成与企业母版品牌合规引擎",
+    "ecosystem": "npm",
+    "pkg": "@office-kit/pptx",
+    "version": "0.21.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/office-kit__pptx@0.21.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-pptx-deck-engine",
+    "service_name": "PPT 演示文稿生成与企业母版品牌合规引擎",
+    "ecosystem": "npm",
+    "pkg": "commander",
+    "version": "11.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/commander@11.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-pptx-deck-engine",
+    "service_name": "PPT 演示文稿生成与企业母版品牌合规引擎",
+    "ecosystem": "npm",
+    "pkg": "csv-parse",
+    "version": "6.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/csv-parse@6.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-pptx-deck-engine",
+    "service_name": "PPT 演示文稿生成与企业母版品牌合规引擎",
+    "ecosystem": "npm",
+    "pkg": "fflate",
+    "version": "0.8.4",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/fflate@0.8.4-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-pptx-deck-engine",
+    "service_name": "PPT 演示文稿生成与企业母版品牌合规引擎",
+    "ecosystem": "npm",
+    "pkg": "jsep",
+    "version": "1.4.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/jsep@1.4.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-pptx-deck-engine",
+    "service_name": "PPT 演示文稿生成与企业母版品牌合规引擎",
+    "ecosystem": "npm",
+    "pkg": "latex-utensils",
+    "version": "7.0.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/latex-utensils@7.0.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-pptx-deck-engine",
+    "service_name": "PPT 演示文稿生成与企业母版品牌合规引擎",
+    "ecosystem": "npm",
+    "pkg": "pegjs-backtrace",
+    "version": "0.2.1",
+    "spdx": "ISC",
+    "license_rel_path": "licenses/deps/pegjs-backtrace@0.2.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

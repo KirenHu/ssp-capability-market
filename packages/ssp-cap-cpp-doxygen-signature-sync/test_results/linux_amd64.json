@@ -1,0 +1,145 @@
+{
+  "service_id": "ssp-cap-cpp-doxygen-signature-sync",
+  "version": "1.0.0",
+  "uname_m": "x86_64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [
+    "tree_sitter-0.25.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+    "tree_sitter_cpp-0.23.4-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+  ],
+  "tested_at": "2026-12-29T12:17:51.078Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "x86_64",
+      "actual_uname_m": "x86_64",
+      "node_arch": "x64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 429,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-cpp-doxygen-signature-sync",
+        "version": "1.0.0",
+        "arch": "x64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 2
+          },
+          {
+            "name": "python_runtime",
+            "passed": true,
+            "value": "3.11.2",
+            "imports": [
+              "tree_sitter",
+              "tree_sitter_cpp"
+            ]
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 2,
+      "tool_names": [
+        "parse_cpp_function_signatures",
+        "audit_and_generate_doxygen"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 335,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-cpp-doxygen-signature-sync",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 2,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 1506,
+      "report": {
+        "service_id": "ssp-cap-cpp-doxygen-signature-sync",
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "dirty_data_cases": 4,
+        "cases": [
+          {
+            "name": "W2C_S51_T1_complex_templates_and_param_drift_detected",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 375
+          },
+          {
+            "name": "W2C_S51_T2_syntax_broken_cpp_and_binary_file",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 176
+          },
+          {
+            "name": "W2C_S51_T3_symlink_escape_during_dir_walk_blocked",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 239
+          },
+          {
+            "name": "W2C_S51_T4_empty_file_and_macro_only_header",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 364
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:amd64",
+  "platform": "linux/amd64",
+  "expected_uname_m": "x86_64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 8778,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 2,
+    "leak_hits": []
+  }
+}

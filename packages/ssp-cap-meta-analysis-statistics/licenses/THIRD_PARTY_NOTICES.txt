@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-meta-analysis-statistics
+Service Name: 循证研究 Meta 分析效应量合并与异质性统计引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] meta-analysis-statistics-core@0.1.23 | SPDX: Apache-2.0 | License: licenses/deps/meta-analysis-statistics-core@0.1.23-LICENSE | Notice: licenses/deps/meta-analysis-statistics-core@0.1.23-NOTICE | Status: GREEN_PERMISSIVE

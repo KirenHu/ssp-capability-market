@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-regex-redos-stress-auditor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "正则表达式灾难性回溯（ReDoS）Worker 隔离压测审计引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-regex-redos-stress-auditor": "./bin/cli.mjs",
+    "ssp-cap-regex-redos-stress-auditor-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

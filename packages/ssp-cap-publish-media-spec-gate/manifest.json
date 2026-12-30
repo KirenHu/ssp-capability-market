@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-publish-media-spec-gate",
+  "service_name": "多平台对外发布素材几何规格零依赖质检闸门",
+  "version": "1.0.0",
+  "upstream_version": "2.4.1",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P2",
+  "enterprise_domain": "MARKETING_CONTENT_POSTER_DESIGN",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.10.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态只读素材体检服务，规格库固定读取包内只读文件，所有待检媒体文件严格限定在 --data 沙箱目录内。"
+  },
+  "capability": {
+    "product_summary": "纯 Python 3 标准库多平台对外发布素材几何规格质检闸门，离线解析 PNG/JPEG/GIF/WebP 文件头校验分辨率、宽高比、体积、DPI、透明通道与多图一致性，内置主流内容平台规格库。",
+    "usable_boundaries": "适用于 PNG、JPEG、GIF、WebP 静态图片素材的发布前规格体检；TIFF 文件仅识别格式并给出人工复核提示。",
+    "known_limitations": [
+      "TIFF 尺寸与 DPI 解析未实现，会返回 w=null、h=null 及人工核验提示。",
+      "不执行图像压缩或像素重采样，仅输出确定性合规判定与修法建议。"
+    ],
+    "upstream_fixes_applied": [
+      "修复 _jpeg_meta 在畸形 JPEG 标记 seglen < 2 时向回 seek 引发无限死循环的高危 DoS 漏洞，并增加 SOF0 读长校验。",
+      "修复 _png_meta 无上限调用 f.read(length) 导致 20 字节畸形 PNG 声明 0xFFFFFFFF 块长触发 4 GiB OOM 漏洞，改为仅读取有界 IHDR/pHYs 字节并对截断 IHDR/pHYs/GIF 保护 struct.unpack。",
+      "固定规格库路径为内置 references/platforms.json，所有素材文件路径严格限制在 --data 沙箱内。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "check_media_publish_spec",
+      "description": "Validate one or more images (PNG, JPEG, GIF, WebP, TIFF) inside --data against target Chinese/global publishing platform geometry specs (min/max dimensions, aspect ratio, file size, DPI, alpha channel, multi-image consistency) using zero-dep Python header parsers.",
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "platform": {
+            "type": "string",
+            "description": "Platform id, name, or alias (e.g. wechat_cover, xiaohongshu, douyin, bilibili)"
+          },
+          "media_paths": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "description": "Relative image file paths inside --data"
+          },
+          "slot": {
+            "type": "string",
+            "description": "Optional specific placement slot on the platform"
+          },
+          "media_dir": {
+            "type": "string",
+            "description": "Optional relative directory inside --data to scan for publish media assets"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "platform",
+          "passed",
+          "results"
+        ],
+        "properties": {
+          "platform": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "results": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "png",
+          "jpg",
+          "jpeg",
+          "gif",
+          "webp",
+          "tiff"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "list_publish_platform_specs",
+      "description": "List or query supported publishing platforms and their exact image dimension, aspect ratio, format, and size specifications from the bundled platforms catalog.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Optional platform filter/alias"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "platforms"
+        ],
+        "properties": {
+          "platforms": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

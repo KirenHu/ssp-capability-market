@@ -1,0 +1,27 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-schema-er-migration-audit
+Service Name: 数据库 Schema 解析、ER 血缘图谱与迁移风险审计引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 17 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] ajv@8.21.0 | SPDX: MIT | License: licenses/deps/ajv@8.21.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] fast-deep-equal@3.1.5 | SPDX: MIT | License: licenses/deps/fast-deep-equal@3.1.5-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] json-schema-traverse@1.0.0 | SPDX: MIT | License: licenses/deps/json-schema-traverse@1.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] fast-uri@4.2.4 | SPDX: BSD-3-Clause | License: licenses/deps/fast-uri@4.2.4-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] ajv-formats@3.0.1 | SPDX: MIT | License: licenses/deps/ajv-formats@3.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] chevrotain@13.7.0 | SPDX: Apache-2.0 | License: licenses/deps/chevrotain@13.7.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @chevrotain/utils@13.7.0 | SPDX: Apache-2.0 | License: licenses/deps/chevrotain__utils@13.7.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @chevrotain/gast@13.7.0 | SPDX: Apache-2.0 | License: licenses/deps/chevrotain__gast@13.7.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @chevrotain/regexp-to-ast@13.7.0 | SPDX: Apache-2.0 | License: licenses/deps/chevrotain__regexp-to-ast@13.7.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @chevrotain/cst-dts-gen@13.7.0 | SPDX: Apache-2.0 | License: licenses/deps/chevrotain__cst-dts-gen@13.7.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] lilconfig@3.1.5 | SPDX: MIT | License: licenses/deps/lilconfig@3.1.5-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @mrleebo/prisma-ast@0.16.0 | SPDX: MIT | License: licenses/deps/mrleebo__prisma-ast@0.16.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] libpg-query@18.3.0 | SPDX: MIT | License: licenses/deps/libpg-query@18.3.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] zod@4.6.7 | SPDX: MIT | License: licenses/deps/zod@4.6.7-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @modelcontextprotocol/sdk@1.32.3 | SPDX: MIT | License: licenses/deps/modelcontextprotocol__sdk@1.32.3-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] zod-to-json-schema@3.25.2 | SPDX: ISC | License: licenses/deps/zod-to-json-schema@3.25.2-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @babel/parser@8.1.9 | SPDX: MIT | License: licenses/deps/babel__parser@8.1.9-LICENSE | Status: GREEN_PERMISSIVE

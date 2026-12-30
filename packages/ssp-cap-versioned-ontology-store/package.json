@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-versioned-ontology-store",
+  "version": "1.0.0",
+  "description": "基于 Node.js 22 内置 node:sqlite 的可演进企业语义本体库与受控只读知识图谱查询引擎，支持版本化术语/映射/约束/证据节点提交、发布、差异对比与回滚，并在独立超时隔离线程内对沙箱 SQLite/CSV/JSON 数据源执行严格只读 SQL 查询。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-versioned-ontology-store": "./bin/cli.mjs",
+    "ssp-versioned-ontology-store-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

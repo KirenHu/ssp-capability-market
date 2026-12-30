@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-xlsx-native-engine",
+    "service_name": "Excel 工作簿原生读写与公式计算引擎",
+    "ecosystem": "bundled",
+    "pkg": "xlsx-native-core",
+    "version": "1.4.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/xlsx-native-core@1.4.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

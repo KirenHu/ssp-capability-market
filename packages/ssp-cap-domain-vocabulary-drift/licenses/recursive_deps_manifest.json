@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-domain-vocabulary-drift",
+    "service_name": "企业业务领域词表与多语言代码语义漂移检测引擎",
+    "ecosystem": "npm",
+    "pkg": "yaml",
+    "version": "2.9.1",
+    "spdx": "ISC",
+    "license_rel_path": "licenses/deps/yaml@2.9.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

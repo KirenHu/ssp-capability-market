@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-credit-risk-rule-mining
+Service Name: 金融风控规则挖掘与并行 OR 规则树最优搜索
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] credit-risk-rule-mining-core@1.0.2 | SPDX: MIT | License: licenses/deps/credit-risk-rule-mining-core@1.0.2-LICENSE | Status: GREEN_PERMISSIVE

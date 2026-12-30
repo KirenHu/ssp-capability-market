@@ -1,0 +1,184 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-i18n-ast-auditor",
+  "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.21",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "CODE_AST_LINT_QUALITY",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "隔离运行状态服务，子进程 HOME/TMPDIR/GLOTGRID_HOME/YUNFAN_HOME 全部强制重定向至 --data/.state 与 --data/.tmp，workspace_path 严格限定在 --data 沙箱内。"
+  },
+  "capability": {
+    "product_summary": "企业多语言国际化（i18n）AST 硬编码文案扫描与多格式词条一致性审计引擎：支持 JSON / YAML / Flutter ARB / Xcode .xcstrings / Android strings.xml 六道发布门禁检查（漏翻、占位符不一致、ICU 复数完整性、空值、代码孤儿键），以及 JSX/TSX/Vue/JS/TS AST 硬编码文案提取与轻量翻译批次编排。",
+    "usable_boundaries": "仅开放无头只读/分析子命令（audit、scan、batch）；已彻底屏蔽本地 HTTP 界面服务及修改宿主配置文件的安装子命令，所有运行状态隔离在 --data 内。",
+    "known_limitations": [
+      "上游 apply 命令对单项目超出 20 条自动回写存在 Pro 限制；本能力包聚焦 100% 免费无上限的 audit、scan、batch 核心审计与编排能力。"
+    ],
+    "upstream_fixes_applied": [
+      "移除宿主插件、浏览器界面与安装器入口，仅封装无头 CLI 子命令 audit / scan / batch。",
+      "运行子进程强制覆写 HOME、TMPDIR、YUNFAN_HOME 与 GLOTGRID_HOME 至 --data 沙箱内部子目录，并开启 DO_NOT_TRACK=1，确保零文件逃逸至宿主机家目录或 /tmp。",
+      "清理内置 CJS 打包体中的宿主安装器标识，并附齐全部 15 个内嵌第三方组件的完整开源许可证文本。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "i18n_audit_locales",
+      "description": "Audit multi-format locale files (JSON, YAML, Flutter ARB, Xcode .xcstrings, Android strings.xml) across 6 release gates: missing keys, placeholder mismatches, ICU plural integrity, empty values, and optional code orphan detection.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "workspace_path"
+        ],
+        "properties": {
+          "workspace_path": {
+            "type": "string",
+            "description": "Relative project directory inside --data"
+          },
+          "base_locale": {
+            "type": "string",
+            "description": "Optional source locale (e.g. 'en' or 'zh')"
+          },
+          "no_code_orphans": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json",
+          "yaml",
+          "yml",
+          "arb",
+          "xcstrings",
+          "xml"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "i18n_scan_hardcoded_strings",
+      "description": "AST-scan JSX/TSX/Vue/JS/TS UI source files for hardcoded user-facing strings that bypass i18n t(...) translation calls.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "workspace_path"
+        ],
+        "properties": {
+          "workspace_path": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "js",
+          "jsx",
+          "ts",
+          "tsx",
+          "vue"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "i18n_prepare_translation_batch",
+      "description": "Generate compact (<1,500-token) glossary-locked batches of missing translation keys for deterministic downstream localization.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "workspace_path"
+        ],
+        "properties": {
+          "workspace_path": {
+            "type": "string"
+          },
+          "base_locale": {
+            "type": "string"
+          },
+          "locales": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "max_keys": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json",
+          "yaml",
+          "arb",
+          "xcstrings",
+          "xml"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

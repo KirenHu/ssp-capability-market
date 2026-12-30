@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-contract-driven-data-curation
+Service Name: 契约驱动多表数据治理、不可变溯源与裁决引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] contract-driven-data-curation-core@0.29.0 | SPDX: MIT | License: licenses/deps/contract-driven-data-curation-core@0.29.0-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-api-contract-drift-auditor",
+  "version": "1.0.0",
+  "description": "Offline static full-stack API route inventory scanner and 3-way Backend <-> OpenAPI <-> Frontend contract drift auditor.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22.0.0" },
+  "bin": {
+    "ssp-api-contract-drift-auditor": "./bin/cli.mjs",
+    "ssp-api-contract-drift-auditor-mcp": "./bin/mcp.mjs"
+  }
+}

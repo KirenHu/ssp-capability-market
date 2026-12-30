@@ -1,0 +1,172 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-synthetic-data-twin",
+  "service_name": "外键保真脱敏仿真测试数据集生成引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "DATA_ETL_PARQUET_CSV_JSON",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "带本地状态（--data/.twin_store）的多租户隔离服务，所有数据集输入、脱敏输出及 HMAC 密钥均严格限定于 --data 沙箱内，绝不读写用户主目录或外部路径。"
+  },
+  "capability": {
+    "product_summary": "零依赖外键保真脱敏仿真测试数据集生成引擎，支持 CSV/TSV/JSONL/JSON 列类型与 PII 画像分析，并基于单租户独立 HMAC 密钥跨表保持外键引用一致性，同时脱敏邮箱、手机号、证件号、IP 与 API 密钥。",
+    "usable_boundaries": "适用于结构化 CSV、TSV、JSONL 与 JSON 数组表格数据的脱敏仿真与外键保真合成；不处理二进制 Parquet 或非结构化文档。",
+    "known_limitations": [
+      "仅支持 CSV、TSV、JSONL、JSON 文本格式输入输出。",
+      "租户专属 HMAC 密钥持久化于 --data/.twin_store/hmac.key，跨不同 --data 租户目录的伪匿名外键互相隔离。"
+    ],
+    "upstream_fixes_applied": [
+      "移除对外部认证与 HTTP 服务模块的静态导入，清理默认用户主目录存储路径，强制将 HMAC 密钥与台账隔离绑定至 --data/.twin_store。",
+      "加固 serializeDelimited 对非数值公式前缀（=、+、-、@、Tab、CR）的 CSV 表格公式注入中和，并拦截畸形 JSONL 失败关闭。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "data_twin_profile",
+      "description": "Profile a CSV, TSV, JSONL, or JSON dataset to classify column data types, null rates, and PII/secret/relational-key columns without writing output.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "input_path"
+        ],
+        "properties": {
+          "input_path": {
+            "type": "string",
+            "description": "Relative dataset path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "columns"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "rowCount": {
+            "type": "integer"
+          },
+          "columns": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "csv",
+          "tsv",
+          "jsonl",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "data_twin_synthesize",
+      "description": "Generate a deterministic, format-preserving, referentially consistent synthetic twin dataset (preserving HMAC foreign keys across tables while redacting emails, phones, IDs, names, IPs, and API secrets).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "input_path"
+        ],
+        "properties": {
+          "input_path": {
+            "type": "string"
+          },
+          "output_path": {
+            "type": "string",
+            "description": "Optional relative output path inside --data"
+          },
+          "target_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "outputPath"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "outputPath": {
+            "type": "string"
+          },
+          "rowCount": {
+            "type": "integer"
+          },
+          "piiColumnsSynthesized": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "csv",
+          "tsv",
+          "jsonl",
+          "json"
+        ],
+        "produced_formats": [
+          "csv",
+          "tsv",
+          "jsonl",
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

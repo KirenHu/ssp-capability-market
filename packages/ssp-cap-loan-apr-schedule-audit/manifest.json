@@ -1,0 +1,244 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-loan-apr-schedule-audit",
+  "service_name": "贷款真实年化 IRR、摊销表与银行流水核对引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.2",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "FINANCE_ACCOUNTING_AUDIT",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态金融计算引擎，所有银行流水 csv_path 严格限定在 --data 沙箱目录只读访问，拦截路径穿越与逃逸符号链接，零磁盘写入。"
+  },
+  "capability": {
+    "product_summary": "贷款真实年化利率（复利 EAR / 单利名义 APR）、整型分精度摊销表生成（等额本息、等额本金、先息后本；ACT/360、ACT/365、30/360）、银行还款流水逐期分厘核对、提前还款省息对比、多方案比价与 LPR 重定价重算引擎。",
+    "usable_boundaries": "适用于人民币及固定周期分期贷款的数学核算与 CSV/TSV 还款流水对账；仅做确定性金融数学计算，不构成法律或投资建议。",
+    "known_limitations": [
+      "银行对账单仅直接接受 CSV/TSV 文本或沙箱内文件，不直接解析原始 .xlsx 工作簿。",
+      "不含地方契税、增值税等非贷款本息税费规则。"
+    ],
+    "upstream_fixes_applied": [
+      "移除上游宿主适配入口，直接暴露核心整型分金融核算与对账引擎。",
+      "阻断 lib/tools.mjs::loadScheduleText 对未校验调用方路径的直接 readFileSync 访问，强制通过 --data 沙箱校验 csv_path 后读取解码。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "loan_real_apr",
+      "description": "Compute true nominal APR and effective EAR (via exact integer-cent bisection IRR) from loan principal, fees, and monthly installment stream, exposing hidden flat-rate markup.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "principal",
+          "term_months"
+        ],
+        "properties": {
+          "principal": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "term_months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "monthly_payment": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "upfront_fee": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "default": 0
+          },
+          "monthly_fee": {
+            "type": [
+              "number",
+              "string"
+            ],
+            "default": 0
+          },
+          "flows": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "loan_schedule_and_audit",
+      "description": "Generate an exact-cent amortization schedule (equal payment, equal principal, interest-only; ACT/360, ACT/365, 30/360) and optionally audit a bank repayment CSV statement for penny discrepancies.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action",
+          "principal",
+          "annual_rate",
+          "term_months"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "schedule",
+              "audit"
+            ]
+          },
+          "principal": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "annual_rate": {
+            "type": "number",
+            "minimum": 0
+          },
+          "term_months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "equal_payment",
+              "equal_principal",
+              "interest_only"
+            ],
+            "default": "equal_payment"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "30/360",
+              "ACT/360",
+              "ACT/365"
+            ],
+            "default": "30/360"
+          },
+          "csv_path": {
+            "type": "string",
+            "description": "Relative bank CSV path inside --data when action='audit'"
+          },
+          "csv_text": {
+            "type": "string"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Optional YYYY-MM-DD start date"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "csv",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "loan_prepay_compare_lpr",
+      "description": "Audit early prepayment interest savings (shorten-term vs reduce-payment), rank multiple competing loan offers by true APR, or re-amortize a mortgage after an LPR rate reset.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action",
+          "payload"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "prepay_audit",
+              "apr_compare",
+              "lpr_reset"
+            ]
+          },
+          "payload": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

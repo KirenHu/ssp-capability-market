@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-plc-sysmac-archive-parser",
+  "service_name": "欧姆龙 Sysmac PLC 工程离线解析引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.1",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "MANUFACTURING_SCM_LOGISTICS_ERP",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态只读归档解析服务，所有 archive_path 严格限定在 --data 沙箱内并校验文件体积上限，零磁盘写入。"
+  },
+  "capability": {
+    "product_summary": "欧姆龙 Sysmac Studio（.smc2 / .slr）PLC 工程归档离线解析引擎：纯 Node.js 零依赖解析 ZIP 中央目录、.oem 工程实体层级树、SLWD 变量表及 PouBody 梯形图/ST 程序逻辑体，并内置解压炸弹与越界切片防护。",
+    "usable_boundaries": "适用于未加密的标准 Sysmac Studio .smc2/.slr 归档（store/deflate，单文件 <= 64 MiB、单条目解压 <= 32 MiB、累计解压 <= 128 MiB）；不支持加密 ZIP 与 ZIP64 扩展。",
+    "known_limitations": [
+      "不支持加密 .smc2 归档或超过 4GB 的 ZIP64 容器。",
+      "非梯形图 JSON 的 ST/FBD 逻辑体仅返回原始源码与实体元数据，不做梯级语义转译。"
+    ],
+    "upstream_fixes_applied": [
+      "修复上游 lib/parser.mjs::read 中 zlib.inflateRawSync 缺少 maxOutputLength 导致的 ZIP 炸弹 OOM 风险，强制实施单条目 32 MiB / 归档累计 128 MiB 解压上限（超限返回 ARCHIVE_DECOMPRESSION_LIMIT_EXCEEDED）。",
+      "修复上游 lib/parser.mjs 中央目录与本地文件头缺少边界校验（nameLen / compressedSize / localOffset 越界）的问题，异常归档统一返回 MALFORMED_ARCHIVE。",
+      "清理头文件注释中的宿主标识，并支持从 --data 沙箱文件（<= 64 MiB）或 base64 缓冲区安全加载。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "parse_sysmac_archive",
+      "description": "Offline-parse an Omron Sysmac Studio `.smc2` / `.slr` PLC project archive inside --data (or base64) to extract controller hardware metadata, tasks, POUs/programs, global/local variables, I/O maps, and EtherCAT/CIP topology.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "archive_path": {
+            "type": "string",
+            "description": "Relative path inside --data to .smc2/.slr archive"
+          },
+          "archive_base64": {
+            "type": "string",
+            "description": "Optional base64-encoded archive bytes"
+          },
+          "include_source_snippets": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "smc2",
+          "slr",
+          "zip"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "list_sysmac_archive_entries",
+      "description": "Inspect the ZIP central directory of a Sysmac `.smc2` archive inside --data without inflating payload bodies, reporting entry paths, sizes, compression methods, and safety limits.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "archive_path"
+        ],
+        "properties": {
+          "archive_path": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "smc2",
+          "slr",
+          "zip"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-cn-statutory-payroll-calc
+Service Name: 中国 12 城法定社保公积金与个税算薪核对引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] cn-statutory-payroll-core@0.1.0 | SPDX: MIT | License: licenses/deps/cn-statutory-payroll-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

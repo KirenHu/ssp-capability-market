@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-scientific-plot-digitizer",
+  "version": "1.0.0",
+  "description": "纯 JS 离线科研图表坐标轴仿射/对数标定与像素级曲线颜色反演引擎，支持 PNG/JPEG 栅格图提取 (x, y) 数值序列与安全 CSV 导出。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-scientific-plot-digitizer": "./bin/cli.mjs",
+    "ssp-scientific-plot-digitizer-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

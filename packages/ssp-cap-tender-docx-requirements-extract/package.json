@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-tender-docx-requirements-extract",
+  "version": "1.0.0",
+  "description": "纯 JS 离线招标文件（.docx）关键时间节点、保证金要求、投标文件组成清单与中文/阿拉伯数字正副本份数抽取引擎，区分「未检索到」与「零元」，并生成结构化 RequirementsPack 与 Markdown 审计报告。",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-tender-docx-requirements-extract": "./bin/cli.mjs",
+    "ssp-tender-docx-requirements-extract-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-bmc-ffdc-log-analyzer",
+    "service_name": "服务器 OpenBMC / OneTree FFDC 硬件诊断日志解包与 14 域资产清点引擎",
+    "ecosystem": "bundled",
+    "pkg": "bmc-ffdc-log-analyzer-core",
+    "version": "0.1.9",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/bmc-ffdc-log-analyzer-core@0.1.9-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

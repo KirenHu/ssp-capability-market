@@ -1,0 +1,25 @@
+{
+  "runtime_version": "0.27.0",
+  "languages": {
+    "typescript": {
+      "package_name": "tree-sitter-typescript",
+      "version": "0.23.2",
+      "filename": "tree-sitter-typescript.wasm"
+    },
+    "tsx": {
+      "package_name": "tree-sitter-typescript",
+      "version": "0.23.2",
+      "filename": "tree-sitter-tsx.wasm"
+    },
+    "python": {
+      "package_name": "tree-sitter-python",
+      "version": "0.25.0",
+      "filename": "tree-sitter-python.wasm"
+    },
+    "go": {
+      "package_name": "tree-sitter-go",
+      "version": "0.25.0",
+      "filename": "tree-sitter-go.wasm"
+    }
+  }
+}

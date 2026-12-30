@@ -1,0 +1,46 @@
+[
+  {
+    "service_id": "ssp-cap-flaky-test-statistical-detector",
+    "service_name": "自动化测试不稳定用例（Flaky Test）批量复跑与统计隔离引擎",
+    "ecosystem": "npm",
+    "pkg": "graceful-fs",
+    "version": "4.2.12",
+    "spdx": "BlueOak-1.0.0",
+    "license_rel_path": "licenses/deps/graceful-fs@4.2.12-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-flaky-test-statistical-detector",
+    "service_name": "自动化测试不稳定用例（Flaky Test）批量复跑与统计隔离引擎",
+    "ecosystem": "npm",
+    "pkg": "proper-lockfile",
+    "version": "4.1.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/proper-lockfile@4.1.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-flaky-test-statistical-detector",
+    "service_name": "自动化测试不稳定用例（Flaky Test）批量复跑与统计隔离引擎",
+    "ecosystem": "npm",
+    "pkg": "retry",
+    "version": "0.12.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/retry@0.12.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-flaky-test-statistical-detector",
+    "service_name": "自动化测试不稳定用例（Flaky Test）批量复跑与统计隔离引擎",
+    "ecosystem": "npm",
+    "pkg": "signal-exit",
+    "version": "3.0.7",
+    "spdx": "ISC",
+    "license_rel_path": "licenses/deps/signal-exit@3.0.7-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

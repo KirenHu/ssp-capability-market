@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-fractal-arch-tree-compiler",
+    "service_name": "分形系统架构树与规范化技术图谱编译器",
+    "ecosystem": "npm",
+    "pkg": "yaml",
+    "version": "2.9.1",
+    "spdx": "ISC",
+    "license_rel_path": "licenses/deps/yaml@2.9.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

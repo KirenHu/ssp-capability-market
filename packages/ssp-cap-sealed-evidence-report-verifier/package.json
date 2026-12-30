@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-sealed-evidence-report-verifier",
+  "version": "1.0.0",
+  "description": "Offline sealed research report cryptographic hash/Ed25519 verifier, byte-level evidence claim auditor, and SARIF 2.1.0 reporter.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-sealed-evidence-report-verifier": "./bin/cli.mjs",
+    "ssp-sealed-evidence-report-verifier-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "service_id": "ssp-cap-pcb-dfm-gerber-verifier",
+    "service_name": "PCB 电气核算与 Gerber 几何核验引擎",
+    "ecosystem": "bundled",
+    "pkg": "pcb-dfm-gerber-core",
+    "version": "1.0.0",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/pcb-dfm-gerber-core@1.0.0-LICENSE",
+    "notice_rel_path": "licenses/deps/pcb-dfm-gerber-core@1.0.0-NOTICE",
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-pcb-dfm-gerber-verifier",
+    "service_name": "PCB 电气核算与 Gerber 几何核验引擎",
+    "ecosystem": "PyPI",
+    "pkg": "pillow",
+    "version": "13.0.0",
+    "spdx": "MIT-CMU",
+    "license_rel_path": "licenses/deps/pillow@13.0.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

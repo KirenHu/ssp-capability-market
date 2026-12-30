@@ -1,0 +1,14 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-cn-softcopyright-packager
+Service Name: 软著登记鉴别材料自动排页打包引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 4 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] cn-softcopyright-packager-core@0.7.5 | SPDX: MIT | License: licenses/deps/cn-softcopyright-packager-core@0.7.5-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] python-docx@1.2.0 | SPDX: MIT | License: licenses/deps/python-docx@1.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] typing_extensions@4.16.0 | SPDX: PSF-2.0 | License: licenses/deps/typing_extensions@4.16.0-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] lxml@6.2.1 | SPDX: BSD-3-Clause | License: licenses/deps/lxml@6.2.1-LICENSE | Status: GREEN_PERMISSIVE

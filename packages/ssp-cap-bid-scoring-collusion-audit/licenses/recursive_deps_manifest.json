@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-bid-scoring-collusion-audit",
+    "service_name": "评标打分矩阵核验与围标串标信号筛查引擎",
+    "ecosystem": "bundled",
+    "pkg": "bid-scoring-collusion-audit-core",
+    "version": "0.2.32",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/bid-scoring-collusion-audit-core@0.2.32-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

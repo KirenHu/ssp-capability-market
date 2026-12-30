@@ -1,0 +1,148 @@
+{
+  "service_id": "ssp-cap-exact-symbolic-finmath",
+  "version": "1.0.0",
+  "uname_m": "x86_64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [
+    "mpmath-1.3.0-py3-none-any.whl",
+    "sympy-1.14.0-py3-none-any.whl"
+  ],
+  "tested_at": "2026-12-29T11:14:01.686Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "x86_64",
+      "actual_uname_m": "x86_64",
+      "node_arch": "x64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 399,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-exact-symbolic-finmath",
+        "version": "1.0.0",
+        "arch": "x64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 3
+          },
+          {
+            "name": "python_runtime",
+            "passed": true,
+            "python_bin": "/tmp/venv/bin/python",
+            "value": "Python 3.11.2"
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 2,
+      "tool_names": [
+        "query_calc_history",
+        "evaluate_exact_math"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 260,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-exact-symbolic-finmath",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 2,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 4368,
+      "report": {
+        "service_id": "ssp-cap-exact-symbolic-finmath",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "dirty_data_cases": 5,
+        "cases": [
+          {
+            "name": "T1_exact_rational_vs_ieee754_and_tax_roundtrip",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 501
+          },
+          {
+            "name": "T2_multiple_irr_sign_changes_and_div_zero",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 895
+          },
+          {
+            "name": "T3_python_code_injection_sandbox_escape",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 896
+          },
+          {
+            "name": "T4_hr_tax_brackets_and_social_base_inversion",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 1489
+          },
+          {
+            "name": "T5_dos_huge_exponent_and_home_isolation",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 323
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:amd64",
+  "platform": "linux/amd64",
+  "expected_uname_m": "x86_64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 14614,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 3,
+    "leak_hits": []
+  }
+}

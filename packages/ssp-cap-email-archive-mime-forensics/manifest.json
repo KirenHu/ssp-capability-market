@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-email-archive-mime-forensics",
+  "service_name": "离线邮件归档 MIME 解析与线索重组引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.3.1",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态离线解析引擎，所有邮件归档输入与可选导出文件路径均严格受控于 --data 沙箱，对邮件主题与正文自动执行提示注入扫描。"
+  },
+  "capability": {
+    "product_summary": "纯离线邮件归档（.eml 目录与 .mbox）RFC 2822/MIME 深度解析、RFC 2047 多字符集（GBK/UTF-8/QP/Base64）解码、线索聚合、四栏行动分诊（含中英文截止日提取）与防公式注入 UTF-8 BOM CSV/Markdown/JSON 导出引擎。",
+    "usable_boundaries": "适用于已导出的离线 .eml/.mbox 邮件归档取证与待办分诊；不连接 IMAP/SMTP 服务器，不加载远程 HTML 跟踪像素。",
+    "known_limitations": [
+      "不解密 S/MIME 或 PGP 加密邮件，不解析微软专有 TNEF（winmail.dat）附件。",
+      "单邮件文件上限 200MB，超出自动跳过并记入 skipped 列表。"
+    ],
+    "upstream_fixes_applied": [
+      "移除上游宿主适配插件与内置 CLI，清理 lib/mime.mjs 与 lib/export.mjs 中的宿主注释标识。",
+      "增强 lib/archive.mjs::findMailFiles，支持直接传入单个 .eml/.mbox 文件路径，并在目录遍历中拦截越界符号链接。",
+      "集成非信任邮件主题与正文提示注入检测（prompt_injection_flags），确保导出文件严格落在 --data 沙箱内。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "mailbox_scan_and_threads",
+      "description": "Scan an offline .eml directory or .mbox archive, parse RFC 2822/MIME headers, RFC 2047 encoded words, multipart bodies, and attachment metadata, and reconstruct deduplicated email threads.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "archive_path"
+        ],
+        "properties": {
+          "archive_path": {
+            "type": "string",
+            "description": "Relative .eml directory or .mbox file inside --data"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "scan",
+              "threads",
+              "attachments",
+              "search"
+            ],
+            "default": "threads"
+          },
+          "query": {
+            "type": "string",
+            "description": "Search keyword when action='search'"
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 50
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "eml",
+          "mbox"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "mailbox_triage_and_export",
+      "description": "Classify offline email threads into 4 action buckets with Chinese/English deadline extraction and export structured JSON, Markdown brief, or Excel-safe BOM CSV.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "archive_path"
+        ],
+        "properties": {
+          "archive_path": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "csv",
+              "markdown"
+            ],
+            "default": "json"
+          },
+          "include_all": {
+            "type": "boolean",
+            "default": false
+          },
+          "out_path": {
+            "type": "string",
+            "description": "Optional relative output file inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "eml",
+          "mbox"
+        ],
+        "produced_formats": [
+          "json",
+          "csv",
+          "md"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

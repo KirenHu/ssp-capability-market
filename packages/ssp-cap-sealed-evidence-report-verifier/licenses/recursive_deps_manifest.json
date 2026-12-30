@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-sealed-evidence-report-verifier",
+    "service_name": "研究报告不可篡改证据账本与离线验真引擎",
+    "ecosystem": "bundled",
+    "pkg": "sealed-evidence-report-core",
+    "version": "0.5.9",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/sealed-evidence-report-core@0.5.9-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

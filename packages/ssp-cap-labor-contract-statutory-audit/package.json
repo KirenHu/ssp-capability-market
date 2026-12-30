@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-labor-contract-statutory-audit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "劳动合同法定条款与试用期合规批量核查引擎",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-labor-contract-statutory-audit": "./bin/cli.mjs",
+    "ssp-cap-labor-contract-statutory-audit-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

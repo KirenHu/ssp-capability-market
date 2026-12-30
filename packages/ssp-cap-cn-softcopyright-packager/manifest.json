@@ -1,0 +1,242 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-cn-softcopyright-packager",
+  "service_name": "软著登记鉴别材料自动排页打包引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.7.5",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "LEGAL_CONTRACT_COMPLIANCE",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.11.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": true
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态确定性计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Resolve `source_dir`, `out_dir`, `spec_json`, and every image path inside `--data` via `sandbox.resolveInDataDir`, pass `--base-dir <dataDir>` and `HOME=<dataDir>` to vendored Python `.venv/bin/python3`, and block any path or symlink escaping `--data`."
+  },
+  "capability": {
+    "product_summary": "软著登记鉴别材料自动排页打包引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 extract_copyright_source_code、generate_copyright_manual_docx、generate_copyright_application_info 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATELESS，运行栈：node_and_python）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "本引擎严格以离线确定性方式运行，不主动访问外部互联网或调用宿主 GUI/Office 组件。"
+    ],
+    "upstream_fixes_applied": [
+      "Strip `lib/index.js`, `lib/tools.js`, `lib/screens.js` (headless Chrome spawner + `HOST_ENV_VAR`), `host-plugin.patch.yml`, `CHANGELOG.md`, `README.md`, `package.json`, `.done`.",
+      "CRITICAL IMPORT CLOSURE FIX in `lib/pack.js:L9`: `lib/pack.js` statically imports `{ renderScreens } from './screens.js'`. Remove that import and the browser-screenshot branch completely (headless Chrome is not present in offline runner; callers supply static screenshots inside `--data` if desired), and replace default `outRoot = path.resolve('./copyright-out')` (`L125`) with mandatory sandboxed `--data` output dir.",
+      "CRITICAL PROTOCOL & ENV SCRUB in `lib/pyrun.js:L7-8` and ALL 4 Python scripts (`lib/python/applyinfo.py:L388`, `codeextract.py:L315`, `manualgen.py:L488`, `srcgen.py:L277`): replace `HOST_ENV_VAR` with `SSP_VENV_PYTHON` (pointing to vendored `.venv/bin/python3`) and replace IPC stdout marker `##HOST_ENV_VAR##` with `##SSP_JSON##` across both JS and Python.",
+      "CRITICAL SECURITY FIX in `lib/python/manualgen.py:L472`, `srcgen.py:L254`, `applyinfo.py:L379`, `codeextract.py:L307`: `manualgen.py:L472` opens `Path(image).expanduser()` with ZERO base-directory containment (arbitrary local file read/embedding via `../../` or `/etc/...` or `~/`). Add mandatory `--base-dir` (pinned to `--data`) across all 4 Python scripts and enforce `resolved.is_relative_to(base_dir.resolve())` with `os.path.islink`/symlink-escape rejection on every source dir, image path, and output `.docx` path.",
+      "[CRITICAL] lib/python/manualgen.py:L472 (also srcgen.py:L254, applyinfo.py:L379, codeextract.py:L307): CONFIRMED SECURITY BUG: `Path(image).expanduser()` opens caller-supplied image paths with ZERO base-dir containment, allowing arbitrary local file read via `../../`, `/etc/...`, or `~/`.",
+      "[HIGH] lib/pack.js:L9,L125: Statically imports `lib/screens.js` (spawns headless Chrome via `HOST_ENV_VAR`) and defaults output to `path.resolve('./copyright-out')` in cwd.",
+      "[HIGH] lib/pyrun.js:L7-8 & lib/python/{applyinfo,codeextract,manualgen,srcgen}.py: Uses host-branded env `HOST_ENV_VAR` and IPC stdout marker `##HOST_ENV_VAR##` across JS and all 4 Python scripts."
+    ]
+  },
+  "tools": [
+    {
+      "name": "extract_copyright_source_code",
+      "description": "Scan a software source directory inside --data, strip comments/blanks per CPCC rules, and extract front-30 + back-30 pages (50 lines/page) of registration source code into a formatted .docx document.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "source_dir",
+          "software_name",
+          "version",
+          "out_docx"
+        ],
+        "properties": {
+          "source_dir": {
+            "type": "string",
+            "description": "Relative directory path inside --data containing project source files"
+          },
+          "software_name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "out_docx": {
+            "type": "string",
+            "description": "Relative output .docx path inside --data"
+          },
+          "lines_per_page": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 80,
+            "default": 50
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "out_docx",
+          "total_lines",
+          "pages"
+        ],
+        "properties": {
+          "out_docx": {
+            "type": "string"
+          },
+          "total_lines": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "files_scanned": {
+            "type": "integer"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "txt",
+          "js",
+          "ts",
+          "py",
+          "java",
+          "c",
+          "cpp",
+          "go"
+        ],
+        "produced_formats": [
+          "docx",
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "generate_copyright_manual_docx",
+      "description": "Build a CPCC-compliant software user manual .docx from structured sections and optional sandboxed screenshot images inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "software_name",
+          "version",
+          "sections",
+          "out_docx"
+        ],
+        "properties": {
+          "software_name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "out_docx": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "out_docx",
+          "section_count"
+        ],
+        "properties": {
+          "out_docx": {
+            "type": "string"
+          },
+          "section_count": {
+            "type": "integer"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "png",
+          "jpg"
+        ],
+        "produced_formats": [
+          "docx",
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "generate_copyright_application_info",
+      "description": "Generate a CPCC software copyright registration application-info .docx summary sheet from structured metadata inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "metadata",
+          "out_docx"
+        ],
+        "properties": {
+          "metadata": {
+            "type": "object"
+          },
+          "out_docx": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "out_docx"
+        ],
+        "properties": {
+          "out_docx": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "docx",
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

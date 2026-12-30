@@ -1,0 +1,25 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-i18n-ast-auditor
+Service Name: 企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 15 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] ajv@8.21.0 | SPDX: MIT | License: licenses/deps/ajv@8.21.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] fast-deep-equal@3.1.5 | SPDX: MIT | License: licenses/deps/fast-deep-equal@3.1.5-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] json-schema-traverse@1.0.0 | SPDX: MIT | License: licenses/deps/json-schema-traverse@1.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] fast-uri@4.2.4 | SPDX: BSD-3-Clause | License: licenses/deps/fast-uri@4.2.4-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] ajv-formats@3.0.1 | SPDX: MIT | License: licenses/deps/ajv-formats@3.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] xmlchars@2.2.0 | SPDX: MIT | License: licenses/deps/xmlchars@2.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] saxes@6.0.0 | SPDX: ISC | License: licenses/deps/saxes@6.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] yaml@2.9.1 | SPDX: ISC | License: licenses/deps/yaml@2.9.1-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @vue/shared@3.5.48 | SPDX: MIT | License: licenses/deps/vue__shared@3.5.48-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] entities@9.0.0 | SPDX: BSD-2-Clause | License: licenses/deps/entities@9.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @vue/compiler-core@3.5.48 | SPDX: MIT | License: licenses/deps/vue__compiler-core@3.5.48-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @babel/parser@8.1.9 | SPDX: MIT | License: licenses/deps/babel__parser@8.1.9-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] estree-walker@3.0.3 | SPDX: MIT | License: licenses/deps/estree-walker@3.0.3-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] source-map-js@1.3.0 | SPDX: BSD-3-Clause | License: licenses/deps/source-map-js@1.3.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @vue/compiler-dom@3.5.48 | SPDX: MIT | License: licenses/deps/vue__compiler-dom@3.5.48-LICENSE | Status: GREEN_PERMISSIVE

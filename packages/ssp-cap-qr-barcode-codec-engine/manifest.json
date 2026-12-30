@@ -1,0 +1,211 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-qr-barcode-codec-engine",
+  "service_name": "二维码与工业条码编解码引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.1",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "完全离线二维码与工业条码编解码服务，彻底移除远程 URL 拉取（阻断 SSRF），所有输入输出图像路径严格限定在租户 --data 沙箱内，并对解码得到的非信任扫码文本执行提示注入检测。"
+  },
+  "capability": {
+    "product_summary": "纯离线基于纯 JS 双引擎（jsQR + ZXing MultiFormatReader）识别本地 PNG/JPEG 图片中的二维码与工业条码（QR/Code128/EAN/UPC/DataMatrix 等），并支持将 UTF-8/中文文本确定性编码生成高容错率二维码 PNG 图片。",
+    "usable_boundaries": "仅接受租户沙箱内的本地 PNG/JPEG 图像文件（默认上限 20MB，JPEG 解码内存硬上限 64MB）；不支持 WebP 或远程 HTTP/HTTPS URL，遇到不支持格式或损坏图像显式报错隔离。",
+    "known_limitations": [
+      "不支持 WebP/GIF/HEIC 输入格式，需先转为 PNG 或 JPEG 后解码。",
+      "严重模糊、极端透视畸变或低对比度拍摄图像可能无法检出（返回 found=false, content=null）。"
+    ],
+    "upstream_fixes_applied": [
+      "高危安全修复（lib/decode.js::loadImageBytes）：彻底删除 http(s):// 远程 fetch() 拉取分支，遇到 URL 输入立即抛出 E_OFFLINE_ONLY 阻断 SSRF 漏洞并确保纯离线运行。",
+      "高危安全与品牌修复（lib/generate.js）：移除默认输出目录中的外部宿主前缀改为 qr-out，并通过 sandbox.resolve 严格校验 out_path/fileName 彻底修复目录穿越漏洞。",
+      "内存 DoS 防护（lib/decode.js::toRgba）：将 jpeg-js maxMemoryUsageInMB 从 512MB 下调至 64MB，防止恶意构造 JPEG 解压炸弹耗尽容器内存。",
+      "新增 error_correction（L/M/Q/H）纠错等级参数透传，并对解码出的非信任扫码内容增加提示注入特征检测（prompt_injection_flags）。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "decode_qr_barcode",
+      "description": "使用纯离线双引擎（jsQR + ZXing）解码租户沙箱内本地 PNG/JPEG 图像中的二维码与工业 1D/2D 条码，拒绝一切 http(s):// 远程 URL 并对解码文本执行提示注入检测。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "image_path"
+        ],
+        "properties": {
+          "image_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的本地 PNG/JPEG 文件路径（拒绝 http/https URL；传目录时列出目录内图像）"
+          },
+          "max_input_bytes": {
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 20971520,
+            "default": 20971520
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "found",
+          "content",
+          "format",
+          "engine"
+        ],
+        "properties": {
+          "found": {
+            "type": "boolean"
+          },
+          "content": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "engine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prompt_injection_flags": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "png",
+          "jpeg",
+          "jpg"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "generate_qr_code",
+      "description": "将任意 UTF-8/中文业务文本离线编码生成确定性二维码 PNG 图片并原子写入租户 --data 沙箱目录。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "待编码的文本内容"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 128,
+            "maximum": 2048,
+            "default": 256,
+            "description": "输出图片边长（像素）"
+          },
+          "error_correction": {
+            "type": "string",
+            "enum": [
+              "L",
+              "M",
+              "Q",
+              "H"
+            ],
+            "default": "M",
+            "description": "二维码纠错级别"
+          },
+          "out_path": {
+            "type": "string",
+            "description": "可选：相对 --data 的输出 PNG 路径（默认写入 qr-out/qr-<ts>.png）"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "path",
+          "bytes",
+          "size",
+          "text"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "error_correction": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": true,
+        "accepted_formats": [],
+        "produced_formats": [
+          "png",
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

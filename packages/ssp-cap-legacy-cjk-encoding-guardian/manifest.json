@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-legacy-cjk-encoding-guardian",
+  "service_name": "多字符集文件无损检测与编辑引擎",
+  "version": "1.0.0",
+  "upstream_version": "1.6.2",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态离线多字符集文件读写引擎，所有文件路径与原子临时文件严格限定在租户 --data 沙箱内，强制拦截路径穿越、符号链接逃逸与非信任文件内容提示注入。"
+  },
+  "capability": {
+    "product_summary": "离线检测并无损读写 GB18030、GBK、Big5、Shift_JIS、EUC-KR、UTF-8/BOM、UTF-16LE/BE 等多字符集历史业务文件，精准识别 BOM 与 CRLF/LF/CR 换行风格，执行字符串替换后按原字符集、原 BOM 与原换行符原子写回并输出统一 Diff；遇到目标编码无法表示的字符（如 Emoji 写入 GBK）强制阻断绝不静默写成问号乱码。",
+    "usable_boundaries": "适用于企业存量文本、CSV、配置、SQL 及源代码文件；包含空字节或不可解码字节序列的二进制文件将被显式拒识，冲突 BOM 的强制编码覆盖将被安全拒绝。",
+    "known_limitations": [
+      "极短且无中文/多字节特征的纯 ASCII 文件默认归类为 UTF-8，需要指定传统编码写回时可通过 encoding_override 显式声明。",
+      "本引擎按文件级整体原子重写，不支持超大型 GB 级日志流式编辑。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离原版全部 22 个宿主依赖包（lib/io.js、lib/config.js、lib/sandbox.js、lib/tool-*.js），直接基于纯核心编解码与原子写入模块构建服务。",
+      "修复 lib/encoding-state.js 对已剥离宿主文件 ./prompts.js 的静态导入依赖，改为内联 SSP 原生 reReadCall 辅助函数，杜绝 ERR_MODULE_NOT_FOUND。",
+      "离线内置 Linux 兼容 iconv-lite@0.6.3（含 safer-buffer@2.1.2）与 chardet@2.2.0 依赖，并通过包内 vendor/node_modules 确定性加载。",
+      "清理全部模块注释中的外部宿主命名残留，补齐空字节二进制文件拒识与目录浏览安全边界。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "detect_and_read_encoded_file",
+      "description": "离线检测租户沙箱内多字符集文件（GB18030/GBK/Big5/Shift_JIS/EUC-KR/UTF-8/UTF-16）的真实编码、BOM 标记与换行符风格，并返回无损解码文本。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file_path"
+        ],
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的文件路径（传目录时列出目录条目）"
+          },
+          "encoding_override": {
+            "type": "string",
+            "description": "可选：强制指定编码名称（与 BOM 冲突时报错保护）"
+          },
+          "allowlist": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "可选：候选编码白名单"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "encoding",
+          "has_bom",
+          "line_ending",
+          "text"
+        ],
+        "properties": {
+          "encoding": {
+            "type": "string"
+          },
+          "has_bom": {
+            "type": "boolean"
+          },
+          "line_ending": {
+            "type": "string"
+          },
+          "candidates": {
+            "type": "array"
+          },
+          "text": {
+            "type": "string"
+          },
+          "prompt_injection_flags": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "txt",
+          "csv",
+          "c",
+          "h",
+          "java",
+          "sql",
+          "xml",
+          "ini"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "edit_file_preserving_encoding",
+      "description": "对租户沙箱内的传统多字符集文件执行精确字符串替换，严格保留原字符集、原 BOM 字节与原 CRLF/LF 换行符并原子落盘，输出统一 Diff；遇到不可映射字符立即拒绝写入以防静默乱码。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file_path",
+          "target",
+          "replacement"
+        ],
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的待编辑文件路径"
+          },
+          "target": {
+            "type": "string",
+            "description": "待替换的精确原文子串"
+          },
+          "replacement": {
+            "type": "string",
+            "description": "替换后的新文本"
+          },
+          "encoding_override": {
+            "type": "string",
+            "description": "可选：显式指定编码"
+          },
+          "replace_all": {
+            "type": "boolean",
+            "default": false,
+            "description": "是否替换全部匹配项"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "encoding",
+          "preserved_bom",
+          "preserved_ending",
+          "replacements",
+          "diff_hunks"
+        ],
+        "properties": {
+          "encoding": {
+            "type": "string"
+          },
+          "preserved_bom": {
+            "type": "boolean"
+          },
+          "preserved_ending": {
+            "type": "string"
+          },
+          "replacements": {
+            "type": "integer"
+          },
+          "diff_hunks": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "txt",
+          "csv",
+          "c",
+          "java",
+          "sql",
+          "xml"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

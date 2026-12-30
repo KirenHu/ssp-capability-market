@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-cn-bib-gbt7714-formatter",
+  "version": "1.0.0",
+  "description": "零依赖中文学术题录解析与 GB/T 7714-2025 / GB/T 7714-2015 / APA 7th 参考文献格式化引擎，离线解析 CNKI RefWorks、NoteExpress、RIS、EndNote 与 BibTeX，并执行元数据完整性校验与确定性作者截断。",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cn-bib-gbt7714-formatter": "./bin/cli.mjs",
+    "ssp-cn-bib-gbt7714-formatter-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

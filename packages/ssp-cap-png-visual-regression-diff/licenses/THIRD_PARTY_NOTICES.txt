@@ -1,0 +1,34 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-png-visual-regression-diff
+Service Name: PNG 界面视觉回归像素比对与 DOM 结构差异审计引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 24 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] visual-regression-diff-core@0.1.21 | SPDX: MIT | License: licenses/deps/visual-regression-diff-core@0.1.21-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] ajv@8.21.0 | SPDX: MIT | License: licenses/deps/ajv@8.21.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] fast-deep-equal@3.1.5 | SPDX: MIT | License: licenses/deps/fast-deep-equal@3.1.5-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] json-schema-traverse@1.0.0 | SPDX: MIT | License: licenses/deps/json-schema-traverse@1.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] fast-uri@4.2.4 | SPDX: BSD-3-Clause | License: licenses/deps/fast-uri@4.2.4-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] ajv-formats@3.0.1 | SPDX: MIT | License: licenses/deps/ajv-formats@3.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] pngjs@7.0.0 | SPDX: MIT | License: licenses/deps/pngjs@7.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] yaml@2.9.1 | SPDX: ISC | License: licenses/deps/yaml@2.9.1-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] zod@4.6.7 | SPDX: MIT | License: licenses/deps/zod@4.6.7-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @modelcontextprotocol/sdk@1.32.3 | SPDX: MIT | License: licenses/deps/modelcontextprotocol__sdk@1.32.3-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] zod-to-json-schema@3.25.2 | SPDX: ISC | License: licenses/deps/zod-to-json-schema@3.25.2-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] pixelmatch@8.0.0 | SPDX: ISC | License: licenses/deps/pixelmatch@8.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] css-what@8.1.0 | SPDX: BSD-2-Clause | License: licenses/deps/css-what@8.1.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] domelementtype@3.0.0 | SPDX: BSD-2-Clause | License: licenses/deps/domelementtype@3.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] domhandler@6.0.1 | SPDX: BSD-2-Clause | License: licenses/deps/domhandler@6.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] boolbase@2.0.0 | SPDX: ISC | License: licenses/deps/boolbase@2.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] domutils@4.1.2 | SPDX: BSD-2-Clause | License: licenses/deps/domutils@4.1.2-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] dom-serializer@3.2.0 | SPDX: MIT | License: licenses/deps/dom-serializer@3.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] entities@9.0.0 | SPDX: BSD-2-Clause | License: licenses/deps/entities@9.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] css-select@7.0.0 | SPDX: BSD-2-Clause | License: licenses/deps/css-select@7.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] nth-check@3.0.1 | SPDX: BSD-2-Clause | License: licenses/deps/nth-check@3.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] parse5@8.1.1 | SPDX: MIT | License: licenses/deps/parse5@8.1.1-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] parse5-htmlparser2-tree-adapter@8.0.2 | SPDX: MIT | License: licenses/deps/parse5-htmlparser2-tree-adapter@8.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] fflate@0.8.4 | SPDX: MIT | License: licenses/deps/fflate@0.8.4-LICENSE | Status: GREEN_PERMISSIVE

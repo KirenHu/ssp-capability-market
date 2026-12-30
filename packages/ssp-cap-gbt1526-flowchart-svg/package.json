@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-gbt1526-flowchart-svg",
+  "version": "1.0.0",
+  "description": "Offline GB/T 1526-1989 (ISO 5807) compliant pure-vector SVG flowchart compiler from Mermaid flowchart DSL.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22.0.0" },
+  "bin": {
+    "ssp-gbt1526-flowchart-svg": "./bin/cli.mjs",
+    "ssp-gbt1526-flowchart-svg-mcp": "./bin/mcp.mjs"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-headless-html-rasterizer",
+  "service_name": "无浏览器原生HTML/CSS图像渲染引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态离线光栅化引擎，所有 html_path、font_files 与 out_path 严格限定在 --data 沙箱内（仅系统回退只读检查 /usr/share/fonts），零脚本执行与零外网请求。"
+  },
+  "capability": {
+    "product_summary": "无浏览器原生 HTML/CSS 离线图像渲染引擎：基于便携式 Rust/WASM Takumi 排版光栅化内核（零 Chromium/Playwright/GUI），将静态 HTML/CSS 卡片确定性渲染为 PNG / JPEG / WebP 图像，绝不执行脚本、绝不发起网络请求。",
+    "usable_boundaries": "适用于静态 HTML/CSS 卡片、报表摘要图与 OpenGraph 图像离线光栅化（最大输出 4096x4096，缩放 0.5x..4x）；CJK 汉字渲染需传入沙箱内开源字体文件或系统 /usr/share/fonts 字体。",
+    "known_limitations": [
+      "仅渲染静态 HTML/CSS 布局子集，故意忽略且绝不执行任何 <script> 脚本或外部远程图片/字体请求。",
+      "最小化 Linux 容器默认不含 CJK 字体，如需渲染中文字符请通过 font_files 参数传入沙箱内 TTF/OTF/WOFF2 字体。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离上游宿主入口与含宿主标识的自测脚本，采用便携式 @takumi-rs/wasm 离线后端实现 Linux x86_64 与 aarch64 零平台二进制全兼容。",
+      "修复 lib/render.js 缺少画布尺寸上限与格式校验的缺陷，强制限制 width*scale <= 4096、height*scale <= 4096、scale 范围 [0.5, 4] 及 format 白名单（png/jpeg/webp），彻底防超大尺寸 OOM。",
+      "修复 lib/fonts.js 环境变量命名（改用 SSP_HTML_RASTER_FONTS）并强制对调用方传入的 font_files 执行 --data 沙箱校验，阻断任意宿主机文件读取。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "html_rasterize_image",
+      "description": "Render static HTML/CSS markup offline (no Chromium/Playwright/GUI) via Rust/WASM Takumi layout engine to PNG, JPEG, or WebP file inside --data or base64 payload.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "width",
+          "height"
+        ],
+        "properties": {
+          "html": {
+            "type": "string",
+            "description": "Inline static HTML/CSS markup"
+          },
+          "html_path": {
+            "type": "string",
+            "description": "Optional relative HTML file inside --data"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4096
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4096
+          },
+          "scale": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 4,
+            "default": 2
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "png",
+              "jpeg",
+              "webp"
+            ],
+            "default": "png"
+          },
+          "font_files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "out_path": {
+            "type": "string",
+            "description": "Optional relative output image path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "html",
+          "ttf",
+          "otf",
+          "ttc",
+          "woff2"
+        ],
+        "produced_formats": [
+          "png",
+          "jpeg",
+          "webp",
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

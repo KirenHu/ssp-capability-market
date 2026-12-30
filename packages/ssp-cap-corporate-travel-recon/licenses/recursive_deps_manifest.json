@@ -1,0 +1,112 @@
+[
+  {
+    "service_id": "ssp-cap-corporate-travel-recon",
+    "service_name": "企业差旅订单/发票/商旅卡三方对账引擎",
+    "ecosystem": "bundled",
+    "pkg": "corporate-travel-recon-core",
+    "version": "0.2.16",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/corporate-travel-recon-core@0.2.16-LICENSE",
+    "notice_rel_path": "licenses/deps/corporate-travel-recon-core@0.2.16-NOTICE",
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-corporate-travel-recon",
+    "service_name": "企业差旅订单/发票/商旅卡三方对账引擎",
+    "ecosystem": "npm",
+    "pkg": "adler-32",
+    "version": "1.3.1",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/adler-32@1.3.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-corporate-travel-recon",
+    "service_name": "企业差旅订单/发票/商旅卡三方对账引擎",
+    "ecosystem": "npm",
+    "pkg": "cfb",
+    "version": "1.2.2",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/cfb@1.2.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-corporate-travel-recon",
+    "service_name": "企业差旅订单/发票/商旅卡三方对账引擎",
+    "ecosystem": "npm",
+    "pkg": "codepage",
+    "version": "1.15.0",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/codepage@1.15.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-corporate-travel-recon",
+    "service_name": "企业差旅订单/发票/商旅卡三方对账引擎",
+    "ecosystem": "npm",
+    "pkg": "crc-32",
+    "version": "1.2.2",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/crc-32@1.2.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-corporate-travel-recon",
+    "service_name": "企业差旅订单/发票/商旅卡三方对账引擎",
+    "ecosystem": "npm",
+    "pkg": "frac",
+    "version": "1.1.2",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/frac@1.1.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-corporate-travel-recon",
+    "service_name": "企业差旅订单/发票/商旅卡三方对账引擎",
+    "ecosystem": "npm",
+    "pkg": "ssf",
+    "version": "0.11.2",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/ssf@0.11.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-corporate-travel-recon",
+    "service_name": "企业差旅订单/发票/商旅卡三方对账引擎",
+    "ecosystem": "npm",
+    "pkg": "wmf",
+    "version": "1.0.2",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/wmf@1.0.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-corporate-travel-recon",
+    "service_name": "企业差旅订单/发票/商旅卡三方对账引擎",
+    "ecosystem": "npm",
+    "pkg": "word",
+    "version": "0.3.0",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/word@0.3.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-corporate-travel-recon",
+    "service_name": "企业差旅订单/发票/商旅卡三方对账引擎",
+    "ecosystem": "npm",
+    "pkg": "xlsx",
+    "version": "0.18.5",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/xlsx@0.18.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

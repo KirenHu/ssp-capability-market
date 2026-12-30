@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-supplier-three-way-recon",
+  "service_name": "采购三单匹配对账引擎（PO/送货单/发票）",
+  "version": "1.0.0",
+  "upstream_version": "1.0.1",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "TRAVEL_EXPENSE_PROCUREMENT",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "单租户状态隔离服务，配置（config.json）、导入台账（datasets.json）、对账批次记录（runs/）与导出报告严格限定在 --data <dir> 沙箱目录内，完全消除宿主主目录写入并拦截路径穿越、符号链接逃逸与非信任字段提示注入。"
+  },
+  "capability": {
+    "product_summary": "离线读取采购订单（PO）、送货单（Delivery）与发票（Invoice）的 CSV/TSV/JSON/XLSX 数据，按单号精确匹配结合供应商名称归一化/金额/数量/日期窗口多维度模糊评分完成三单勾稽，自动暴露金额超差、数量差异、缺票/缺单、单号重复与超期延迟异常，支持批次持久化、人工复核结论留痕及防公式注入 CSV/Markdown 对账报告导出。",
+    "usable_boundaries": "适用于带中文或标准英文字段表头的 PO/送货单/发票台账对账，支持 .csv/.tsv/.txt/.json/.xlsx/.xls 离线读取；对同时包含不含税金额与含税金额/价税合计的表头优先映射含税总额，并对非法公历日期与损坏金额单元格拒绝静默转换。",
+    "known_limitations": [
+      "表头自动识别依赖至少两列可匹配的单号/供应商/金额等标准字段别名，非标自定义表头需通过 config_override.fieldAliases 补充映射。",
+      "异常复核结论仅写入租户本地对账批次状态，不自动触发 ERP 付款或红字冲销流程。"
+    ],
+    "upstream_fixes_applied": [
+      "修复原版 util.js::parseAmount 三处严重财务缺陷：（1）修复 (-100) 双重取反变成 +100 的缺陷；（2）修复盲目清洗非数字字符导致 100abc200 静默拼接为 100200 的缺陷（改为严格正则校验返回 null）；（3）修复 IEEE-754 Math.round(1.005 * 100) / 100 === 1 少算 1 分的浮点精度错误，改用精确十进制 BigInt 半入分舍入（1.005 -> 1.01）。",
+      "修复原版 util.js::normalizeDate 接受 2026-02-31 等非法公历日期并静默滚动为 2026-03-03 的缺陷，新增真实公历年月日往返校验。",
+      "修复原版 import.js::mapHeaders 按列顺序子串匹配导致“不含税金额”抢先匹配“金额”而忽略“含税金额/价税合计”的缺陷，改为含税金额/价税合计最高优先级评分映射。",
+      "修复原版 matcher.js::withinTolerance 因 IEEE-754 减法噪声（100.02 - 100.01 = 0.010000000000005116 > 0.01 + 1e-9）导致恰好 0.01 元差额误报超差的缺陷。",
+      "修复原版 util.js::escapeCsv 缺少电子表格公式注入防护的缺陷，对 =/+/-/@ 开头的非数值文本单元格自动前置单引号中和。",
+      "彻底移除 util.js::resolveDataDir 对宿主主目录及外部环境变量的回退逻辑与 export.js 页脚外部标识，强制全部状态与导出收口于 --data 租户沙箱。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "reconcile_supplier_three_way",
+      "description": "从租户沙箱导入 PO、送货单、发票文件（支持 CSV/TSV/JSON/XLSX 或目录自动发现），执行三单精确与模糊匹配、异常分级审计、批次持久化，并可选导出防公式注入的差异/已匹配 CSV 与 Markdown 报告。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "workspace_dir": {
+            "type": "string",
+            "description": "可选相对 --data 沙箱目录，自动发现其中的 po/delivery/invoice 文件"
+          },
+          "po_file": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的采购订单文件路径"
+          },
+          "delivery_file": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的送货单文件路径"
+          },
+          "invoice_file": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的发票文件路径"
+          },
+          "config_override": {
+            "type": "object",
+            "description": "可选本次对账容差、字段别名或超期阈值覆盖配置"
+          },
+          "export_dir": {
+            "type": "string",
+            "description": "可选相对 --data 沙箱目录的对账报告导出目录"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["run_id", "summary", "groups", "exceptions"],
+        "properties": {
+          "run_id": { "type": ["string", "null"] },
+          "summary": { "type": "object" },
+          "groups": { "type": "array" },
+          "exceptions": { "type": "array" },
+          "exports": { "type": "object" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["csv", "tsv", "json", "xlsx"],
+        "produced_formats": ["json", "csv", "md"]
+      }
+    },
+    {
+      "name": "decide_recon_exception",
+      "description": "查询租户沙箱内历史对账批次，或对指定对账差异条目/单元记录人工复核结论（accepted/rejected）与核对标记。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["list_runs", "get_run", "decide_exception", "mark_checked"]
+          },
+          "run_id": { "type": "string" },
+          "exception_id": { "type": "string" },
+          "group_id": { "type": "string" },
+          "decision": { "type": "string", "enum": ["accepted", "rejected"] },
+          "note": { "type": "string" },
+          "all": { "type": "boolean" },
+          "limit": { "type": "integer" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "data": { "type": "object" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

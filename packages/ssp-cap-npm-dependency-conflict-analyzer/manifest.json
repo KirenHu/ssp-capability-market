@@ -1,0 +1,182 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-npm-dependency-conflict-analyzer",
+  "service_name": "Node 依赖图冲突与锁文件漂移治理引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "CODE_AST_LINT_QUALITY",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态只读依赖分析服务，所有 project_dir 均严格限定在单租户 --data 沙箱内，跳过并拦截越界符号链接，零磁盘写入。"
+  },
+  "capability": {
+    "product_summary": "纯离线只读分析 Node.js 项目依赖树（node_modules 与 package-lock.json），支持按包溯源依赖链（why）、去重统计多副本磁盘占用（dupes，自动识别 pnpm 共享 realpath 链接）、识别真实 peerDependency 冲突与锁文件漂移（conflicts），并生成只读修复方案与 overrides 片段（fix-plan）。",
+    "usable_boundaries": "适用于包含 package.json 与本地 node_modules 的 npm/pnpm/yarn 项目只读分析；不执行安装或网络请求，file:/npm:/git:/dist-tag 协议与 pnpm-lock.yaml/yarn.lock 诚实标注为未判定。",
+    "known_limitations": [
+      "严格只读分析本地依赖目录，不执行 npm install 或任何磁盘写入。",
+      "锁文件对比覆盖 package-lock.json 与 npm-shrinkwrap.json；pnpm-lock.yaml 与 yarn.lock 仅标记未解析。",
+      "非 semver 区间（file:、git:、npm: 别名、dist-tag）诚实标注为 unevaluated，不误报冲突。"
+    ],
+    "upstream_fixes_applied": [
+      "移除上游宿主适配插件与内置 CLI，清理 lib/report.mjs、lib/actions.mjs、lib/format.mjs 中的宿主品牌标识。",
+      "移除 process.cwd() 与 os.homedir() 默认回退，强制绑定显式 --data 沙箱内 project_dir。",
+      "加固 lib/scan.mjs 符号链接解析与模块向上查找边界，拦截逃逸沙箱的符号链接并防止 resolvePackageFrom 越出项目根目录。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "npm_dep_why",
+      "description": "Explain why a specific npm package is installed (including multiple copies) and trace every dependency chain pulling it into node_modules.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "project_dir",
+          "package_name"
+        ],
+        "properties": {
+          "project_dir": {
+            "type": "string",
+            "description": "Relative Node project directory inside --data"
+          },
+          "package_name": {
+            "type": "string",
+            "description": "Target npm package name (e.g. 'react' or '@scope/pkg')"
+          },
+          "sizes": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "npm_dep_dupes",
+      "description": "Detect duplicate installed copies of npm packages across node_modules (deduplicating pnpm hard/symlink realpaths) with per-copy disk byte sizes.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "project_dir"
+        ],
+        "properties": {
+          "project_dir": {
+            "type": "string"
+          },
+          "min_copies": {
+            "type": "integer",
+            "minimum": 2,
+            "default": 2
+          },
+          "sizes": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "npm_dep_conflicts_and_fix_plan",
+      "description": "Distinguish real peerDependency version conflicts from missing optional peers, detect package-lock.json drift, and optionally emit a read-only remediation plan with overrides snippets.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "project_dir",
+          "action"
+        ],
+        "properties": {
+          "project_dir": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "conflicts",
+              "fix-plan"
+            ]
+          },
+          "max_packages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-structured-diagram-renderer",
+  "service_name": "结构化技术图表确定性渲染与可读性校验引擎",
+  "version": "1.0.0",
+  "upstream_version": "1.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "VERTICAL_INDUSTRY_SCIENCE_EDU_MED",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.9.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "零第三方 Python 依赖、零浏览器的无状态图表渲染与 IR 提取引擎；所有输入 spec/图表文件与输出 HTML/SVG 严格限定在租户 --data 沙箱内，内置 XXE 与解压炸弹上限防护并彻底禁用 Chromium PNG 截图路径。"
+  },
+  "capability": {
+    "product_summary": "基于 100% Python 标准库将结构化图表 IR JSON（支持 architecture / flow / layers / sequence / tree / timeline / quadrant / bar 八类技术图）确定性渲染为自包含可读 HTML 与纯矢量 SVG，自动执行几何重叠自检（self_check）与阅读理解度审计（comprehension_check），并支持将 .drawio、.excalidraw 与 Mermaid .mmd 逆向解析为标准图谱 IR JSON。",
+    "usable_boundaries": "纯无头离线渲染 HTML 与矢量 SVG；已显式禁用依赖本地 Chrome/Edge/Chromium 的 --png 光栅化路径；对 .drawio 文件强制拦截 XML DOCTYPE/ENTITY（防 XXE）与超 64MB 膨胀流（防 deflate 炸弹）。",
+    "known_limitations": [
+      "纯无头容器环境仅支持输出自包含 HTML 与标准矢量 SVG，不支持需要本地 Chrome/Chromium 浏览器的 PNG 光栅化导出（请求 PNG 时显式报错 E_HEADLESS_SVG_ONLY）。",
+      "Mermaid 逆向提取覆盖常见 flowchart/graph/sequence 语法，高度非标自定义指令将作为原始文本保留或显式报错。"
+    ],
+    "upstream_fixes_applied": [
+      "关键无头容器改造（export.py）：彻底删除 find_browser()、CHROME_CANDIDATES 与 Chromium rasterize() 调用，仅暴露纯 Python --svg 矢量导出，请求 --png 时立即返回明确错误 E_HEADLESS_SVG_ONLY。",
+      "剥离原版宿主插件壳层、安装脚本与对话提示文档，保持 7 个核心 Python 脚本与 assets/template.html 相对路径自包含运行。",
+      "在服务封装层增加全路径租户沙箱校验、符号链接逃逸拦截及图表标签非信任文本提示注入检测。",
+      "修复上游 render.py::build_html 对 meta.takeaway、slug 与 step.node 未经 HTML 转义直接插值导致 Stored XSS（原始 <script> 穿透输出 HTML）的安全漏洞，并移除外链 Google Fonts 满足纯离线 self_check --offline 规范。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "render_structured_diagram",
+      "description": "离线将结构化图表 IR JSON（支持 8 类技术图表）渲染为自包含可读 HTML 与可选纯矢量 SVG，并执行几何排版自检（self_check）与信息理解度评估（comprehension_check）。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "spec_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的图表 IR JSON 文件路径（传目录且省略 spec/out_html_path 时列出目录内 spec 文件）"
+          },
+          "spec": {
+            "type": "object",
+            "description": "内联图表 IR JSON 对象（与 spec_path 二选一）"
+          },
+          "out_html_path": {
+            "type": "string",
+            "description": "相对 --data 的输出 HTML 文件路径"
+          },
+          "out_svg_path": {
+            "type": "string",
+            "description": "可选：相对 --data 的纯矢量 SVG 导出路径"
+          },
+          "out_png_path": {
+            "type": "string",
+            "description": "已禁用：无头容器拒绝依赖浏览器的 PNG 光栅化并返回 E_HEADLESS_SVG_ONLY"
+          },
+          "run_checks": {
+            "type": "boolean",
+            "default": true,
+            "description": "是否运行 self_check 与 comprehension_check"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "out_html_path"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "out_html_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "out_svg_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "self_check": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "comprehension": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "prompt_injection_flags": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "html",
+          "svg",
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "extract_diagram_ir",
+      "description": "纯离线确定性解析租户沙箱内的 .drawio（内置防 XXE 与防 deflate 炸弹）、.excalidraw 或 Mermaid .mmd 图表文件为标准化图谱 IR JSON（节点、边、分组、环路与核心节点）。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_path",
+          "format"
+        ],
+        "properties": {
+          "source_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的待解析图表文件路径"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "drawio",
+              "excalidraw",
+              "mermaid"
+            ],
+            "description": "源文件格式"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "ir"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "format": {
+            "type": "string"
+          },
+          "ir": {
+            "type": "object"
+          },
+          "prompt_injection_flags": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "drawio",
+          "xml",
+          "excalidraw",
+          "json",
+          "mmd",
+          "md"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

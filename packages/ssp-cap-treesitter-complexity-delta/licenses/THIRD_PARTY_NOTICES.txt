@@ -1,0 +1,17 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-treesitter-complexity-delta
+Service Name: Tree-sitter WASM 多语言函数圈复杂度与演进增量分析引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 7 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] tree-sitter-typescript@0.23.2 | SPDX: MIT | License: licenses/deps/tree-sitter-typescript@0.23.2-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] tree-sitter-python@0.25.0 | SPDX: MIT | License: licenses/deps/tree-sitter-python@0.25.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] tree-sitter-go@0.25.0 | SPDX: MIT | License: licenses/deps/tree-sitter-go@0.25.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ignore@7.0.18 | SPDX: MIT | License: licenses/deps/ignore@7.0.18-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] picomatch@4.0.7 | SPDX: MIT | License: licenses/deps/picomatch@4.0.7-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] web-tree-sitter@0.27.0 | SPDX: MIT | License: licenses/deps/web-tree-sitter@0.27.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] zod@4.6.6 | SPDX: MIT | License: licenses/deps/zod@4.6.6-LICENSE | Status: GREEN_PERMISSIVE

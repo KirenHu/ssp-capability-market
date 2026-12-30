@@ -1,0 +1,174 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-git-secfix-attribution-gate",
+  "service_name": "Git 安全修复归因验证与反敷衍（Anti-Bypass）代码门禁引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.11.2",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "SECURITY_SAST_SBOM_CRYPTO",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态确定性计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Resolve `repo_dir`, `contract_path`, and optional `out_path` strictly inside `--data` via `sandbox.resolveInDataDir(dataDir, p)`; always pass `--cwd <resolvedRepoDir>` and strip `--allow-exec`."
+  },
+  "capability": {
+    "product_summary": "Git 安全修复归因验证与反敷衍（Anti-Bypass）代码门禁引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 evaluate_secfix_gate、analyze_code_deps_and_coverage 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATELESS，运行栈：node_only）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "Git history attribution requires external `git` CLI (absent in minimal `Dockerfile.runner`); `deps`, `coverage`, and static `gate` checks run 100% pure JS offline, while `history` degrades gracefully to `UNMEASURED`."
+    ],
+    "upstream_fixes_applied": [
+      "Strip `__init__.py` (Hermes slash-command shim — service is 100% pure Node.js with zero Python/PyPI deps!), `plugin/`, `plugin.yaml`, `host-plugin.patch.yml`, `.agents/`, `.claude/`, `.cursor/`, `.github/`, `.opencode/`, `assets/`, `package.json`, `README.md`, `.extracted_ok`.",
+      "CRITICAL SECURITY FIX in `src/gate.js` & `src/cli.js:L911`: (1) disable `--allow-exec` / reproduce-command execution (`execFile`) completely in the SSP wrapper so untrusted contract payloads can NEVER execute arbitrary OS commands; (2) confine `--cwd` and `--out` strictly inside `--data` via `sandbox.resolveInDataDir(dataDir, p)` (upstream `src/cli.js:L911` wrote `--out` to arbitrary `path.resolve(flags.out)`).",
+      "OFFLINE RUNNER COMPATIBILITY for `src/git.js` & `src/facts/history.js`: `Dockerfile.runner` does NOT install `git`. Pure-JS `deps`, `coverage`, and `gate` (static contract/AST/anti-bypass checks) work 100% offline with zero external binaries; `history`/`audit` gracefully report `UNMEASURED` (exit code 2) when `git` is absent — document `git` as optional host prerequisite for commit-history attribution in manifest.",
+      "[CRITICAL] src/gate.js (`--verify` / `--allow-exec`) & src/cli.js:L911 (`--out`): `--allow-exec` runs arbitrary commands from contracts via `execFile`, and `--out` writes to arbitrary unvalidated `path.resolve(flags.out)`."
+    ]
+  },
+  "tools": [
+    {
+      "name": "evaluate_secfix_gate",
+      "description": "Evaluate a security-fix contract and anti-bypass policy against target source files inside --data (verifying fix attribution, forbidden bypass suppressions, and contract obligations without executing untrusted shell commands).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "repo_dir",
+          "contract"
+        ],
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Relative repository/code directory inside --data"
+          },
+          "contract": {
+            "type": [
+              "object",
+              "string"
+            ],
+            "description": "Fix-attribution contract JSON object or relative path inside --data"
+          },
+          "out_path": {
+            "type": "string",
+            "description": "Optional relative report JSON path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "verdict",
+          "checks"
+        ],
+        "properties": {
+          "verdict": {
+            "type": "string"
+          },
+          "checks": {
+            "type": "array"
+          },
+          "exit_code": {
+            "type": "integer"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "js",
+          "ts",
+          "py",
+          "go",
+          "java"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "analyze_code_deps_and_coverage",
+      "description": "Build static dependency graph and test/fix coverage attribution facts for a codebase inside --data (pure JS, requires no git binary).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "repo_dir"
+        ],
+        "properties": {
+          "repo_dir": {
+            "type": "string"
+          },
+          "coverage_path": {
+            "type": "string",
+            "description": "Optional relative coverage report path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "deps",
+          "coverage"
+        ],
+        "properties": {
+          "deps": {
+            "type": "object"
+          },
+          "coverage": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "js",
+          "ts",
+          "py",
+          "json",
+          "lcov"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

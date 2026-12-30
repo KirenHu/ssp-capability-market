@@ -1,0 +1,12 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-cpp-doxygen-signature-sync
+Service Name: C/C++ Tree-sitter 函数签名解析与 Doxygen 注释同步校验引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 2 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [PyPI] tree-sitter@0.25.2 | SPDX: MIT | License: licenses/deps/tree-sitter@0.25.2-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] tree-sitter-cpp@0.23.4 | SPDX: MIT | License: licenses/deps/tree-sitter-cpp@0.23.4-LICENSE | Status: GREEN_PERMISSIVE

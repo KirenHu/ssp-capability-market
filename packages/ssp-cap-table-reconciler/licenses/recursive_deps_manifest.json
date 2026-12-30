@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-table-reconciler",
+    "service_name": "跨工作簿主键对账与差异核查引擎",
+    "ecosystem": "bundled",
+    "pkg": "table-ingest-core",
+    "version": "0.2.20",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/table-ingest-core@0.2.20-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

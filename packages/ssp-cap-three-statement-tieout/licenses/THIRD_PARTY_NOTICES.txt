@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-three-statement-tieout
+Service Name: 财务三表勾稽核对与取证底稿引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] three-statement-tieout-core@0.2.7 | SPDX: Apache-2.0 | License: licenses/deps/three-statement-tieout-core@0.2.7-LICENSE | Status: GREEN_PERMISSIVE

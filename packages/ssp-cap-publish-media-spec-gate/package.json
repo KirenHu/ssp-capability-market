@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-publish-media-spec-gate",
+  "version": "1.0.0",
+  "description": "纯 Python 3 标准库多平台对外发布素材几何规格质检闸门，离线解析 PNG/JPEG/GIF/WebP 文件头校验分辨率、宽高比、体积、DPI、透明通道与多图一致性，内置主流内容平台规格库。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-publish-media-spec-gate": "./bin/cli.mjs",
+    "ssp-publish-media-spec-gate-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-cpp-doxygen-signature-sync",
+  "version": "1.0.0",
+  "description": "基于离线 Tree-sitter-cpp 原生双架构轮子的 C/C++ 函数签名解析与 Doxygen 注释同步校验引擎，精准提取模板参数、返回值、const/noexcept 修饰与参数漂移（缺失/陈旧 @param、@tparam、@return）并生成统一补丁。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cpp-doxygen-signature-sync": "./bin/cli.mjs",
+    "ssp-cpp-doxygen-signature-sync-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-crossborder-fintax-reconcile",
+  "service_name": "跨境电商月结核对与对公回单算税引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.9.5",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "TAX_EINVOICE_RECONCILIATION",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "多租户本地存储服务，所有跨境账单输入、对公银行回单、诊断报告导出及月度体检历史快照（<dataDir>/history.json）严格限定在 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。"
+  },
+  "capability": {
+    "product_summary": "纯离线零外部依赖的跨境电商月结核对、对公银行回单 Stage-3 精确核销与 14 大确定性算税引擎。基于 BigInt 微单位与分精度无浮点漂移算术，解析主流跨境电商平台账单、结汇流水及国内对公银行回单，识别个人私户收款 P0 阻断风险，支持月度脱敏快照归档与 HTML/Markdown/CSV 诊断报告导出。",
+    "usable_boundaries": "适用于离线跨境电商平台结算单（Amazon/Shopify/Temu/PayPal/AliExpress/Shopee/TikTok/Stripe 等）、第三方结汇通道流水（WorldFirst/Payoneer/Airwallex/LianLian/PingPong/Sunrate）、国内银行对公回单及 14 项确定性中国/欧美跨境税负测算；不含在线知识库检索与实时汇率拉取，外币折算需由调用方传入汇率映射。",
+    "known_limitations": [
+      "已剥离外部知识库在线查询模块（lib/ima.js），仅保留纯离线确定性解析、核对、算税与本地快照归档能力。",
+      "未提供外币汇率（fx_rates）时，非人民币账单仅按原币汇总并在合并折算中标示待补充汇率，不会联网拉取实时牌价。",
+      "算税与对账结果用于业务测算与风险初筛，正式纳税申报仍须结合企业主体资质与主管税务机关口径确认。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离 lib/ima.js 外部 HTTP 客户端与用户家目录配置依赖，重写 src/core/lib/history.js 为显式注入 tenant dataDir，历史归档与写锁严格落盘于 <dataDir>/history.json。",
+      "重写 src/core/lib/report.js::resolveExportTarget，彻底移除 os.tmpdir() 回退与含宿主前缀的默认导出文件名，所有 HTML/MD/CSV 导出严格受控于 --data 沙箱校验。",
+      "全面清理报告渲染模板（report_core.js、annual_report.js）与归档元数据（history_core.js）中的宿主标识残留，确保导出报告与归档文件零平台绑定。",
+      "新增可选 folder_path 沙箱目录扫描入口，空目录返回结构化空核对摘要，同时强制校验全部账单、回单与导出路径防穿越及符号链接逃逸，并启用非信任账单文本提示注入检测。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "run_crossborder_tax_calc",
+      "description": "执行 14 项确定性跨境电商与中国税费试算模型（增值税价税分离、跨境零售进口综合税、年终奖双轨个税、外贸免退税、综试区 4% 核定所得税、开票加点临界、平台四层口径桥接、欧盟低值包裹、美线 T86 vs 9810 DDP、FBA 混合采购拆单、500 万一般纳税人临界等），全链路采用 BigInt 精确有理数舍入。",
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [],
+        "produced_formats": ["json"]
+      },
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scenario", "params"],
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "description": "算税场景标识（如 vat, cross_border_import, annual_bonus_iit, export_rebate, cbec_assessed_cit, export_invoice_breakeven, platform_tax_reconcile, cbec_return_duty_exempt, export_rebate_manufacturer, export_rebate_cancel_impact, vat_taxpayer_threshold, eu_low_value_parcel, us_t86_vs_9810_ddp, fba_mixed_procurement_split）"
+          },
+          "params": {
+            "type": "object",
+            "description": "对应算税场景的结构化参数对象"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "scenario", "result"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "scenario": { "type": "string" },
+          "result": { "type": "object" }
+        }
+      }
+    },
+    {
+      "name": "reconcile_crossborder_statements",
+      "description": "离线解析 --data 沙箱内的跨境电商/结汇账单与国内对公银行回单，执行多通道 5 键核对、Stage-3 银行回单核销与个人私户 P0 阻断预警，可选保存月度脱敏快照至 <dataDir>/history.json 并导出 HTML/Markdown/CSV 诊断报告。",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["csv", "tsv", "xlsx"],
+        "produced_formats": ["json", "html", "md", "csv"]
+      },
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "folder_path": {
+            "type": "string",
+            "description": "可选：相对 --data 沙箱目录的账单文件夹路径（自动发现其中 .csv/.tsv/.xlsx 文件；空目录返回结构化空摘要）"
+          },
+          "statement_paths": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "可选：相对 --data 的电商平台或结汇通道账单文件路径列表"
+          },
+          "bank_receipt_paths": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "可选：相对 --data 的国内对公银行回单/流水文件路径列表"
+          },
+          "platform_hint": {
+            "type": "string",
+            "default": "auto",
+            "description": "可选：指定通道提示（默认 auto 自动识别）"
+          },
+          "fx_rates": {
+            "type": "object",
+            "description": "可选：币种到人民币的汇率映射（如 {\"USD\": 7.2, \"EUR\": 7.8}）"
+          },
+          "declared_vat_sales_cny": {
+            "type": "number",
+            "description": "可选：当期已申报增值税/出口销售额（人民币元）"
+          },
+          "export_path": {
+            "type": "string",
+            "description": "可选：相对 --data 的诊断报告导出路径（支持 .html/.md/.csv 或 auto.html/auto.md/auto.csv）"
+          },
+          "save_history": {
+            "type": "boolean",
+            "default": false,
+            "description": "是否将月度脱敏体检快照写入 <dataDir>/history.json"
+          },
+          "history_meta": {
+            "type": "object",
+            "description": "可选：归档元信息（month, entity_name, entity_key, shop_label, zero_sales_confirmed, conflict_mode）"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["summaries", "consolidated"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "summaries": { "type": "array" },
+          "consolidated": { "type": "object" },
+          "stage3": { "type": ["object", "null"] },
+          "export_path": { "type": ["string", "null"] },
+          "history_saved": { "type": "boolean" },
+          "history_path": { "type": ["string", "null"] },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

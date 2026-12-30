@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-eda-schematic-pcb",
+    "service_name": "电子电路原理图、网表仿真与 PCB 规则校验引擎",
+    "ecosystem": "bundled",
+    "pkg": "eda-schematic-pcb-core",
+    "version": "0.11.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/eda-schematic-pcb-core@0.11.0-LICENSE",
+    "notice_rel_path": "licenses/deps/eda-schematic-pcb-core@0.11.0-NOTICE",
+    "status": "GREEN_PERMISSIVE"
+  }
+]

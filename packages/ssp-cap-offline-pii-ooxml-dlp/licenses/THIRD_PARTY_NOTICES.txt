@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-offline-pii-ooxml-dlp
+Service Name: 企业离线 PII 隐私脱敏与 Office（DOCX/XLSX/PPTX）DLP 防泄露引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] offline-pii-ooxml-dlp-core@0.3.4 | SPDX: Apache-2.0 | License: licenses/deps/offline-pii-ooxml-dlp-core@0.3.4-LICENSE | Status: GREEN_PERMISSIVE

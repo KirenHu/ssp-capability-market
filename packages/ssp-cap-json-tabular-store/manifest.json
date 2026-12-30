@@ -1,0 +1,274 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-json-tabular-store",
+  "service_name": "轻量结构化多维表与嵌入式关系查询引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "DATA_ETL_PARQUET_CSV_JSON",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "有状态本地存储服务，所有表库文件（catalog.json 与 tables/*.jsonl）严格原子写入 --data/tables_db，所有导入与导出路径强制校验沙箱边界与表名合法性。"
+  },
+  "capability": {
+    "product_summary": "零外部依赖的轻量结构化多维表与嵌入式关系查询引擎：支持将 CSV/JSON 离线导入为租户隔离的原子 JSONL+Catalog 数据表，采用保守类型推断（保留前导零、千分位字符串与非法日期原值），提供无需 SQL 的结构化查询、分组聚合、inner/left 多表连接及防公式注入 CSV/JSON/Markdown 导出。",
+    "usable_boundaries": "适用于千行至数十万行级别的本地离线表格数据治理与关系分析；遵循 RFC 4180 UTF-8 CSV，不支持 SQL 解析、合并单元格与 Excel 公式计算。",
+    "known_limitations": [
+      "不解析 SQL 语法，不支持的筛选操作符明确抛出 unsupported_op 而不静默忽略。",
+      "聚合遇到空集（n=0）时返回 null 而非伪造 0；对字符串列执行 sum/avg 明确拒绝。",
+      "CSV 读取默认按 UTF-8 编码，不猜测 GBK/Shift-JIS。"
+    ],
+    "upstream_fixes_applied": [
+      "移除上游宿主适配插件与内置 CLI，清理 lib/nocode.mjs、lib/store.mjs、lib/format.mjs 中的宿主品牌标识与家目录提示。",
+      "修复 lib/csv.mjs::toCsv 缺少电子表格公式注入防护的问题，对 =/+/@/非数值- 开头的单元格自动前置单引号中和。",
+      "强制将表库目录绑定至 <tenant_data_dir>/tables_db，所有源数据与导出路径均经 --data 沙箱校验。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "tabular_store_ingest",
+      "description": "Ingest a CSV or JSON file into a typed tenant-isolated JSONL+catalog table with conservative type inference (preserving leading zeros, formatted codes, and mixed columns honestly).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "table",
+          "source_path"
+        ],
+        "properties": {
+          "table": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "source_path": {
+            "type": "string",
+            "description": "Relative CSV/JSON file inside --data"
+          },
+          "delimiter": {
+            "type": "string",
+            "default": ","
+          },
+          "coerce_types": {
+            "type": "boolean",
+            "default": true
+          },
+          "primary_key": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Allow overwriting existing table"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "csv",
+          "json",
+          "jsonl"
+        ],
+        "produced_formats": [
+          "jsonl",
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "tabular_store_query",
+      "description": "Run structured JSON queries (select, where operators, orderBy, limit) or group-by aggregations (count, sum, avg, min, max) over an ingested table without SQL.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action",
+          "table"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "query",
+              "aggregate"
+            ]
+          },
+          "table": {
+            "type": "string"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "where": {
+            "type": "object"
+          },
+          "group_by": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "order_by": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "default": 100
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "jsonl",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "tabular_store_join_and_export",
+      "description": "Perform inner or left joins across two tenant tables (with explicit key type-mismatch diagnostics) or export table/query results to CSV/JSON/Markdown inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "join",
+              "export"
+            ]
+          },
+          "table": {
+            "type": "string"
+          },
+          "left_table": {
+            "type": "string"
+          },
+          "right_table": {
+            "type": "string"
+          },
+          "on": {
+            "type": "object"
+          },
+          "how": {
+            "type": "string",
+            "enum": [
+              "inner",
+              "left"
+            ],
+            "default": "inner"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "json",
+              "jsonl",
+              "markdown"
+            ]
+          },
+          "out_path": {
+            "type": "string"
+          },
+          "left_on": {
+            "type": "string"
+          },
+          "right_on": {
+            "type": "string"
+          },
+          "where": {
+            "type": "object"
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "jsonl",
+          "json"
+        ],
+        "produced_formats": [
+          "csv",
+          "json",
+          "md"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

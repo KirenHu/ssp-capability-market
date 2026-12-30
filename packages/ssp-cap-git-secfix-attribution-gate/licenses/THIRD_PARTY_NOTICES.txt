@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-git-secfix-attribution-gate
+Service Name: Git 安全修复归因验证与反敷衍（Anti-Bypass）代码门禁引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] git-secfix-attribution-gate-core@0.11.2 | SPDX: Apache-2.0 | License: licenses/deps/git-secfix-attribution-gate-core@0.11.2-LICENSE | Notice: licenses/deps/git-secfix-attribution-gate-core@0.11.2-NOTICE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-legal-brief-cite-verify
+Service Name: 法律与专利文书断言—原文逐字引文核验引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] legal-brief-cite-core@0.1.0 | SPDX: MIT | License: licenses/deps/legal-brief-cite-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

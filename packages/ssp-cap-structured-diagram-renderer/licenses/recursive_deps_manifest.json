@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-structured-diagram-renderer",
+    "service_name": "结构化技术图表确定性渲染与可读性校验引擎",
+    "ecosystem": "bundled",
+    "pkg": "structured-diagram-renderer-core",
+    "version": "1.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/structured-diagram-renderer-core@1.1.0-LICENSE",
+    "notice_rel_path": "licenses/deps/structured-diagram-renderer-core@1.1.0-NOTICE",
+    "status": "GREEN_PERMISSIVE"
+  }
+]

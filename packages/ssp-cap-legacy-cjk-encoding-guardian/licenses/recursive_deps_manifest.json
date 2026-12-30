@@ -1,0 +1,35 @@
+[
+  {
+    "service_id": "ssp-cap-legacy-cjk-encoding-guardian",
+    "service_name": "多字符集文件无损检测与编辑引擎",
+    "ecosystem": "npm",
+    "pkg": "chardet",
+    "version": "2.2.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/chardet@2.2.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-legacy-cjk-encoding-guardian",
+    "service_name": "多字符集文件无损检测与编辑引擎",
+    "ecosystem": "npm",
+    "pkg": "iconv-lite",
+    "version": "0.6.3",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/iconv-lite@0.6.3-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-legacy-cjk-encoding-guardian",
+    "service_name": "多字符集文件无损检测与编辑引擎",
+    "ecosystem": "npm",
+    "pkg": "safer-buffer",
+    "version": "2.1.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/safer-buffer@2.1.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

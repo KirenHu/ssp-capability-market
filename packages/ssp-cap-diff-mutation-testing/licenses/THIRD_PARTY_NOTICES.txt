@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-diff-mutation-testing
+Service Name: Git 变更范围精准变异测试（Mutation Testing）质量门禁引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] diff-mutation-testing-core@1.0.0 | SPDX: MIT | License: licenses/deps/diff-mutation-testing-core@1.0.0-LICENSE | Status: GREEN_PERMISSIVE

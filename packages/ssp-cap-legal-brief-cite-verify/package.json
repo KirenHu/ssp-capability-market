@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-legal-brief-cite-verify",
+  "version": "1.0.0",
+  "description": "Deterministic verbatim quote, citation length, and paragraph anchor verifier for legal and patent briefs (.docx/.txt/.md).",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22.0.0" },
+  "bin": {
+    "ssp-legal-brief-cite-verify": "./bin/cli.mjs",
+    "ssp-legal-brief-cite-verify-mcp": "./bin/mcp.mjs"
+  }
+}

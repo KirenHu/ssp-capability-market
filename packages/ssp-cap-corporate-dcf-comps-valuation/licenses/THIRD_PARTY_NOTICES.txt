@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-corporate-dcf-comps-valuation
+Service Name: 企业底稿统一 DCF 与可比 PE/PS 估值计算引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] corporate-dcf-comps-valuation-core@0.1.0 | SPDX: MIT | License: licenses/deps/corporate-dcf-comps-valuation-core@0.1.0-LICENSE | Notice: licenses/deps/corporate-dcf-comps-valuation-core@0.1.0-NOTICE | Status: GREEN_PERMISSIVE

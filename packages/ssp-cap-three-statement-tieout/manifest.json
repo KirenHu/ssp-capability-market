@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-three-statement-tieout",
+  "service_name": "财务三表勾稽核对与取证底稿引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.7",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "FINANCE_ACCOUNTING_AUDIT",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态计算服务，所有输入报表 JSON 及输出 Markdown 底稿与 SHA-256 取证清单严格限定于单租户 --data <dir> 沙箱目录。"
+  },
+  "capability": {
+    "product_summary": "对多期资产负债表、利润表、现金流量表及留存收益滚动表执行 15 项确定性算术勾稽核对（含浮点舍入容许量与自定义容差），自动生成结构化差异清单、Markdown 工作底稿与可复现 SHA-256 取证摘要清单。",
+    "usable_boundaries": "仅执行确定性算术勾稽核对（不替代法定审计鉴证、税务结论或会计准则科目重分类），不执行多币种汇率换算，要求输入报表字段为规范 JSON 有限数值。",
+    "known_limitations": [
+      "仅作算术勾稽校验，不提供审计意见、税务鉴证或 IFRS/CAS 会计准则解释。",
+      "不做货币换算，不同币种报表需由上游先统一折算后再校验。"
+    ],
+    "upstream_fixes_applied": [
+      "将取证清单常量 EVIDENCE_SCHEMA 与 EVIDENCE_TOOL_NAME 彻底去宿主化为 ssp-cap-three-statement-tieout/evidence/v1，消除任何外部平台名称残留。",
+      "全链路接入 --data 沙箱路径与符号链接拦截及主体名称等非信任文本提示注入检测。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "check_three_statements",
+      "description": "对多期财务三表（资产负债表、利润表、现金流量表及留存收益滚动表）执行 15 项确定性算术勾稽校验，并按需导出 Markdown 底稿与 SHA-256 取证清单。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "statements": { "type": "object", "description": "内联多期财务三表 JSON 对象" },
+          "input_path": { "type": "string", "description": "相对 --data 的三表 JSON 文件路径" },
+          "tolerance": { "type": "number", "minimum": 0, "default": 1 },
+          "format": { "type": "string", "enum": ["json", "markdown"], "default": "json" },
+          "out_report_path": { "type": "string", "description": "可选：相对 --data 的底稿输出路径" },
+          "out_evidence_path": { "type": "string", "description": "可选：相对 --data 的 SHA-256 取证清单输出路径" },
+          "at": { "type": "string", "description": "可选：ISO-8601 时间戳用于生成可复现取证摘要" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "clean", "total_checks", "findings"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "clean": { "type": "boolean" },
+          "total_checks": { "type": "integer" },
+          "findings": { "type": "array" },
+          "workpaper": { "type": "string" },
+          "evidence_manifest": { "type": "object" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": true, "accepted_formats": ["json"], "produced_formats": ["json", "md"] }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

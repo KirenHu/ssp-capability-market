@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-dockerfile-lint-size-budget",
+    "service_name": "Dockerfile 静态安全规范审计与镜像体积预算门禁引擎",
+    "ecosystem": "bundled",
+    "pkg": "dockerfile-lint-size-budget-core",
+    "version": "0.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/dockerfile-lint-size-budget-core@0.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

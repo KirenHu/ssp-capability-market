@@ -1,0 +1,46 @@
+[
+  {
+    "service_id": "ssp-cap-headless-html-rasterizer",
+    "service_name": "无浏览器原生HTML/CSS图像渲染引擎",
+    "ecosystem": "npm",
+    "pkg": "@takumi-rs/core",
+    "version": "2.24.2",
+    "spdx": "(MIT OR Apache-2.0)",
+    "license_rel_path": "licenses/deps/takumi-rs__core@2.24.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-headless-html-rasterizer",
+    "service_name": "无浏览器原生HTML/CSS图像渲染引擎",
+    "ecosystem": "npm",
+    "pkg": "@takumi-rs/helpers",
+    "version": "2.24.2",
+    "spdx": "(MIT OR Apache-2.0)",
+    "license_rel_path": "licenses/deps/takumi-rs__helpers@2.24.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-headless-html-rasterizer",
+    "service_name": "无浏览器原生HTML/CSS图像渲染引擎",
+    "ecosystem": "npm",
+    "pkg": "@takumi-rs/wasm",
+    "version": "2.24.2",
+    "spdx": "(MIT OR Apache-2.0)",
+    "license_rel_path": "licenses/deps/takumi-rs__wasm@2.24.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-headless-html-rasterizer",
+    "service_name": "无浏览器原生HTML/CSS图像渲染引擎",
+    "ecosystem": "npm",
+    "pkg": "takumi-js",
+    "version": "2.24.2",
+    "spdx": "(MIT OR Apache-2.0)",
+    "license_rel_path": "licenses/deps/takumi-js@2.24.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-media-container-binary-inspector",
+  "service_name": "音视频容器与编码头无依赖解析引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.3.1",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "MEDIA_IMAGE_AUDIO_VIDEO_SUBTITLE",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "纯只读无状态二进制头解析服务，严格限定在租户 --data 沙箱内读取文件头尾切片；绝不写盘、绝不联网（M3U8 远程 URI 仅作文本上报，不发起网络请求）。"
+  },
+  "capability": {
+    "product_summary": "零外部二进制（无需 ffmpeg/ffprobe）离线按真实文件魔数识别并解析 MP4/MOV/M4A、Matroska/WebM、RIFF（WAV/AVI）、Ogg、FLAC、ASF/WMV、MP3、AAC ADTS、AC-3、MPEG-TS、MPEG 基本流及 M3U/M3U8 播放列表，提取真实容器类型、扩展名伪装标记、时长、音视频编码、分辨率、声道、采样率、码率及元数据标签。",
+    "usable_boundaries": "默认只读文件前 8MB 头部与末尾 512KB 尾部（可配置最高 16MB 头部）；仅解析容器与帧头元数据，不执行音视频解码、转码或远程分片下载。",
+    "known_limitations": [
+      "不提供音视频像素/波形解码、转码或帧抽取，也不联网抓取 M3U8 远程分片。",
+      "若超大型非 faststart MP4 的 moov 原子位于文件中间且超出 head_bytes 与 512KB 尾部窗口，仅输出 ftyp 品牌与截断提示。"
+    ],
+    "upstream_fixes_applied": [
+      "从原版 lib/index.js 完整剥离宿主工具注册逻辑并抽离纯魔数嗅探与分发引擎至 src/core/dispatch.js，实现零外部依赖运行。",
+      "加固 lib/mp4.js 中 ftyp/mvhd/tkhd 原子边界检查，防止截断 ftyp 或异常 64-bit box 尺寸触发 RangeError 越界读取。",
+      "对 0 字节文件与空目录返回结构化诊断结果而不异常崩溃，并对 M3U8 标题与媒体元数据标签执行非信任文本提示注入检测。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "inspect_media_container",
+      "description": "按真实二进制魔数（忽略伪装扩展名）离线识别并解析租户沙箱内音视频容器或 M3U8 播放列表头部元数据，返回容器类型、扩展名一致性、摘要与详细音视频轨结构。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "media_path"
+        ],
+        "properties": {
+          "media_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的音视频文件路径（传目录时列出目录内文件）"
+          },
+          "head_bytes": {
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 16777216,
+            "default": 8388608,
+            "description": "最大头部只读字节数"
+          },
+          "include_tags": {
+            "type": "boolean",
+            "default": true,
+            "description": "是否输出元数据标签"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "container",
+          "size_bytes",
+          "summary"
+        ],
+        "properties": {
+          "container": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer"
+          },
+          "extension_mismatch": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "object"
+          },
+          "parsed": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "report": {
+            "type": "string"
+          },
+          "prompt_injection_flags": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "mp4",
+          "mov",
+          "m4a",
+          "mkv",
+          "webm",
+          "wav",
+          "avi",
+          "flac",
+          "mp3",
+          "ogg",
+          "wmv",
+          "ts",
+          "m3u8"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

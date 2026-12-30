@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-gbt1526-flowchart-svg",
+  "service_name": "国标 GB/T 1526 工程流程图纯矢量 SVG 编译渲染引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.5",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "DIAGRAM_MERMAID_CAD_RENDER",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态纯内存 SVG 编译引擎，输入 .mmd/.md 与输出 .svg 文件路径严格限定在单租户 --data <dir> 沙箱目录内，强制 XML 实体转义防范 SVG XSS。"
+  },
+  "capability": {
+    "product_summary": "零浏览器、零外部依赖将 Mermaid 流程图（flowchart/graph DSL）直接编译为符合中国国标 GB/T 1526-1989（ISO 5807）符号与字体排版规范的纯矢量 SVG，支持 A4/A3 多页自动拆图（含图框、页码与换页连接符）及几何布局自检。",
+    "usable_boundaries": "专注于 GB/T 1526 工程流程图（flowchart/graph 语法），不支持时序图（sequenceDiagram）、甘特图（gantt）或 ER 图，非流程图语法将显式报错拒绝。",
+    "known_limitations": [
+      "仅支持 Mermaid flowchart/graph 流程图语法，时序图/甘特图/类图等请使用通用结构化图表渲染能力。",
+      "纯矢量 SVG 输出，不含光栅 PNG 渲染（避免无头浏览器依赖）。"
+    ],
+    "upstream_fixes_applied": [
+      "彻底剥离外部宿主工具注册层与模块标识注释，严格校验空输入及非 flowchart/graph 语法显式报错，接入 --data 沙箱路径与非信任标签提示注入检测。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "render_gbt1526_flowchart_svg",
+      "description": "将 Mermaid flowchart/graph 源码或沙箱文件编译为符合 GB/T 1526-1989 规范的矢量 SVG，支持 A4/A4L/A3/A3L 多页分页与几何自检。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "source": { "type": "string", "description": "内联 Mermaid 流程图源码" },
+          "input_path": { "type": "string", "description": "相对 --data 的 .mmd/.md/.txt 文件路径" },
+          "paper": { "type": "string", "enum": ["none", "A4", "A4L", "A3", "A3L"], "default": "none" },
+          "font": { "type": "string" },
+          "font_size": { "type": "number" },
+          "out_svg_path": { "type": "string", "description": "可选：相对 --data 的输出 SVG 路径" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["svg", "node_count", "edge_count", "self_check"],
+        "properties": {
+          "svg": { "type": "string" },
+          "pages": { "type": "array", "items": { "type": "string" } },
+          "node_count": { "type": "integer" },
+          "edge_count": { "type": "integer" },
+          "self_check": { "type": "object" },
+          "out_svg_path": { "type": "string" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": true, "accepted_formats": ["mmd", "md", "txt"], "produced_formats": ["svg", "json"] }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

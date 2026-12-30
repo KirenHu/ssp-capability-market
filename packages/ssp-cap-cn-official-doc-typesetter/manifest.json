@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-cn-official-doc-typesetter",
+  "service_name": "国标公文（GB/T 9704）自动排版引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.3.2",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "OFFICIAL_DOC_GOV_ADMIN",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.11.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": true
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态确定性计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Node wrapper resolves `spec_path` (or writes temp spec JSON inside `--data`) and `out_docx` strictly inside `--data` via `sandbox.resolveInDataDir(dataDir, p)`, always passing explicit `-o <resolvedOutPath>` and `--base-dir <dataDir>` to vendored `.venv/bin/python3 scripts/export_docx.py`."
+  },
+  "capability": {
+    "product_summary": "国标公文（GB/T 9704）自动排版引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 typeset_cn_official_docx、validate_official_doc_spec 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATELESS，运行栈：node_and_python）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "Embeds GB/T 9704 font names (`FangSong_GB2312`, `SimHei`, `KaiTi_GB2312`) in OOXML XML without bundling proprietary font binary files; visual rendering depends on recipient Word/WPS fonts."
+    ],
+    "upstream_fixes_applied": [
+      "Strip `index.js` (host skill loader + unused npm deps `skills`, `yaml`, `nostics`, `tar`), `host-plugin.patch.yml`, `SKILL.md`, `agents/`, `manifest.json`, `references/`, `templates/`, `package.json`, `README.md`, `.done`.",
+      "CRITICAL SECURITY FIX in `scripts/export_docx.py:L563-570`: `out = args.out or spec.get('output')` passes untrusted `spec['output']` directly to `os.makedirs` and `doc.save(out)` with ZERO sandbox check! Patch `export_docx.py` to require `--base-dir` (or always enforce CLI `-o <sandboxed_path>` ignoring `spec['output']`) and verify `Path(out).resolve().is_relative_to(base_dir.resolve())` with symlink rejection.",
+      "XML SANITIZATION GUARD in `scripts/export_docx.py`: strip illegal XML 1.0 control bytes (`\\x00-\\x08`, `\\x0b`, `\\x0c`, `\\x0e-\\x1f`) from text runs before writing via `python-docx` so dirty input text never crashes `lxml`.",
+      "[CRITICAL] scripts/export_docx.py:L563-570: CONFIRMED SECURITY BUG: `out = args.out or spec.get('output')` passes unvalidated `spec['output']` directly to `os.makedirs` and `doc.save(out)`, allowing arbitrary filesystem write outside `--data`."
+    ]
+  },
+  "tools": [
+    {
+      "name": "typeset_cn_official_docx",
+      "description": "Typeset a structured Chinese government/enterprise official document (公文) into a GB/T 9704-2012 compliant `.docx` file inside --data (A4 margins, FangSong/HeiTi/KaiTi typography, red-header版头, document number发文字号, seal block落款, page numbers).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "out_docx"
+        ],
+        "properties": {
+          "spec": {
+            "type": "object",
+            "description": "Inline GB/T 9704 document JSON spec (title, red_header, doc_no, recipient, body paragraphs, issuer, date, cc)"
+          },
+          "spec_path": {
+            "type": "string",
+            "description": "Relative path inside --data to JSON spec (alternative to inline spec)"
+          },
+          "out_docx": {
+            "type": "string",
+            "description": "Relative output .docx path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "out_docx",
+          "bytes"
+        ],
+        "properties": {
+          "out_docx": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "docx",
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "validate_official_doc_spec",
+      "description": "Validate a GB/T 9704 official document JSON spec (required title/body structure, date format, forbidden output path escapes) before typesetting.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "spec"
+        ],
+        "properties": {
+          "spec": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "valid",
+          "errors",
+          "warnings"
+        ],
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array"
+          },
+          "warnings": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

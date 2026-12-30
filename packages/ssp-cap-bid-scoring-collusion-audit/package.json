@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-bid-scoring-collusion-audit",
+  "version": "1.0.0",
+  "description": "评标打分矩阵核验与围标串标信号筛查引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-bid-scoring-collusion-audit": "./bin/cli.mjs",
+    "ssp-bid-scoring-collusion-audit-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

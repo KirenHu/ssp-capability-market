@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-eda-schematic-pcb
+Service Name: 电子电路原理图、网表仿真与 PCB 规则校验引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] eda-schematic-pcb-core@0.11.0 | SPDX: MIT | License: licenses/deps/eda-schematic-pcb-core@0.11.0-LICENSE | Notice: licenses/deps/eda-schematic-pcb-core@0.11.0-NOTICE | Status: GREEN_PERMISSIVE

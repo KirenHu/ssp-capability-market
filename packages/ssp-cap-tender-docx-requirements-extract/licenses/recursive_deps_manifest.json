@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-tender-docx-requirements-extract",
+    "service_name": "招标文件 DOCX 关键时间/保证金与标书组成抽取引擎",
+    "ecosystem": "bundled",
+    "pkg": "table-ingest-core",
+    "version": "0.2.20",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/table-ingest-core@0.2.20-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

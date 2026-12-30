@@ -1,0 +1,28 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-api-contract-drift-auditor
+Service Name: 全栈前后端 API 契约漂移与跨语言接口一致性审计引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 18 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] api-contract-drift-core@0.1.20 | SPDX: MIT | License: licenses/deps/api-contract-drift-core@0.1.20-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] ajv@8.21.0 | SPDX: MIT | License: licenses/deps/ajv@8.21.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] fast-deep-equal@3.1.5 | SPDX: MIT | License: licenses/deps/fast-deep-equal@3.1.5-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] json-schema-traverse@1.0.0 | SPDX: MIT | License: licenses/deps/json-schema-traverse@1.0.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] fast-uri@4.2.4 | SPDX: BSD-3-Clause | License: licenses/deps/fast-uri@4.2.4-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] ajv-formats@3.0.1 | SPDX: MIT | License: licenses/deps/ajv-formats@3.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] zod@4.6.7 | SPDX: MIT | License: licenses/deps/zod@4.6.7-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @modelcontextprotocol/sdk@1.32.3 | SPDX: MIT | License: licenses/deps/modelcontextprotocol__sdk@1.32.3-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] zod-to-json-schema@3.25.2 | SPDX: ISC | License: licenses/deps/zod-to-json-schema@3.25.2-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] eventsource-parser@4.1.4 | SPDX: MIT | License: licenses/deps/eventsource-parser@4.1.4-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @lezer/common@1.5.7 | SPDX: MIT | License: licenses/deps/lezer__common@1.5.7-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @lezer/lr@1.4.14 | SPDX: MIT | License: licenses/deps/lezer__lr@1.4.14-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @lezer/highlight@1.2.5 | SPDX: MIT | License: licenses/deps/lezer__highlight@1.2.5-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @lezer/go@1.0.3 | SPDX: MIT | License: licenses/deps/lezer__go@1.0.3-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @lezer/java@1.2.4 | SPDX: MIT | License: licenses/deps/lezer__java@1.2.4-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @babel/parser@8.1.9 | SPDX: MIT | License: licenses/deps/babel__parser@8.1.9-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] @lezer/python@1.1.22 | SPDX: MIT | License: licenses/deps/lezer__python@1.1.22-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] js-yaml@5.6.2 | SPDX: MIT | License: licenses/deps/js-yaml@5.6.2-LICENSE | Status: GREEN_PERMISSIVE

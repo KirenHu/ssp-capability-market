@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-exact-symbolic-finmath",
+  "version": "1.0.0",
+  "description": "Offline exact rational, symbolic algebra, statistics, financial engineering, and Chinese tax/business formula calculator (SymPy + mpmath).",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22.0.0" },
+  "bin": {
+    "ssp-exact-symbolic-finmath": "./bin/cli.mjs",
+    "ssp-exact-symbolic-finmath-mcp": "./bin/mcp.mjs"
+  }
+}

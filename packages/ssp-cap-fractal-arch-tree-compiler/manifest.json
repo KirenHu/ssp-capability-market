@@ -1,0 +1,201 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-fractal-arch-tree-compiler",
+  "service_name": "分形系统架构树与规范化技术图谱编译器",
+  "version": "1.0.0",
+  "upstream_version": "0.7.2",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "DIAGRAM_MERMAID_CAD_RENDER",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态离线架构树编译与渲染引擎，所有 project_dir、before_dir、after_dir 与渲染输出 HTML 均严格限定在 --data 沙箱内并校验 safeOutName。"
+  },
+  "capability": {
+    "product_summary": "分形系统架构树与规范化技术图谱编译器：离线执行架构模块 Markdown/YAML 前置元数据 L1/L2 校验（父子层级、DAG 依赖环路、API 引用与策略规则）、编译规范化产物（tree.json / outline / api-index / manifest / SHA-256 回执）、语义化结构 diff 及单文件交互式 HTML 架构图谱渲染。",
+    "usable_boundaries": "适用于架构即代码（Architecture-as-Code）Markdown/YAML 分形树离线校验、编译、渲染与版本比对；构建期已完成全量 TypeScript -> NodeNext ESM JS 预编译，运行期零构建工具依赖。",
+    "known_limitations": [
+      "增量 git 变更分析在无 .git 目录或无 git 二进制的容器中优雅跳过，不影响离线树校验、编译、渲染与 diff。"
+    ],
+    "upstream_fixes_applied": [
+      "解决上游源码快照仅含原始 TypeScript（src/**/*.ts）而缺失预编译 lib/ 的关键打包阻断，在构建期使用 tsc 完整编译全部 20 个 NodeNext ESM JS 模块。",
+      "彻底剥离上游宿主适配目录及未被引用的 vendor/{cosmokit,schemastery}，仅离线内置唯一运行时依赖 yaml@2.9.1（ISC）。",
+      "编译前清理 toolset.ts、policy.ts、index.ts、primitives.ts 中的宿主注释与默认策略前缀，所有项目目录与 HTML 输出文件名均强制受限于 --data 沙箱与安全文件名校验。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "arch_tree_validate",
+      "description": "Run L1/L2 structural validation on a fractal architecture tree (frontmatter schema, parent hierarchy, dependency DAG cycles, API references, layout hints, and policy rules).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "project_dir"
+        ],
+        "properties": {
+          "project_dir": {
+            "type": "string",
+            "description": "Relative architecture tree directory inside --data"
+          },
+          "repo_root": {
+            "type": "string",
+            "description": "Optional relative source code repository inside --data for source-file evidence checks"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "md",
+          "yml",
+          "yaml"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "arch_tree_compile_and_render",
+      "description": "Compile a validated fractal architecture tree into canonical artifacts (tree JSON, outline, API index, manifest, SHA-256 receipt) or render a self-contained single-file interactive HTML architecture map inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "project_dir",
+          "action"
+        ],
+        "properties": {
+          "project_dir": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "build",
+              "render",
+              "verify"
+            ]
+          },
+          "out_name": {
+            "type": "string",
+            "description": "Pure filename (no slashes) for HTML render inside project_dir"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "md",
+          "yml",
+          "yaml"
+        ],
+        "produced_formats": [
+          "json",
+          "html"
+        ]
+      }
+    },
+    {
+      "name": "arch_tree_init_and_diff",
+      "description": "Initialize a new fractal architecture tree with a root module or compute deterministic structural diff between two compiled architecture tree snapshots.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "init",
+              "list",
+              "search",
+              "diff"
+            ]
+          },
+          "project_dir": {
+            "type": "string"
+          },
+          "root_id": {
+            "type": "string"
+          },
+          "name_zh": {
+            "type": "string"
+          },
+          "name_en": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "before_dir": {
+            "type": "string"
+          },
+          "after_dir": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "md",
+          "yaml",
+          "json"
+        ],
+        "produced_formats": [
+          "md",
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

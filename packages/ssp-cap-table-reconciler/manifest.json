@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-table-reconciler",
+  "service_name": "跨工作簿主键对账与差异核查引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.20",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "OFFICE_EXCEL_SPREADSHEET",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态离线对账引擎，输入表格（file_a / file_b）与可选输出差异工作簿（out_diff_xlsx）均严格限定在租户 --data 沙箱内，强制拦截路径穿越、符号链接逃逸与单元格提示注入。"
+  },
+  "capability": {
+    "product_summary": "纯离线按单列或复合主键对齐两份 CSV/TSV/XLSX/DOCX 表格，支持按字段配置数值绝对/相对容差（基于 BigInt 定点精度无浮点误差）、文本/日期规范化比对、重复主键显式拒绝告警、左右孤儿行全外连接核查，并生成多 Sheet 差异 XLSX 工作簿与结构化差异清单。",
+    "usable_boundaries": "适用于结构化明细表与汇总表主键对账（支持 UTF-8/UTF-8-BOM/GBK 编码 CSV 及标准 OOXML XLSX）；不评判哪一侧业务正确，重复主键默认整键拒绝比较以防止错误一对多配对。",
+    "known_limitations": [
+      "YAML 配置解析器采用安全受限子集，显式拒绝锚点（&）、别名（*）、标签（!）与多文档流以防止 YAML 炸弹。",
+      "内嵌轻量化 XLSX 写出器仅生成标准数据表、冻结首行与自动筛选，不保留外部原表复杂宏/图表样式。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离原版对外部宿主框架与 Schema 包的依赖，并将纯 JS 表格解析核心以内联主机中立组件 table-ingest-core@0.2.20（Apache-2.0）形态打包入 src/core/table-ingest-core/，实现零外部 npm 依赖且零宿主标识泄露。",
+      "修复原版 parseMinor 对超长小数位直接截断导致在 scale=2、abs=0.01 下误判 100.00 与 100.015 一致的精度缺陷，改为按两侧实际最大小数位执行精确 BigInt 定点差值比较。",
+      "修复原版 parseMinor 将孤立符号 \"-\" 或 \".\" 误解析为 0 的边界漏洞，并兼容常见货币符号前缀（¥/￥/$/€/£）清洗。",
+      "修复表头含空表场景与缺失主键列校验，并补强对账输入/输出全路径沙箱校验与单元格提示注入检测。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "reconcile_tables",
+      "description": "按主键（支持复合主键）离线对齐租户沙箱内两份 CSV/TSV/XLSX 表格，按字段数值容差与文本/日期规则输出结构化差异清单、Markdown 摘要及可选差异 XLSX 工作簿。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file_a"
+        ],
+        "properties": {
+          "file_a": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的左侧表路径（CSV/TSV/XLSX）；传目录且省略 file_b 时列出目录内可用表格"
+          },
+          "file_b": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的右侧表路径（CSV/TSV/XLSX）"
+          },
+          "config": {
+            "type": [
+              "string",
+              "object"
+            ],
+            "description": "对账配置（YAML 字符串或 JSON 对象），包含 a.table/a.keys、b.table/b.keys、compare[]、join、scale"
+          },
+          "out_diff_xlsx": {
+            "type": "string",
+            "description": "可选：相对 --data 输出差异 XLSX 工作簿路径"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "summary",
+          "finding_count",
+          "findings"
+        ],
+        "properties": {
+          "summary": {
+            "type": "object"
+          },
+          "finding_count": {
+            "type": "integer"
+          },
+          "findings": {
+            "type": "array"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "markdown": {
+            "type": "string"
+          },
+          "out_diff_xlsx": {
+            "type": "string"
+          },
+          "prompt_injection_flags": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "csv",
+          "tsv",
+          "xlsx"
+        ],
+        "produced_formats": [
+          "json",
+          "xlsx"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

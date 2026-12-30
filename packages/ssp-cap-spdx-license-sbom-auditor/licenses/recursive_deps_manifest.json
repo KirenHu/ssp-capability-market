@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-spdx-license-sbom-auditor",
+    "service_name": "SPDX 布尔表达式许可证合规判定与软件物料清单（SBOM）生成引擎",
+    "ecosystem": "bundled",
+    "pkg": "spdx-license-sbom-core",
+    "version": "0.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/spdx-license-sbom-core@0.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

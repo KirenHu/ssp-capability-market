@@ -1,0 +1,24 @@
+[
+  {
+    "service_id": "ssp-cap-doc-evidence-anchor",
+    "service_name": "多格式文档纯 JS 解析与可定位证据锚点引擎",
+    "ecosystem": "bundled",
+    "pkg": "doc-evidence-anchor-core",
+    "version": "0.2.31",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/doc-evidence-anchor-core@0.2.31-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-doc-evidence-anchor",
+    "service_name": "多格式文档纯 JS 解析与可定位证据锚点引擎",
+    "ecosystem": "bundled",
+    "pkg": "evidence-store-core",
+    "version": "0.1.24",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/evidence-store-core@0.1.24-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

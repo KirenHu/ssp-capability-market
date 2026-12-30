@@ -1,0 +1,234 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-equity-financial-valuation-checkup",
+  "service_name": "上市公司财务健康度与估值分位离线体检引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "FINANCE_ACCOUNTING_AUDIT",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.11.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态确定性计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Resolve `data_path`, optional `peers_path`, and `out_dir` strictly inside --data via sandbox.resolveInDataDir before invoking `python3 -B`."
+  },
+  "capability": {
+    "product_summary": "上市公司财务健康度与估值分位离线体检引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 equity_financial_checkup、equity_valuation_percentile、equity_valuation_to_contract 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATELESS，运行栈：node_and_python）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "100% offline calculation engine — does not fetch live market data; caller provides canonical JSON/CSV exported from licensed institutional data feeds."
+    ],
+    "upstream_fixes_applied": [
+      "Strip host-plugin entry index.js (which writes to `$HOST_ENV_VAR` / `~/.upstream host`), host Python runner lib/python.js (which expands `~` and writes to `os.tmpdir()`), check.py, sync_assets.py, skills/, storefront/, and test/.",
+      "CRITICAL SECURITY FIX: Patch `assets/financial/scripts/checkup.py:L47` and `assets/valuation/scripts/checkup.py:L41` where output filenames are interpolated directly from untrusted input JSON (`f\"{result['code'].replace('.', '_')}_{result['report_date'].replace('-', '')}\"`). Sanitize `code` and `report_date`/`trade_date` strictly to `[^A-Za-z0-9_-]` -> `_` and assert the final resolved JSON/HTML path stays inside `os.path.realpath(out_dir)`!",
+      "Invoke the pure stdlib Python scripts (`assets/financial/scripts/checkup.py`, `assets/valuation/scripts/checkup.py`, `assets/valuation/scripts/to_contract.py`) via `python3 -B` with all input/peers/output paths validated strictly inside --data.",
+      "[CRITICAL] assets/financial/scripts/checkup.py:L47 & assets/valuation/scripts/checkup.py:L41: CONFIRMED REAL UPSTREAM SECURITY BUG: Both scripts build output file paths as `os.path.join(out_dir, f\"{result['code'].replace('.', '_')}_{result['report_date'].replace('-', '')}.json\")` with ZERO sanitization of `/` or `..` inside `code`/`report_date`/`trade_date`, allowing arbitrary file overwrite outside `out_dir` from untrusted JSON!"
+    ]
+  },
+  "tools": [
+    {
+      "name": "equity_financial_checkup",
+      "description": "Compute offline corporate financial health indicators, red-flag anomalies, and optional peer percentile scores from canonical financial statement JSON, outputting structured JSON and optional escaped HTML report.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "data_path"
+        ],
+        "properties": {
+          "data_path": {
+            "type": "string",
+            "description": "Relative financial JSON path inside --data"
+          },
+          "peers_path": {
+            "type": "string",
+            "description": "Optional relative peer rows JSON path inside --data"
+          },
+          "out_dir": {
+            "type": "string",
+            "description": "Optional relative output directory inside --data"
+          },
+          "emit_html": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "result"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "result": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json",
+          "html"
+        ]
+      }
+    },
+    {
+      "name": "equity_valuation_percentile",
+      "description": "Compute historical PE-TTM / PB-MRQ / PS-TTM valuation percentiles and regime diagnostics from offline historical valuation JSON/CSV inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "data_path"
+        ],
+        "properties": {
+          "data_path": {
+            "type": "string"
+          },
+          "out_dir": {
+            "type": "string"
+          },
+          "emit_html": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "result"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "result": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "csv"
+        ],
+        "produced_formats": [
+          "json",
+          "html"
+        ]
+      }
+    },
+    {
+      "name": "equity_valuation_to_contract",
+      "description": "Normalize raw broker/market-data CSV exports (Chinese or English headers) into the canonical valuation percentile JSON contract, rejecting unmodeled OHLCV columns explicitly.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "in_csv_path",
+          "code",
+          "name"
+        ],
+        "properties": {
+          "in_csv_path": {
+            "type": "string"
+          },
+          "out_json_path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "industry": {
+            "type": "string",
+            "default": ""
+          },
+          "source": {
+            "type": "string",
+            "default": "local_csv"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "outPath": {
+            "type": "string"
+          },
+          "mapping": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "csv",
+          "tsv"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

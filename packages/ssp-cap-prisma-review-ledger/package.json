@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-prisma-review-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PRISMA 系统综述文献去重与筛选审计台账引擎",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-prisma-review-ledger": "./bin/cli.mjs",
+    "ssp-cap-prisma-review-ledger-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

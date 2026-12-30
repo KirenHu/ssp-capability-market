@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-gbt1526-flowchart-svg
+Service Name: 国标 GB/T 1526 工程流程图纯矢量 SVG 编译渲染引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] gbt1526-flowchart-svg-core@0.1.5 | SPDX: MIT | License: licenses/deps/gbt1526-flowchart-svg-core@0.1.5-LICENSE | Status: GREEN_PERMISSIVE

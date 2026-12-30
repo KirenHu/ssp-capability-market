@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-apa-statistics-auditor",
+    "service_name": "科研与实验报告统计量（t/F/r/χ²/z）p 值一致性核验引擎",
+    "ecosystem": "bundled",
+    "pkg": "apa-statistics-auditor-core",
+    "version": "0.1.19",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/apa-statistics-auditor-core@0.1.19-LICENSE",
+    "notice_rel_path": "licenses/deps/apa-statistics-auditor-core@0.1.19-NOTICE",
+    "status": "GREEN_PERMISSIVE"
+  }
+]

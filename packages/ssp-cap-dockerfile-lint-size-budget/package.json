@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-dockerfile-lint-size-budget",
+  "version": "1.0.0",
+  "description": "Dockerfile 静态安全规范审计与镜像体积预算门禁引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-dockerfile-lint-size-budget": "./bin/cli.mjs",
+    "ssp-dockerfile-lint-size-budget-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

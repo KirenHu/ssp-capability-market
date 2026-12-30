@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-python-pytest-impact",
+  "version": "1.0.0",
+  "description": "Python 工程 AST 反向导入依赖图与 Pytest 精准回归选测引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-python-pytest-impact": "./bin/cli.mjs",
+    "ssp-python-pytest-impact-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

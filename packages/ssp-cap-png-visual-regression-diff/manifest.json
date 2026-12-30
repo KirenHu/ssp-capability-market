@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-png-visual-regression-diff",
+  "service_name": "PNG 界面视觉回归像素比对与 DOM 结构差异审计引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.21",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "子进程强制绑定 HOME/YUNFAN_HOME/PROOFSTAGE_HOME 至单租户 --data <dir> 且开启 DO_NOT_TRACK=1，全部 PNG/HTML/YAML 读写严格受沙箱路径校验拦截，禁止启动本地 HTTP Studio 或修改宿主配置。"
+  },
+  "capability": {
+    "product_summary": "面向无头 Linux 自动化验收与发版回归，离线逐像素比对基线与候选 PNG 截图（YIQ 感知色差阈值、忽略区域裁剪、差异包围盒定位与差异热力图输出），同时支持基于 HTML DOM 树结构分析的失效选择器修复候选排序及声明式用户旅程编排编译。",
+    "usable_boundaries": "纯离线无头视觉与 DOM 静态分析；底层内嵌引擎的 compare_visual_png 无限次免费可用，compile_user_journey（1 个旅程）与 heal_broken_selectors（1 个页面）受上游免费额度限制（状态记录于租户沙箱内）。",
+    "known_limitations": [
+      "上游内嵌引擎对 compile_user_journey（默认 1 个免费旅程）与 heal_broken_selectors（默认 1 个免费页面）存在免费额度门控，compare_visual_png 无限制。",
+      "刻意禁用原版 Studio HTTP 服务（serve/open）及跨工具自动安装器（install/uninstall），保障无头离线单租户隔离。"
+    ],
+    "upstream_fixes_applied": [
+      "在服务封装层增加 PNG 魔数与 IHDR 尺寸预校验，尺寸不一致时返回结构化 dimensions_match=false/passed=false 而不崩溃，截断/伪造 PNG 显式报错拒绝。",
+      "对越界 ignore_regions 坐标执行安全边界裁剪，防止负坐标或超大宽高越界。",
+      "彻底剥离 host/client/web UI 与 install/serve 入口，强制将状态目录绑定至 --data/.state 且补齐 23 个内嵌三方组件的完整原文许可文件。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "compare_visual_png",
+      "description": "逐像素比对基线与候选 PNG 截图，支持感知色差阈值、最大差异比例门控、忽略区域掩码与差异热力图 PNG 输出。",
+      "input_schema": {
+        "type": "object",
+        "required": ["baseline_path"],
+        "properties": {
+          "baseline_path": { "type": "string", "description": "相对 --data 的基线 PNG 路径" },
+          "candidate_path": { "type": "string", "description": "相对 --data 的候选 PNG 路径" },
+          "out_diff_path": { "type": "string", "description": "可选：相对 --data 的差异热力图输出路径" },
+          "threshold": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.1 },
+          "max_diff_percent": { "type": "number", "minimum": 0, "maximum": 100, "default": 0.5 },
+          "ignore_regions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["x", "y", "w", "h"],
+              "properties": {
+                "x": { "type": "integer" },
+                "y": { "type": "integer" },
+                "w": { "type": "integer" },
+                "h": { "type": "integer" }
+              }
+            }
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["passed", "diff_pixels", "total_pixels", "diff_percent", "dimensions_match"],
+        "properties": {
+          "passed": { "type": "boolean" },
+          "diff_pixels": { "type": "integer" },
+          "total_pixels": { "type": "integer" },
+          "diff_percent": { "type": "number" },
+          "dimensions_match": { "type": "boolean" },
+          "changed_regions": { "type": "array" },
+          "diff_image_path": { "type": "string" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": true, "accepted_formats": ["png"], "produced_formats": ["png", "json"] }
+    },
+    {
+      "name": "heal_broken_selectors",
+      "description": "解析更新后的 HTML（及可选历史基线 HTML），为失效 CSS/DOM 选择器排序推荐确定性定位候选。",
+      "input_schema": {
+        "type": "object",
+        "required": ["html_path", "broken_selectors"],
+        "properties": {
+          "html_path": { "type": "string" },
+          "previous_html_path": { "type": "string" },
+          "broken_selectors": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "max_candidates": { "type": "integer", "default": 5 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["healed"],
+        "properties": { "healed": { "type": "array" } }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": false, "accepted_formats": ["html"], "produced_formats": ["json"] }
+    },
+    {
+      "name": "compile_user_journey",
+      "description": "将声明式 YAML/JSON 用户操作旅程编译为确定性 Playwright .spec.ts 测试脚本。",
+      "input_schema": {
+        "type": "object",
+        "required": ["journey_path"],
+        "properties": {
+          "journey_path": { "type": "string" },
+          "base_url": { "type": "string" },
+          "out_spec_path": { "type": "string" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["spec_code"],
+        "properties": { "spec_code": { "type": "string" }, "out_spec_path": { "type": "string" } }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": true, "accepted_formats": ["yaml", "json"], "produced_formats": ["ts", "json"] }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-offline-pii-ooxml-dlp",
+  "version": "1.0.0",
+  "description": "Offline zero-dependency Chinese PII checksum validator (ID card Mod 11-2, Bank card Luhn, USCC Mod 31), OOXML (DOCX/XLSX/PPTX) XXE & hidden-surface DLP scanner, deterministic redactor, and AES-256-GCM reversible vault.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-offline-pii-ooxml-dlp": "./bin/cli.mjs",
+    "ssp-offline-pii-ooxml-dlp-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

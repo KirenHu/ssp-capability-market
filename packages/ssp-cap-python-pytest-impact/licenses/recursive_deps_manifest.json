@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-python-pytest-impact",
+    "service_name": "Python 工程 AST 反向导入依赖图与 Pytest 精准回归选测引擎",
+    "ecosystem": "bundled",
+    "pkg": "python-pytest-impact-core",
+    "version": "0.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/python-pytest-impact-core@0.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

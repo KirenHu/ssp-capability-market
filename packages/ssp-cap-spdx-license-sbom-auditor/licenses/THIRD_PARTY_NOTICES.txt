@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-spdx-license-sbom-auditor
+Service Name: SPDX 布尔表达式许可证合规判定与软件物料清单（SBOM）生成引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] spdx-license-sbom-core@0.1.0 | SPDX: MIT | License: licenses/deps/spdx-license-sbom-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

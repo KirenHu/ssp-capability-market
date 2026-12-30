@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-import-customs-doc-crosscheck",
+  "service_name": "进口关务四单一致性与 12 项申报要素校验引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.17",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "MANUFACTURING_SCM_LOGISTICS_ERP",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态离线关务校验服务，所有单证 JSON 读取与报告导出目录均严格限定在 --data 沙箱内，强制拦截路径穿越与符号链接逃逸。"
+  },
+  "capability": {
+    "product_summary": "中国进口关务四单（商业发票、装箱单、提单、报关单）一致性交叉核对与 12 项法定申报要素完整性校验引擎：支持单证字段自动归一化比对、毛重>=净重物理不变量校验、10 位 HS 编码规范核验及合规门禁（CCC 证等）离线预检。",
+    "usable_boundaries": "适用于结构化 JSON 进口四单与报关明细的离线预检；仅作关务申报前一致性自查，最终放行以海关审核为准。",
+    "known_limitations": [
+      "不直接解析扫描 PDF 商业发票或提单图像，需由上游 OCR 提取为结构化四单 JSON 后传入。"
+    ],
+    "upstream_fixes_applied": [
+      "修复 lib/core/check.js 仅横向比对四单重量却遗漏毛重 >= 净重物理不变量的缺陷，对任意单证 net_weight_kg > gross_weight_kg 触发 HIGH 级违规。",
+      "加固 lib/core/safe-path.js，新增导出目标文件 lstat 符号链接拦截，防止通过预置符号链接向 --data 外部写文件。",
+      "增强 lib/core/set.js 与要素校验，对缺单及空/null 申报字段优雅报错并校验 10 位中国进口 HS 编码完整性。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "crosscheck_import_customs_docs",
+      "description": "Cross-check the 4 import customs documents (Commercial Invoice, Packing List, Bill of Lading, Customs Declaration) for HS code, quantity, value, currency, incoterm, container/B/L number, gross/net weight consistency (including gross >= net invariant), and 12 PRC declaration elements.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "doc_set_path": {
+            "type": "string",
+            "description": "Relative path inside --data to JSON/CSV customs document set"
+          },
+          "documents": {
+            "type": "object",
+            "description": "Inline structured 4-document payload { invoice, packing_list, bill_of_lading, declaration }"
+          },
+          "export_dir": {
+            "type": "string",
+            "description": "Optional relative directory inside --data to write discrepancy report"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "csv"
+        ],
+        "produced_formats": [
+          "json",
+          "md"
+        ]
+      }
+    },
+    {
+      "name": "validate_customs_declaration_elements",
+      "description": "Validate the 12 mandatory PRC customs import declaration elements (HS 10-digit code, brand, model, origin, specs, quantity/unit, etc.) and compliance v2 guards on line items.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

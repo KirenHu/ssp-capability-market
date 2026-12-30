@@ -1,0 +1,13 @@
+{
+  "name": "ssp-cap-meta-analysis-statistics",
+  "version": "1.0.0",
+  "description": "Offline evidence-based meta-analysis effect-size converter, fixed/DerSimonian-Laird random-effects pooler, heterogeneity & Egger screening engine.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.0.0" },
+  "bin": {
+    "ssp-meta-analysis-statistics": "./bin/cli.mjs",
+    "ssp-meta-analysis-statistics-mcp": "./bin/mcp.mjs"
+  }
+}

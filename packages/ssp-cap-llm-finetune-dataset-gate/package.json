@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-llm-finetune-dataset-gate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "大模型微调语料质量门禁、显存与训练成本核算引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-llm-finetune-dataset-gate": "./bin/cli.mjs",
+    "ssp-cap-llm-finetune-dataset-gate-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

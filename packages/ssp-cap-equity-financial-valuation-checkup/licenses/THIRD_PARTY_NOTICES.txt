@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-equity-financial-valuation-checkup
+Service Name: 上市公司财务健康度与估值分位离线体检引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] equity-financial-valuation-checkup-core@0.1.0 | SPDX: MIT | License: licenses/deps/equity-financial-valuation-checkup-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

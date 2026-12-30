@@ -1,0 +1,12 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-crm-customer-data-ops
+Service Name: 多源企业 CRM 客户清洗合并与 RFM 分层引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 2 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] crm-customer-data-ops-core@0.13.0 | SPDX: MIT | License: licenses/deps/crm-customer-data-ops-core@0.13.0-LICENSE | Status: GREEN_PERMISSIVE
+- [bundled] xlsx-sheetjs@0.18.x | SPDX: Apache-2.0 | License: licenses/deps/xlsx-sheetjs@0.18.x-LICENSE | Status: GREEN_PERMISSIVE

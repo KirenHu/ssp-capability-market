@@ -1,0 +1,283 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-bmc-ffdc-log-analyzer",
+  "service_name": "服务器 OpenBMC / OneTree FFDC 硬件诊断日志解包与 14 域资产清点引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.9",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "API_OPENAPI_TEST_DEVOPS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "本地状态持久化计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Instantiate `new DumpStore(path.join(dataDir, 'dumps'))` in src/service.mjs and resolve every archive_path / extracted_dir / rel_path through sandbox.resolveInDataDir(dataDir, p)."
+  },
+  "capability": {
+    "product_summary": "服务器 OpenBMC / OneTree FFDC 硬件诊断日志解包与 14 域资产清点引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 bmc_dump_ingest、bmc_dump_detect、bmc_dump_inventory、bmc_dump_manage 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATEFUL_LOCAL_STORE，运行栈：node_only）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "Native Node >=22.15 `zlib.createZstdDecompress` handles `.tar.zst` without external `zstd`; `.zip` fallback relies on Linux `unzip`/`tar` unless pure-JS ZIP extraction is used. Document container binary requirements in manifest."
+    ],
+    "upstream_fixes_applied": [
+      "Strip host webServer route entrypoint lib/index.js and React UI lib/client.js; wrap lib/store.js (DumpStore), lib/extract.js, lib/detect.js, and lib/inventory.js directly in src/service.mjs.",
+      "Patch lib/store.js:L22 storeRoot() to remove the fallback `path.join(os.homedir(), '.local', 'share', 'upstream-module')` (forbidden host token + homedir escape) and require an explicit dataDir passed from --data / SSP_DATA_DIR.",
+      "Patch lib/store.js:L97-138 ingestArchive() so SSP wrapper copies or stages archives using sourceKind='path' (never deleting caller's original archive file on ingest failure via fs.rmSync(resolved) at L136), and patch lib/store.js:L179-192 resolveFile() to call fs.realpathSync() and verify the real target remains inside realpath(meta.rootDir).",
+      "Patch lib/extract.js:L290-309 extractZip() to enforce DEFAULT_MAX_FILES and DEFAULT_MAX_TOTAL_BYTES BEFORE extraction (via pure-JS central-directory inspection or zip listing size check) and reject Windows drive-letter paths (C:\\) and symlink entries prior to writing extracted files to disk.",
+      "[HIGH] lib/extract.js:L290-309 (`extractZip`): `extractZip` invokes system `unzip`/`tar` BEFORE scanning for symlinks (`rejectZipLinkEntries` runs post-extraction) and does NOT enforce `maxFiles` or `maxTotalBytes` on `.zip` archives (only `extractTar` enforces them), creating zip-bomb and symlink-write race risks.",
+      "[HIGH] lib/store.js:L22, L113-116, L136, L179-192: `storeRoot()` falls back to `~/.local/share/upstream-module` (forbidden `upstream host` token + homedir); `ingestArchive()` defaults to `sourceKind='upload'` which moves (`renameSync`) or deletes (`rmSync`) the caller's input file on error; `resolveFile()` lacks `realpathSync` symlink verification."
+    ]
+  },
+  "tools": [
+    {
+      "name": "bmc_dump_ingest",
+      "description": "Safely unpack an OpenBMC/OneTree FFDC diagnostic archive (.tar, .tar.gz, .tgz, .tar.zst, .tzst, .zip) into the tenant store, detect the dump root and SP-X lineage, and build its 14-domain hardware diagnostic inventory.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "archive_path"
+        ],
+        "properties": {
+          "archive_path": {
+            "type": "string",
+            "description": "Relative path inside --data to the FFDC archive"
+          },
+          "label": {
+            "type": "string",
+            "description": "Optional human-readable label for the dump"
+          },
+          "max_total_bytes": {
+            "type": "integer",
+            "minimum": 1024,
+            "description": "Maximum total uncompressed bytes allowed"
+          },
+          "max_files": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum number of archive entries allowed"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "root_dir",
+          "detected",
+          "inventory"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "root_dir": {
+            "type": "string"
+          },
+          "detected": {
+            "type": "object"
+          },
+          "inventory": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "tar",
+          "tar.gz",
+          "tgz",
+          "tar.zst",
+          "tzst",
+          "zip"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "bmc_dump_detect",
+      "description": "Inspect an already-extracted directory inside --data to locate the OpenBMC/OneTree dump root, compute marker confidence score, and detect legacy SP-X lineage.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "extracted_dir"
+        ],
+        "properties": {
+          "extracted_dir": {
+            "type": "string",
+            "description": "Relative path inside --data to an extracted dump folder"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "rootDir",
+          "score",
+          "markers"
+        ],
+        "properties": {
+          "rootDir": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "markers": {
+            "type": "array"
+          },
+          "hint": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "directory"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "bmc_dump_inventory",
+      "description": "Build the 14-domain classified hardware diagnostic file map and directory tree for a registered dump ID.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "dump_id"
+        ],
+        "properties": {
+          "dump_id": {
+            "type": "string"
+          },
+          "include_tree": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "dump_id",
+          "sections"
+        ],
+        "properties": {
+          "dump_id": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array"
+          },
+          "tree": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "bmc_dump_manage",
+      "description": "List registered FFDC dumps in the tenant store or delete a dump by ID.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "get",
+              "delete"
+            ]
+          },
+          "dump_id": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "dumps": {
+            "type": "array"
+          },
+          "dump": {
+            "type": "object"
+          },
+          "deleted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

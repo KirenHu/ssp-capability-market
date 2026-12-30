@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-qr-barcode-codec-engine",
+  "version": "1.0.0",
+  "description": "Offline QR code generator and dual-engine (jsQR + ZXing) QR/barcode decoder.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-qr-barcode-codec-engine": "./bin/cli.mjs",
+    "ssp-qr-barcode-codec-engine-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-ar-tiered-collection-plan",
+    "service_name": "应收账款阶梯催收计划与催告函生成引擎",
+    "ecosystem": "bundled",
+    "pkg": "ar-tiered-collection-plan-core",
+    "version": "0.2.18",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/ar-tiered-collection-plan-core@0.2.18-LICENSE",
+    "notice_rel_path": "licenses/deps/ar-tiered-collection-plan-core@0.2.18-NOTICE",
+    "status": "GREEN_PERMISSIVE"
+  }
+]

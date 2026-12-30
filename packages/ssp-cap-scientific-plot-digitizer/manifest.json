@@ -1,0 +1,197 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-scientific-plot-digitizer",
+  "service_name": "科研图表坐标轴标定与像素级曲线数据反演引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P2",
+  "enterprise_domain": "DATA_ETL_PARQUET_CSV_JSON",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态图像处理服务，所有 PNG/JPEG 输入与可选 CSV/叠加图输出严格限制在 --data 沙箱内，强制阻断路径穿越与符号链接逃逸。"
+  },
+  "capability": {
+    "product_summary": "纯 JS 离线科研图表坐标轴仿射/对数标定与像素级曲线颜色反演引擎，支持 PNG/JPEG 栅格图提取 (x, y) 数值序列与安全 CSV 导出。",
+    "usable_boundaries": "适用于清晰色彩区分曲线的 PNG/JPEG 2D 笛卡尔科研图表（线性或 log10 坐标轴）；不支持 WebP、矢量 PDF/SVG 或多曲线严重重叠图像。",
+    "known_limitations": [
+      "单张栅格图强制限制不超过 1600 万像素（64 MiB RGBA），以防止解压缩炸弹耗尽内存。",
+      "JPEG 有损压缩会引入边缘色差，建议适当调大颜色容差并核验提取点数。"
+    ],
+    "upstream_fixes_applied": [
+      "在 PNG/JPEG 解码前解析 IHDR 尺寸并强制实施 16M 像素 / 64 MiB 内存上限，阻断 PNG/JPEG 解压炸弹 OOM。",
+      "修复 drawDisc 缺少画布坐标越界检查导致的 RGBA 缓冲区越界写入缺陷。",
+      "在 csvCell 导出中增加非数值公式前缀（=、+、-、@、Tab、CR）中和，防止电子表格公式注入。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "calibrate_plot_axes",
+      "description": "Compute linear or log10 pixel-to-data affine/axis calibration transforms from user-supplied reference axis pixel points and numeric values.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "x_points",
+          "y_points"
+        ],
+        "properties": {
+          "x_points": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object"
+            }
+          },
+          "y_points": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object"
+            }
+          },
+          "x_scale": {
+            "type": "string",
+            "enum": [
+              "linear",
+              "log10"
+            ],
+            "default": "linear"
+          },
+          "y_scale": {
+            "type": "string",
+            "enum": [
+              "linear",
+              "log10"
+            ],
+            "default": "linear"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "calibration"
+        ],
+        "properties": {
+          "calibration": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "digitize_plot_curve",
+      "description": "Extract numeric (x, y) data series from a calibrated PNG/JPEG scientific plot image inside --data by target curve color/tolerance, returning structured points, CSV text, and optional verification overlay PNG.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "image_path",
+          "calibration",
+          "target_color"
+        ],
+        "properties": {
+          "image_path": {
+            "type": "string",
+            "description": "Relative PNG/JPEG path inside --data"
+          },
+          "calibration": {
+            "type": "object"
+          },
+          "target_color": {
+            "type": "object",
+            "description": "RGB target color `{ r, g, b }` and optional `tolerance`"
+          },
+          "series_name": {
+            "type": "string",
+            "default": "series_1"
+          },
+          "out_csv_path": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "point_count",
+          "points",
+          "csv"
+        ],
+        "properties": {
+          "point_count": {
+            "type": "integer"
+          },
+          "points": {
+            "type": "array"
+          },
+          "csv": {
+            "type": "string"
+          },
+          "out_csv_path": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "png",
+          "jpg",
+          "jpeg"
+        ],
+        "produced_formats": [
+          "json",
+          "csv",
+          "png"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

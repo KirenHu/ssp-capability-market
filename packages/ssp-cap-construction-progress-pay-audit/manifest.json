@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-construction-progress-pay-audit",
+  "service_name": "工程进度款申报与合同 BOQ 基线核对引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.16",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "MANUFACTURING_SCM_LOGISTICS_ERP",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态确定性计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Expose pure stateless tools accepting `boq_csv_path`/`boq_csv_text` and `claim_csv_path`/`claim_csv_text`, resolving all file paths strictly within `--data` via `sandbox.resolveInDataDir(dataDir, p)`."
+  },
+  "capability": {
+    "product_summary": "工程进度款申报与合同 BOQ 基线核对引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 audit_progress_payment_claim、compute_retention_deduction 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATELESS，运行栈：node_only）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "本引擎严格以离线确定性方式运行，不主动访问外部互联网或调用宿主 GUI/Office 组件。"
+    ],
+    "upstream_fixes_applied": [
+      "Strip `lib/plugin/` (host-plugin host adapter, in-memory `batch_id` session Map, `@deepseek-ai/*`), `*.d.ts`, `host-plugin.patch.yml`, `locale/`, `docs/`, `samples/`.",
+      "ANTI-LEAK SCRUB in `lib/core/errors.js:L28`: replace hardcoded host path reference `$HOST_ENV_VAR/upstream-module` with neutral `--data` directory message.",
+      "NUMERIC BUG FIX in `lib/v2-domain-ops.js:L1-9`: validate numeric string syntax via regex BEFORE `BigInt()` (prevents unhandled `SyntaxError` on `'abc'`), reject or half-up round >2 decimal places, and fix negative `current` rounding in `(current * BigInt(bps) + 5000n) / 10000n` (use sign-aware half-up rounding).",
+      "SECURITY FIX in `lib/core/safe-path.js`: add `lstat`/`realpath` symlink validation on target files inside `--data`.",
+      "[HIGH] lib/v2-domain-ops.js:L1-9: `parseCents` calls `BigInt()` without prior regex validation (unhandled `SyntaxError` on invalid input), silently truncates >2 decimal places, and `(current * BigInt(bps) + 5000n) / 10000n` biases rounding on negative credit adjustments.",
+      "[MEDIUM] lib/core/errors.js:L28: Error message leaks host path `$HOST_ENV_VAR/upstream-module`.",
+      "[HIGH] lib/core/safe-path.js: Missing target-file `lstat` symlink escape check."
+    ]
+  },
+  "tools": [
+    {
+      "name": "audit_progress_payment_claim",
+      "description": "Audit a construction progress payment declaration against contract Bill of Quantities (BOQ) baseline CSVs/records for over-billing, unit-price drift, cumulative quantity >100%, and retention/advance-offset math.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "boq_csv_path": {
+            "type": "string",
+            "description": "Relative path inside --data to contract BOQ CSV"
+          },
+          "boq_csv_text": {
+            "type": "string"
+          },
+          "claim_csv_path": {
+            "type": "string",
+            "description": "Relative path inside --data to current progress claim CSV"
+          },
+          "claim_csv_text": {
+            "type": "string"
+          },
+          "retention_bps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 300
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "summary",
+          "findings",
+          "payable_cents"
+        ],
+        "properties": {
+          "summary": {
+            "type": "object"
+          },
+          "findings": {
+            "type": "array"
+          },
+          "payable_cents": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "csv",
+          "tsv",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "compute_retention_deduction",
+      "description": "Compute exact integer-cent construction quality retention deduction and net payable amount for a current period certified claim (supporting positive claims and negative credit adjustments).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "current_claim_amount",
+          "retention_bps"
+        ],
+        "properties": {
+          "current_claim_amount": {
+            "type": "string",
+            "description": "Decimal currency string (e.g. '125000.50' or '-5000.00')"
+          },
+          "retention_bps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "gross_cents",
+          "retention_cents",
+          "net_payable_cents"
+        ],
+        "properties": {
+          "gross_cents": {
+            "type": "string"
+          },
+          "retention_cents": {
+            "type": "string"
+          },
+          "net_payable_cents": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,14 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-docx-structured-editor
+Service Name: Word 文档结构解析与保格式编辑引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 4 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] docx-structured-editor-core@0ea81797a0b8ed9ee63a3d6df70f5dbbd8482905 | SPDX: MIT | License: licenses/deps/docx-structured-editor-core@0ea81797a0b8ed9ee63a3d6df70f5dbbd8482905-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] python-docx@1.2.0 | SPDX: MIT | License: licenses/deps/python-docx@1.2.0-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] typing_extensions@4.16.0 | SPDX: PSF-2.0 | License: licenses/deps/typing_extensions@4.16.0-LICENSE | Status: GREEN_PERMISSIVE
+- [PyPI] lxml@6.2.1 | SPDX: BSD-3-Clause | License: licenses/deps/lxml@6.2.1-LICENSE | Status: GREEN_PERMISSIVE

@@ -1,0 +1,129 @@
+{
+  "service_id": "ssp-cap-dockerfile-lint-size-budget",
+  "version": "1.0.0",
+  "uname_m": "aarch64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [],
+  "tested_at": "2026-12-29T12:14:34.632Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "aarch64",
+      "actual_uname_m": "aarch64",
+      "node_arch": "arm64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 45,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-dockerfile-lint-size-budget",
+        "version": "1.0.0",
+        "arch": "arm64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 1
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 3,
+      "tool_names": [
+        "dockerfile_lint",
+        "dockerfile_size_budget",
+        "dockerfile_context_and_base_audit"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 42,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-dockerfile-lint-size-budget",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 3,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 58,
+      "report": {
+        "service_id": "ssp-cap-dockerfile-lint-size-budget",
+        "passed": 4,
+        "failed": 0,
+        "dirty_data_cases": 3,
+        "results": [
+          {
+            "name": "E2E_clean_dockerfile_and_explain",
+            "dirty": false,
+            "passed": true
+          },
+          {
+            "name": "T02_1_dockerfile_secret_leak_redaction",
+            "dirty": true,
+            "passed": true
+          },
+          {
+            "name": "T02_2_dockerfile_malformed_heredoc_and_empty",
+            "dirty": true,
+            "passed": true
+          },
+          {
+            "name": "T02_3_dockerfile_path_traversal_and_symlink_context",
+            "dirty": true,
+            "passed": true
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:arm64",
+  "platform": "linux/arm64",
+  "expected_uname_m": "aarch64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 675,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 1,
+    "leak_hits": []
+  }
+}

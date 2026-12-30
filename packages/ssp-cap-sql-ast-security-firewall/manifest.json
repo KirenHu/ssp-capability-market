@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-sql-ast-security-firewall",
+  "service_name": "多方言 SQL AST 安全校验与高危操作防火墙引擎",
+  "version": "1.0.0",
+  "upstream_version": "1.0.0-rc.2",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "SQL_DATABASE_BI_ANALYTICS",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": true,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "离线 SQL AST 安全校验服务，支持直接传入 SQL 文本或校验单租户 --data <dir> 沙箱目录内的 .sql 文件，所有脱敏审计日志仅落盘至 <dataDir>/sql-audit.jsonl，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。"
+  },
+  "capability": {
+    "product_summary": "基于离线内置多方言 SQL AST 解析器，展开 MySQL 可执行注释（/*!50000 ... */）、穿透表别名与 CTE、覆盖 DESCRIBE / SHOW CREATE TABLE / SHOW TABLE STATUS 元数据探测，并按本地黑名单或严格跨库隔离白名单策略（fail-closed）阻断高危变更、堆叠多语句及越权表/字段访问，同时写入字面量脱敏审计日志。",
+    "usable_boundaries": "适用于 MySQL 及兼容 ANSI/T-SQL 标识符风格的离线 SQL 安全门禁、只读防写校验、字段级权限治理与批量 .sql 脚本静态安全审计；不包含实时数据库连接执行或远程权限中台在线拉取，需由调用方在入参中传入本地策略规则。",
+    "known_limitations": [
+      "离线 A 池模式已剥离远程权限中台网络拉取逻辑，仅依据当次调用传入的本地策略配置执行确定性判定。",
+      "主解析方言为 MySQL（带方括号标识符回退至 T-SQL），对于极少数冷门专有存储过程语法可能触发语法解析失败并按 fail-closed 安全优先原则拒绝。"
+    ],
+    "upstream_fixes_applied": [
+      "修复原版内置 node-sql-parser/index.cjs 运行时 require('big-integer') 但 package.json 漏声明依赖导致模块加载崩溃的缺陷：已离线打入 big-integer@1.6.52（Unlicense）并将解析器绑定至本地 vendor/node_modules/big-integer，只读容器零联网即可加载。",
+      "重写 src/core/audit.js，彻底移除读取宿主环境变量与用户家目录写入审计日志的逻辑，所有脱敏审计记录严格限定落盘于 <dataDir>/sql-audit.jsonl，并提供显式 flush 保证落盘一致性。",
+      "剥离 RemotePolicyClient 远程网络请求逻辑，显式暴露 strict_qualified_grants（默认 true，禁止裸表授权跨库提权）、read_only 与 disallow_multi_statement 策略开关，并在 AST 解析结果中补齐 statementCount 精确计数（修复同类多语句去重后漏检堆叠查询的缺陷）。",
+      "新增可选 sql_path 沙箱文件/目录审计入口，严格拦截路径穿越与逃逸符号链接，并对 SQL 文本执行非信任输入提示注入标记检测。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "validate_sql_security",
+      "description": "离线通过 AST 解析 SQL（展开 MySQL 可执行注释、穿透别名与 CTE、覆盖 DESCRIBE/SHOW 元数据探测与多语句检测），按本地黑名单或严格白名单策略（fail-closed）校验权限并可选写入脱敏审计日志。支持传入 inline sql 或 --data 内相对 sql_path（单文件或目录）。",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["sql"],
+        "produced_formats": ["json", "jsonl"]
+      },
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sql_path": {
+            "type": "string",
+            "description": "可选：相对 --data 沙箱目录的 .sql 文件或目录路径（与 sql 二选一；传入目录时扫描其中 .sql 文件，空目录返回空摘要）"
+          },
+          "sql": {
+            "type": "string",
+            "description": "可选：待校验的原始 SQL 语句文本（与 sql_path 二选一）"
+          },
+          "policy": {
+            "type": "object",
+            "properties": {
+              "security_mode": {
+                "type": "string",
+                "enum": ["blacklist", "whitelist_emulate"],
+                "default": "blacklist"
+              },
+              "read_only": {
+                "type": "boolean",
+                "default": false
+              },
+              "forbidden_tables": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "forbidden_columns": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "granted_tables": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "granted_columns": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "strict_qualified_grants": {
+                "type": "boolean",
+                "default": true
+              },
+              "disallow_multi_statement": {
+                "type": "boolean",
+                "default": true
+              },
+              "allow_schema_discovery": {
+                "type": "boolean",
+                "default": true
+              },
+              "fail_on_parse_error": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          },
+          "write_audit_log": {
+            "type": "boolean",
+            "default": true
+          },
+          "redact_audit_sql": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "allowed",
+          "is_sql",
+          "statement_kinds",
+          "tables",
+          "columns",
+          "mutating",
+          "metadata",
+          "violations"
+        ],
+        "properties": {
+          "allowed": { "type": "boolean" },
+          "is_sql": { "type": "boolean" },
+          "statement_kinds": { "type": "array" },
+          "statement_count": { "type": "integer" },
+          "tables": { "type": "array" },
+          "columns": { "type": "array" },
+          "mutating": { "type": "boolean" },
+          "metadata": { "type": "boolean" },
+          "violations": { "type": "array" },
+          "redacted_sql": { "type": "string" },
+          "audit_log_path": { "type": ["string", "null"] },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

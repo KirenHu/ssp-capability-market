@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-prisma-review-ledger
+Service Name: PRISMA 系统综述文献去重与筛选审计台账引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] evidence-store-core@0.1.24 | SPDX: Apache-2.0 | License: licenses/deps/evidence-store-core@0.1.24-LICENSE | Status: GREEN_PERMISSIVE

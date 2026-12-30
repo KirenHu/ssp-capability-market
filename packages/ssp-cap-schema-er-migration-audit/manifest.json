@@ -1,0 +1,262 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-schema-er-migration-audit",
+  "service_name": "数据库 Schema 解析、ER 血缘图谱与迁移风险审计引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.21",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "SQL_DATABASE_BI_ANALYTICS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "所有 Schema/迁移文件读取及引擎运行态目录（HOME、YUNFAN_HOME、SCHEMADOCK_HOME）严格隔离在单租户 --data <dir> 沙箱目录内，绝不读写宿主机 ~/.schemadock，dryrun 仅在内存 SQLite 事务中执行并回滚。"
+  },
+  "capability": {
+    "product_summary": "纯离线无头解析 SQLite/PostgreSQL/MySQL DDL（.sql）、Prisma（.prisma）与 Drizzle ORM（.ts）数据库 Schema 生成结构化 ER 关系图谱与 Mermaid ER 图；基于内嵌 libpg-query WebAssembly AST 对 SQL 迁移脚本进行 0..100 风险评分并给出零停机改写方案；支持在内存 SQLite 回滚沙箱中试跑 DML 及按外键拓扑序生成合成测试数据。",
+    "usable_boundaries": "适用于离线静态 Schema 解析、生产迁移上线前 SQL 风险门禁审计与内存 SQLite 沙箱验证；不连接任何外部生产数据库，不启动本地 HTTP Studio 或桌面 GUI。",
+    "known_limitations": [
+      "上游引擎在单个 SCHEMADOCK_HOME 状态下对 dryrun 与 seed 共享 3 份不同 Schema 的免费额度（重复运行或修改同一 Schema 不重复扣减；超出 3 份不同 Schema 需上游 Pro 许可）；inspect 与 audit 永久免费无次数限制。",
+      "dryrun 沙箱底层使用 Node.js 内置 node:sqlite 内存数据库执行，PostgreSQL/MySQL 专有扩展语法在 SQLite 试跑时将按兼容子集处理或显式返回错误。",
+      "仅暴露离线无头命令（inspect、audit、dryrun、seed），已彻底屏蔽 Studio Web 服务（serve/open）及宿主机安装命令（install/uninstall）。"
+    ],
+    "upstream_fixes_applied": [
+      "同目录捆绑 bin/schemadock.cjs 与 bin/libpg-query.wasm 并剥离 Web UI、宿主机插件安装与桌面桥接文件，确保 Linux x86_64 与 aarch64 双架构离线运行零缺件。",
+      "清除捆绑产物中未暴露宿主机安装模块的外部宿主标识字符串，并将全部 17 个内嵌开源依赖的原始许可文本完整收录至 licenses/deps/ 与 recursive_deps_manifest.json。",
+      "强制覆盖子进程 HOME/YUNFAN_HOME/SCHEMADOCK_HOME 指向单租户 --data 目录并启用 DO_NOT_TRACK=1，叠加路径穿越/符号链接拦截与 SQL 注释提示注入检测。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "inspect_schema_er",
+      "description": "离线解析沙箱内 SQLite/PostgreSQL/MySQL DDL（.sql）、Prisma（.prisma）或 Drizzle ORM（.ts）文件或目录，输出结构化 ER 表/字段/外键血缘图谱 JSON 或 Mermaid ER 图。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的 Schema 文件路径（传入目录路径时按仓库目录扫描）"
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的项目/Schema 目录路径"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "mermaid"],
+            "default": "json",
+            "description": "输出格式：json（结构化 ER 图谱）或 mermaid（Mermaid erDiagram 文本）"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "dialect": { "type": "string" },
+          "tables": { "type": "array" },
+          "relations": { "type": "array" },
+          "source_files": { "type": "array" },
+          "warnings": { "type": "array" },
+          "mermaid": { "type": "string" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["sql", "prisma", "ts"],
+        "produced_formats": ["json", "mmd"]
+      }
+    },
+    {
+      "name": "audit_sql_migration",
+      "description": "基于 libpg-query WASM 对 SQL 迁移脚本进行确定性 0..100 安全评分，识别删表/删列、锁表 ALTER、缺少 CONCURRENTLY 建索引及语法错误，并给出安全改写建议与分阶段变更步骤。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["migration_sql"],
+        "properties": {
+          "migration_sql": {
+            "type": "string",
+            "description": "内联 SQL 迁移语句或相对 --data 的 .sql 文件路径"
+          },
+          "schema_path": {
+            "type": "string",
+            "description": "可选相对 --data 的基线 Schema 文件或目录路径"
+          },
+          "dialect": {
+            "type": "string",
+            "enum": ["postgres", "mysql", "sqlite", "auto"],
+            "default": "postgres",
+            "description": "目标 SQL 方言"
+          },
+          "locale": {
+            "type": "string",
+            "enum": ["zh", "en"],
+            "default": "zh",
+            "description": "审计建议语言"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["score", "risks"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "score": { "type": "number" },
+          "risk_level": { "type": "string" },
+          "engine": { "type": "string" },
+          "statements_analyzed": { "type": "integer" },
+          "risks": { "type": "array" },
+          "expand_and_contract_plan": { "type": "array" },
+          "summary": { "type": "string" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["sql"],
+        "produced_formats": ["json"]
+      }
+    },
+    {
+      "name": "dryrun_sql_sandbox",
+      "description": "在隔离的纯内存 SQLite SAVEPOINT 回滚沙箱中试跑候选 SQL/DML，自动拒绝 ATTACH 磁盘逃逸并返回执行计划、全表扫描告警与行级前后差异。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candidate_sql"],
+        "properties": {
+          "candidate_sql": {
+            "type": "string",
+            "description": "待试跑的内联 SQL 或相对 --data 的 .sql 文件路径"
+          },
+          "schema_path": {
+            "type": "string",
+            "description": "可选相对 --data 的 Schema 文件或目录路径"
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 5,
+            "description": "每张表预生成合成测试数据行数"
+          },
+          "locale": {
+            "type": "string",
+            "enum": ["zh", "en"],
+            "default": "en",
+            "description": "返回消息语言"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "refused": { "type": "boolean" },
+          "rolled_back": { "type": "boolean" },
+          "result": { "type": "object" },
+          "quota_notice": { "type": "string" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["sql"],
+        "produced_formats": ["json"]
+      }
+    },
+    {
+      "name": "seed_synthetic_data",
+      "description": "按外键拓扑依赖顺序（支持循环外键安全收敛）为沙箱内 Schema 生成确定性合成测试数据（JSON 或 INSERT SQL）。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的 Schema 文件路径"
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的 Schema 目录路径"
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 5,
+            "description": "每张表生成的合成数据行数"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "sql"],
+            "default": "json",
+            "description": "输出格式：json 或 sql"
+          },
+          "locale": {
+            "type": "string",
+            "enum": ["zh", "en"],
+            "default": "en",
+            "description": "合成样本数据语言"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "format"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "format": { "type": "string" },
+          "data": { "type": "object" },
+          "sql": { "type": "string" },
+          "quota_notice": { "type": "string" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["sql", "prisma", "ts"],
+        "produced_formats": ["json", "sql"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

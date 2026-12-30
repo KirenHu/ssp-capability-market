@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-crm-customer-data-ops",
+  "service_name": "多源企业 CRM 客户清洗合并与 RFM 分层引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.13.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "ENTERPRISE_CONNECTOR_WORKFLOW_UTIL",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "有状态本地 SQLite 客户数据运营引擎，所有原始数据副本、体检画像、版本化 SQLite 数据库与查询日志均严格隔离在租户 --data 沙箱目录内；强制校验 dataset_name 与输入文件路径并采用闭合查询词表彻底杜绝 SQL 注入。"
+  },
+  "capability": {
+    "product_summary": "纯离线导入多源企业 CRM 客户、交易、资产、互动与线索表（CSV/XLSX），自动体检识别手机号/金额/日期/身份证/车架号及脏数据问题（如 Excel 科学计数法截断手机号、全角数字与货币符号），基于 Node 22 内置 SQLite 执行确定性实体合并对账与版本快照构建，并通过闭合分析词表执行安全分层/指标/漏斗分析查询。",
+    "usable_boundaries": "适用于本地 CSV/XLSX 客户运营数据清洗合并与周期分层分析；所有远程外部多维表拉取入口均已物理禁用（E_OFFLINE_ONLY），分析查询严格限定在闭合词表内不接受任意 SQL。",
+    "known_limitations": [
+      "纯离线版本不支持远程多维表在线同步（需先导出为 CSV/XLSX 放入租户 --data 目录后再导入）。",
+      "客户姓名、手机号等敏感 PII 字段在闭合分析查询中默认脱敏为稳定客户编码输出。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离原版桌面客户端、宿主层及依赖外部 CLI 的远程多维表导入模块 lib/core/feishu.js，替换为离线阻断桩（抛出 E_OFFLINE_ONLY）以保持 store.js 静态导入完整且零外网行为。",
+      "将原版内嵌未在 package.json 声明的 SheetJS Community Edition（lib/vendor/xlsx.mjs，Apache-2.0）正式纳入 licenses/recursive_deps_manifest.json 与 licenses/deps/ 全量合规审计。",
+      "加固 dataset_name 路径穿越校验（阻断 ../ 及路径分隔符），并静音 Node 22 node:sqlite ExperimentalWarning 避免污染 CLI/MCP 标准输出流。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "crm_ingest_and_profile",
+      "description": "在租户 --data 沙箱内创建或加载 CRM 数据集，导入本地 CSV/XLSX 客户/交易/线索/互动文件，自动体检字段类型（手机号、金额、日期、ID/VIN 等）并暴露科学计数法截断等脏数据告警。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "dataset_name": {
+            "type": "string",
+            "description": "数据集名称（1-30 字，禁止路径分隔符或 ..）"
+          },
+          "preset": {
+            "type": "string",
+            "enum": [
+              "blank",
+              "dealer-network",
+              "education",
+              "owner-system",
+              "powersports"
+            ],
+            "default": "education",
+            "description": "行业起点预设"
+          },
+          "input_dir": {
+            "type": "string",
+            "description": "可选：相对 --data 的输入目录路径，自动发现目录内 CSV/XLSX 文件"
+          },
+          "input_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "相对 --data 的待导入 CSV/XLSX 文件路径列表"
+          },
+          "as_of": {
+            "type": "string",
+            "description": "可选：数据截止日期（YYYY-MM-DD）"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "dataset",
+          "profiles"
+        ],
+        "properties": {
+          "dataset": {
+            "type": "string"
+          },
+          "dataset_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "profiles": {
+            "type": "array"
+          },
+          "suggested_as_of": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "prompt_injection_flags": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "csv",
+          "xlsx"
+        ],
+        "produced_formats": [
+          "json",
+          "sqlite"
+        ]
+      }
+    },
+    {
+      "name": "crm_build_version_and_query",
+      "description": "对已导入的 CRM 数据集运行确定性实体清洗、关联与版本化 SQLite 快照构建（输出对账与孤儿交易告警），并可执行闭合分析词表查询（彻底防 SQL 注入）。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dataset_name"
+        ],
+        "properties": {
+          "dataset_name": {
+            "type": "string",
+            "description": "目标数据集名称或 8 位数据集 ID"
+          },
+          "as_of": {
+            "type": "string",
+            "description": "数据截止日（YYYY-MM-DD）"
+          },
+          "spec": {
+            "type": "object",
+            "description": "可选：显式配置规范（tables/identity/segments 等）；省略时按预设自动匹配或复用已有定稿"
+          },
+          "query": {
+            "type": "object",
+            "description": "可选：闭合分析词表查询（{ kind, params }，如 segments / metric / breakdown / quality）"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "version",
+          "recon"
+        ],
+        "properties": {
+          "dataset_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "recon": {
+            "type": "object"
+          },
+          "problems": {
+            "type": "array"
+          },
+          "query_result": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "vocabulary": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "sqlite",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

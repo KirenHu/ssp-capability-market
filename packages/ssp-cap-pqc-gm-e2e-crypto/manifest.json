@@ -1,0 +1,253 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-pqc-gm-e2e-crypto",
+  "service_name": "后量子（ML-KEM/ML-DSA）与国密（SM2/SM3/SM4）混合端到端加密协议库",
+  "version": "1.0.0",
+  "upstream_version": "0.4.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "SECURITY_SAST_SBOM_CRYPTO",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.11.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": true
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态确定性计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Node wrapper resolves all input/output/key/envelope paths strictly inside `--data` via `sandbox.resolveInDataDir(dataDir, p)` before invoking vendored `.venv/bin/python3` with `PYTHONPATH=<pkg>/src`."
+  },
+  "capability": {
+    "product_summary": "后量子（ML-KEM/ML-DSA）与国密（SM2/SM3/SM4）混合端到端加密协议库（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 pqc_gm_keygen、pqc_gm_encrypt_envelope、pqc_gm_decrypt_envelope 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATELESS，运行栈：node_and_python）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "Pure-Python elliptic-curve scalar multiplication in `sm2.py` is not constant-time against local microarchitectural timing attackers (acceptable for offline batch/envelope workflows; document in manifest)."
+    ],
+    "upstream_fixes_applied": [
+      "Strip `lib/index.mjs`, `lib/confirm-1024.mjs`, `host-plugin.patch.yml`, `docs/`, `README.md`, `package.json`, `.extracted_ok`.",
+      "CRITICAL MISSING DEPENDENCY DISCOVERY: `src/sip_protocol/crypto/argon2.py:L7` imports `from argon2 import low_level` (imported unconditionally by `src/sip_protocol/protocol/handshake.py:L25`), which was missed by Phase-1 audit! MUST vendor `argon2-cffi@25.1.0` (MIT, `py3-none-any`) AND `argon2-cffi-bindings@26.2.0` (MIT, `manylinux_dual_arch`) alongside `cryptography@51.0.1` (Apache-2.0, `manylinux_dual_arch`), `cffi@2.1.1` (MIT-0, `manylinux_dual_arch`), and `pycparser@3.12` (BSD-3-Clause, `py3-none-any`).",
+      "HIGH SECURITY FIX #1 in `src/sip_protocol/crypto/sm2_ciphertext.py:L411`: replace non-constant-time `expect != c3` MAC/hash verification with `not hmac.compare_digest(expect, c3)` to eliminate timing side-channel.",
+      "HIGH SECURITY FIX #2 in `src/sip_protocol/crypto/argon2.py:L10,L27-28`: when `salt is None`, generate 16 random bytes via `os.urandom(16)` (NEVER fall back to hardcoded `FIXED_SALT = b'SIPProtocolTestSalt'`) unless caller explicitly supplies a salt for verification.",
+      "HIGH SANDBOX & ANTI-LEAK FIX in `src/sip_protocol/protocol/packer.py:L54` & `unpacker.py:L45,L185`: (1) scrub `upstream host tool` mentions from docstrings; (2) enforce `--base-dir` (`--data`) containment with symlink rejection on `unpacker.py:L185` `output_path` and `packer.py` input paths.",
+      "[CRITICAL] src/sip_protocol/crypto/argon2.py:L7 & protocol/handshake.py:L25: CONFIRMED MISSING DEPENDENCY IN PHASE-1 AUDIT: `handshake.py` unconditionally imports `argon2.low_level` (`argon2-cffi` + `argon2-cffi-bindings`), which was absent from the Phase-1 PyPI wheel list. Must vendor both wheels or import crashes immediately.",
+      "[HIGH] src/sip_protocol/crypto/sm2_ciphertext.py:L411 & crypto/argon2.py:L10: `sm2_ciphertext.py:L411` uses non-constant-time `expect != c3` instead of `hmac.compare_digest`; `argon2.py:L10` falls back to hardcoded `FIXED_SALT = b'SIPProtocolTestSalt'` when `salt=None`.",
+      "[HIGH] src/sip_protocol/protocol/unpacker.py:L185 & packer.py:L54: `unpacker.py:L185` lacks base-dir sandbox containment on `output_path`; `packer.py:L54` & `unpacker.py:L45` docstrings mention `upstream host tool`."
+    ]
+  },
+  "tools": [
+    {
+      "name": "pqc_gm_keygen",
+      "description": "Generate offline keypairs for supported SIP cryptographic suites: post-quantum ML-KEM-1024 / ML-DSA-87 (NIST FIPS 203/204) or Chinese commercial cryptography SM2, returning PEM/hex public & private key material.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "algorithm"
+        ],
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "enum": [
+              "mlkem1024",
+              "mldsa87",
+              "sm2"
+            ]
+          },
+          "out_key_path": {
+            "type": "string",
+            "description": "Optional relative JSON keypair output path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "algorithm",
+          "public_key_b64",
+          "private_key_b64"
+        ],
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "public_key_b64": {
+            "type": "string"
+          },
+          "private_key_b64": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "pqc_gm_encrypt_envelope",
+      "description": "Encrypt and authenticate a payload (inline base64 or file inside --data) into a hybrid post-quantum + SM2/SM3/SM4/AES-GCM SIP protocol envelope using recipient public key and optional Argon2id PSK binding.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "suite",
+          "recipient_public_key_b64"
+        ],
+        "properties": {
+          "suite": {
+            "type": "string",
+            "enum": [
+              "pqc_hybrid",
+              "gm_sm2_sm4",
+              "hybrid_pqc_gm"
+            ]
+          },
+          "plaintext_b64": {
+            "type": "string"
+          },
+          "input_path": {
+            "type": "string",
+            "description": "Optional relative plaintext file path inside --data"
+          },
+          "out_envelope_path": {
+            "type": "string",
+            "description": "Optional relative output envelope path inside --data"
+          },
+          "recipient_public_key_b64": {
+            "type": "string"
+          },
+          "psk": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "suite",
+          "envelope_b64",
+          "sha256"
+        ],
+        "properties": {
+          "suite": {
+            "type": "string"
+          },
+          "envelope_b64": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "out_envelope_path": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "bin",
+          "txt",
+          "json"
+        ],
+        "produced_formats": [
+          "bin",
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "pqc_gm_decrypt_envelope",
+      "description": "Verify authenticity/MAC and decrypt a SIP hybrid PQC/GM protocol envelope using recipient private key (and PSK if bound), writing output strictly inside --data or returning base64.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "recipient_private_key_b64"
+        ],
+        "properties": {
+          "envelope_b64": {
+            "type": "string"
+          },
+          "envelope_path": {
+            "type": "string"
+          },
+          "recipient_private_key_b64": {
+            "type": "string"
+          },
+          "psk": {
+            "type": "string"
+          },
+          "out_path": {
+            "type": "string",
+            "description": "Optional relative decrypted output path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "verified",
+          "plaintext_b64"
+        ],
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          },
+          "plaintext_b64": {
+            "type": "string"
+          },
+          "out_path": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "bin",
+          "json"
+        ],
+        "produced_formats": [
+          "bin",
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

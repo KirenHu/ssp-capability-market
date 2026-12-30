@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-declarative-vector-plate-compiler",
+  "service_name": "声明式矢量图表与因果图示编译引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.5",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "MARKETING_CONTENT_POSTER_DESIGN",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态确定性计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Primary compilation returns SVG string directly in JSON without disk writes; optional `out_svg_path` writes exclusively inside `--data` via `sandbox.resolveInDataDir(dataDir, p)`."
+  },
+  "capability": {
+    "product_summary": "声明式矢量图表与因果图示编译引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 compile_vector_plate、audit_svg_safety 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATELESS，运行栈：node_only）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "Uses deterministic heuristic character-width table (no headless browser font engine), so ultra-wide exotic Unicode glyphs may slightly over/under-estimate label width."
+    ],
+    "upstream_fixes_applied": [
+      "Strip `lib/client.js`, `lib/client.js.map`, `lib/core.mjs.map`, `lib/index.js`, `lib/index.js.map`, `host-plugin.patch.yml`, `locale/`, `icon.svg`, `README.md`, `package.json`.",
+      "ANTI-LEAK & PATH SCRUB in `lib/core.mjs`: (1) `L2` `var PLUGIN = 'upstream-module'` -> `'vector-plate-compiler'`; (2) `L2509` `this.rootDir = path.join(this.cwd, '.upstream host', 'plates')` -> `path.join(this.cwd, '.plates')`; (3) `L3111,L3186,L3276,L3372,L3484` `owner: 'upstream-module'` -> `'vector-plate-compiler'`.",
+      "STATELESS SERVICE BINDING: Expose pure in-memory `compilePlate(spec)` and `assertSafeSvgMarkup(svg)` as primary stateless tools (matching `STATELESS_EPHEMERAL`), with optional sandboxed `.svg` file export strictly confined inside `--data` via `sandbox.resolveInDataDir(dataDir, out_svg_path)` (never writing to `process.cwd()`).",
+      "[HIGH] lib/core.mjs:L2,L2509,L3111,L3186,L3276,L3372,L3484: Hardcodes `PLUGIN = 'upstream-module'`, `owner: 'upstream-module'`, and `PlateStore.rootDir = path.join(this.cwd, '.upstream host', 'plates')`."
+    ]
+  },
+  "tools": [
+    {
+      "name": "compile_vector_plate",
+      "description": "Compile a declarative diagram spec (chart, flow/causal graph, timeline, or matching exercise) into deterministic, XSS-sanitized standalone SVG markup and optional .svg file inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "spec"
+        ],
+        "properties": {
+          "spec": {
+            "type": "object",
+            "description": "Declarative plate spec ({ kind: 'chart'|'flow'|'timeline'|'exercise', title, ... })"
+          },
+          "out_svg_path": {
+            "type": "string",
+            "description": "Optional relative .svg output path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "svg",
+          "width",
+          "height",
+          "bytes_sha256"
+        ],
+        "properties": {
+          "svg": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          },
+          "bytes_sha256": {
+            "type": "string"
+          },
+          "out_svg_path": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "svg",
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "audit_svg_safety",
+      "description": "Run strict SVG markup safety validation (blocking <script>, foreignObject, javascript: URIs, and event handler attributes) against raw SVG text or an .svg file inside --data.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "svg_text": {
+            "type": "string"
+          },
+          "svg_path": {
+            "type": "string",
+            "description": "Relative path inside --data to .svg file"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "safe"
+        ],
+        "properties": {
+          "safe": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "svg"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

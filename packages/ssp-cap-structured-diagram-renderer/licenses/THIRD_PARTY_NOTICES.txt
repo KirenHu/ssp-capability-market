@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-structured-diagram-renderer
+Service Name: 结构化技术图表确定性渲染与可读性校验引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] structured-diagram-renderer-core@1.1.0 | SPDX: MIT | License: licenses/deps/structured-diagram-renderer-core@1.1.0-LICENSE | Notice: licenses/deps/structured-diagram-renderer-core@1.1.0-NOTICE | Status: GREEN_PERMISSIVE

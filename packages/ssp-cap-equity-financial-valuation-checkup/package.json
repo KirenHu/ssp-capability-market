@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-equity-financial-valuation-checkup",
+  "version": "1.0.0",
+  "description": "上市公司财务健康度与估值分位离线体检引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-equity-financial-valuation-checkup": "./bin/cli.mjs",
+    "ssp-equity-financial-valuation-checkup-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

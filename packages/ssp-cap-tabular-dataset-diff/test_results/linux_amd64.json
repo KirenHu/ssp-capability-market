@@ -1,0 +1,127 @@
+{
+  "service_id": "ssp-cap-tabular-dataset-diff",
+  "version": "1.0.0",
+  "uname_m": "x86_64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [],
+  "tested_at": "2026-12-29T12:17:41.868Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "x86_64",
+      "actual_uname_m": "x86_64",
+      "node_arch": "x64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 284,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-tabular-dataset-diff",
+        "version": "1.0.0",
+        "arch": "x64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 0
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 2,
+      "tool_names": [
+        "dataset_snapshot_profile",
+        "dataset_diff_and_export"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 298,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-tabular-dataset-diff",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 2,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 353,
+      "report": {
+        "service_id": "ssp-cap-tabular-dataset-diff",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "dirty_data_cases": 3,
+        "cases": [
+          {
+            "name": "T15_1_dsdiff_utf8_bom_and_schema_type_drift",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 58
+          },
+          {
+            "name": "T15_2_dsdiff_malformed_jsonl_and_wrong_snapshot_json",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 5
+          },
+          {
+            "name": "T15_3_dsdiff_path_traversal_input_and_outdir",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 1
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:amd64",
+  "platform": "linux/amd64",
+  "expected_uname_m": "x86_64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 2926,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 0,
+    "leak_hits": []
+  }
+}

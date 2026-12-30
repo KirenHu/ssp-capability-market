@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-ar-aging-analytics",
+  "service_name": "应收账款五档账龄分析与逾期敞口引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.18",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "FINANCE_ACCOUNTING_AUDIT",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态确定性计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Resolve `csv_path` and optional `export_path` strictly inside --data via sandbox.resolveInDataDir (plus lib/core/safe-path.js realpath verification)."
+  },
+  "capability": {
+    "product_summary": "应收账款五档账龄分析与逾期敞口引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 ar_aging_analyze、ar_aging_export_csv 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATELESS，运行栈：node_only）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "Single-currency ledger only (does not auto-convert mixed currencies; caller must normalize to base currency prior to ingestion). Document in manifest."
+    ],
+    "upstream_fixes_applied": [
+      "Strip host-plugin host plugin folder lib/plugin/ (index.js & tools.js, which import host-runtime-sdk and hardcode $HOST_ENV_VAR / $HOST_ENV_VAR/upstream-module -> 0 runtime deps!).",
+      "Wrap pure core ESM modules (`lib/core/source.js`, `ar.js`, `aging.js`, `export.js`, `safe-path.js`) directly in src/service.mjs, resolving input CSV and optional CSV export paths strictly inside --data via sandbox.resolveInDataDir."
+    ]
+  },
+  "tools": [
+    {
+      "name": "ar_aging_analyze",
+      "description": "Ingest an accounts-receivable CSV ledger (exact integer-cent arithmetic) and compute 5-bucket aging exposure (current, 1-30d, 31-60d, 61-90d, 90+d), overdue ratio, and Top-N overdue customers as of a cutoff date.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "as_of_date"
+        ],
+        "properties": {
+          "csv_path": {
+            "type": "string",
+            "description": "Relative AR ledger CSV path inside --data"
+          },
+          "csv_text": {
+            "type": "string",
+            "description": "Optional inline AR ledger CSV text"
+          },
+          "as_of_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "top_n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 10
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "asOf",
+          "buckets",
+          "customers"
+        ],
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "totals": {
+            "type": "object"
+          },
+          "buckets": {
+            "type": "array"
+          },
+          "customers": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "csv"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "ar_aging_export_csv",
+      "description": "Export the computed AR aging summary (customer x 5 buckets) or invoice-level detail table as a formula-injection-safe CSV file inside --data.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "as_of_date",
+          "out_path"
+        ],
+        "properties": {
+          "csv_path": {
+            "type": "string"
+          },
+          "csv_text": {
+            "type": "string"
+          },
+          "as_of_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "detail"
+            ],
+            "default": "summary"
+          },
+          "out_path": {
+            "type": "string",
+            "description": "Relative CSV output path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "outPath",
+          "rowCount"
+        ],
+        "properties": {
+          "outPath": {
+            "type": "string"
+          },
+          "rowCount": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "csv"
+        ],
+        "produced_formats": [
+          "csv",
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

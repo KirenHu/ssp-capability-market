@@ -1,0 +1,128 @@
+{
+  "service_id": "ssp-cap-wechat-miniapp-compliance-auditor",
+  "version": "1.0.0",
+  "uname_m": "x86_64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [],
+  "tested_at": "2026-12-29T15:30:13.928Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "x86_64",
+      "actual_uname_m": "x86_64",
+      "node_arch": "x64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 245,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-wechat-miniapp-compliance-auditor",
+        "version": "1.0.0",
+        "arch": "x64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 0
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 3,
+      "tool_names": [
+        "miniapp_privacy_audit",
+        "miniapp_asset_audit",
+        "miniapp_release_audit"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 263,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-wechat-miniapp-compliance-auditor",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 3,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 383,
+      "report": {
+        "service_id": "ssp-cap-wechat-miniapp-compliance-auditor",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "dirty_data_cases": 3,
+        "cases": [
+          {
+            "name": "T23_1_miniapp_undeclared_privacy_api_and_silent_fail",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 43
+          },
+          {
+            "name": "T23_2_miniapp_malformed_app_json_and_empty_dir",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 5
+          },
+          {
+            "name": "T23_3_miniapp_tilde_and_path_traversal_reject",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 1
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:amd64",
+  "platform": "linux/amd64",
+  "expected_uname_m": "x86_64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 2798,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 0,
+    "leak_hits": []
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-xlsx-native-engine",
+  "version": "1.0.0",
+  "description": "Zero-dependency pure-JS native OOXML Excel (.xlsx/.xlsm) workbook creation, inspection, structural editing, formula evaluation, and sandboxed tenant backup/audit engine.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-xlsx-native-engine": "./bin/cli.mjs",
+    "ssp-xlsx-native-engine-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-xlsx-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-xlsx-test-data"
+  }
+}

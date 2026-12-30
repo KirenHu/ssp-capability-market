@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-legal-brief-cite-verify",
+  "service_name": "法律与专利文书断言—原文逐字引文核验引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "LEGAL_CONTRACT_COMPLIANCE",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态只读核验服务，文书、说明书与外部通知书文件路径严格限制在 --data <dir> 沙箱内，内置 DOCX 压缩炸弹限制与提示注入检测。"
+  },
+  "capability": {
+    "product_summary": "离线对法律答辩状、专利意见陈述书等文书（支持 .docx/.txt/.md）与权威说明书原文执行机械逐字核验，自动定位无引文事实断言、引文对不上原文、引文过短（默认 <8 字）与悬空段落号锚点（[0001]/【0001】）。",
+    "usable_boundaries": "仅做可判定的机械逐字对照与锚点核验，不替代律师/专利代理师做法律实体结论判断；支持未加密 OOXML .docx 与纯文本，不解析扫描型图片 PDF。",
+    "known_limitations": [
+      "仅核验中文/中英混排文书中的机械引用一致性，不对法条适用正确性或技术创造性作实体裁断。",
+      "若转述审查意见/对比文件观点而未提供 external_notice_path 原文，将标记为 EXTERNAL_QUOTE_UNSUPPLIED（外部引文缺少对应原文）供人工复核。"
+    ],
+    "upstream_fixes_applied": [
+      "高危安全修复：在 docx.mjs::取条目 中为 inflateRawSync 增加 20MB 解压上限（maxOutputLength）、条目数上限与中央目录/本地文件头越界检查，防范恶意 DOCX 压缩炸弹与 RangeError 崩溃。",
+      "补齐 docx.mjs::解实体 对数值型 XML 实体（&#x...; 与 &#...;）的解码支持，避免 Word XML 中的中文引号被漏检。",
+      "修复原版 CLI 未调用 读docx 导致直接以 UTF-8 读取 .docx 乱码的缺陷，在服务层按后缀与 ZIP 魔数自动分派解析。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "verify_legal_citations",
+      "description": "对法律/专利文书（.docx/.txt/.md 或内联文本）与权威说明书执行逐字引文核验、引文长度校验、无引文断言检测与段落号存在性校验。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "brief_path": { "type": "string", "description": "相对 --data 的待检验文书路径（.docx/.txt/.md）" },
+          "spec_path": { "type": "string", "description": "相对 --data 的权威说明书原文路径（.docx/.txt/.md）" },
+          "external_notice_path": { "type": "string", "description": "可选：相对 --data 的外部审查意见/对比文件原文路径" },
+          "brief_text": { "type": "string" },
+          "spec_text": { "type": "string" },
+          "min_quote_chars": { "type": "integer", "minimum": 1, "default": 8 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["passed", "stats", "issues"],
+        "properties": {
+          "passed": { "type": "boolean" },
+          "stats": { "type": "object" },
+          "issues": { "type": "array" },
+          "report_text": { "type": "string" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": false, "accepted_formats": ["docx", "txt", "md"], "produced_formats": ["json"] }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

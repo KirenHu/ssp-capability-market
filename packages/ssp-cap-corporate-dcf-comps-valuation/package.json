@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-corporate-dcf-comps-valuation",
+  "version": "1.0.0",
+  "description": "企业底稿统一 DCF 与可比 PE/PS 估值计算引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-corporate-dcf-comps-valuation": "./bin/cli.mjs",
+    "ssp-corporate-dcf-comps-valuation-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-procurement-rfq-compare",
+  "service_name": "采购多供应商多币种报价标准化比价引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.16",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "TRAVEL_EXPENSE_PROCUREMENT",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态采购比价与评分计算服务，所有报价 CSV/JSON 读取与比价表导出严格限定在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任供应商字段提示注入。"
+  },
+  "capability": {
+    "product_summary": "离线标准化解析多供应商、多币种（CNY/USD/EUR）采购报价 CSV/JSON，按调用方注入汇率与 BigInt 整型分精度折算人民币单价与总价，自动排序有效最低价、识别过期报价/低于成本线/超预算异常并输出防电子表格公式注入的比价汇总 CSV，同时支持含运费落地价与交期加权综合评分。",
+    "usable_boundaries": "适用于 CNY/USD/EUR 三币种结构化 CSV/JSON 报价单与加权评标场景；内置占位汇率（1 USD = 7.20 CNY，1 EUR = 7.80 CNY）仅作离线兜底，生产调用须通过 fx_rates 传入当日结算汇率，其它币种需先在上游折算。",
+    "known_limitations": [
+      "内置汇率表（1 USD = 7.20 CNY，1 EUR = 7.80 CNY）为静态占位值，离线模式不联网拉取实时牌价，生产环境须由调用方显式传入 fx_rates。",
+      "当前支持 CNY、USD、EUR 三种标准币种，未列出的币种会显式返回 E_RFQ_CURRENCY 拒绝静默折算。"
+    ],
+    "upstream_fixes_applied": [
+      "修复原版 v2-domain-ops.js::parseCents 对超过 2 位小数的价格（如 10.999）静默截断为 10.99 的精度缺陷，改为精确 BigInt 半入舍入（10.999 -> 11.00，10.005 -> 10.01，10.004 -> 10.00）并抛出结构化 RfqError。",
+      "修复原版 rfq.js::toCnyCents 使用浮点 Math.round 存在大额采购订单舍入漂移的隐患，改用 BigInt 整型基点半入舍入运算。",
+      "修复原版 rfq.js::compareQuotes 将已过期低价报价选为最低价（rank 1）并掩盖超预算告警的业务缺陷，改为有效报价严格优先于过期报价排序，过期报价绝不被选为有效最低价。",
+      "清理原版 errors.js 中的外部宿主路径提示，统一绑定租户 --data 沙箱与 E_SANDBOX_VIOLATION 拦截，并补充非信任供应商/物料/备注文本提示注入检测。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "compare_rfq_quotes",
+      "description": "离线导入多供应商报价（支持沙箱内 CSV/JSON 文件路径、目录扫描或内联 CSV/数组），按指定汇率执行 BigInt 整型分折算与有效最低价排名，自动识别过期报价、低于成本线倾销与超预算异常，并可选导出防公式注入的比价汇总 CSV。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "quotes_csv_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的报价 CSV/JSON 文件或目录路径"
+          },
+          "quotes_csv": {
+            "type": "string",
+            "description": "内联报价 CSV 文本"
+          },
+          "quotes": {
+            "type": "array",
+            "description": "结构化报价对象数组"
+          },
+          "as_of": {
+            "type": "string",
+            "description": "比价基准日期（YYYY-MM-DD）"
+          },
+          "fx_rates": {
+            "type": "object",
+            "description": "币种到 CNY 的汇率覆盖映射（如 {\"USD\": 7.15, \"EUR\": 7.65}）"
+          },
+          "cost_lines": {
+            "type": "array",
+            "items": { "type": "object" },
+            "description": "各物料目标成本底线列表（unit_price_cents）"
+          },
+          "budgets": {
+            "type": "array",
+            "items": { "type": "object" },
+            "description": "各物料采购预算上限列表（amount_cents）"
+          },
+          "export_filename": {
+            "type": "string",
+            "description": "可选导出单层安全文件名（写入 <dataDir>/exports/<export_filename>）"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["materials", "fx_note"],
+        "properties": {
+          "as_of": { "type": "string" },
+          "fx": { "type": "object" },
+          "fx_note": { "type": "string" },
+          "summary": { "type": "object" },
+          "materials": { "type": "array" },
+          "csv_report": { "type": "string" },
+          "export_path": { "type": "string" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["csv", "json"],
+        "produced_formats": ["json", "csv"]
+      }
+    },
+    {
+      "name": "score_rfq_weighted_v2",
+      "description": "基于固定评分规则版本（价格权重基点与交期权重基点），采用 BigInt 半入分精度计算含运费落地总价并输出供应商综合加权排名。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["quotes", "snapshot", "as_of_date"],
+        "properties": {
+          "quotes": {
+            "type": "array",
+            "items": { "type": "object" }
+          },
+          "snapshot": { "type": "object" },
+          "as_of_date": { "type": "string" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["data", "warnings"],
+        "properties": {
+          "schemaVersion": { "type": "string" },
+          "domain": { "type": "string" },
+          "pinnedSnapshotId": { "type": "string" },
+          "data": { "type": "array" },
+          "warnings": { "type": "array" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-bid-scoring-collusion-audit",
+  "service_name": "评标打分矩阵核验与围标串标信号筛查引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.32",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "TRAVEL_EXPENSE_PROCUREMENT",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态确定性计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Pin ruleset to bundled `rules/tender-matrix.yaml`; resolve caller `material_path` strictly inside `--data` via `sandbox.resolveInDataDir(dataDir, p)`."
+  },
+  "capability": {
+    "product_summary": "评标打分矩阵核验与围标串标信号筛查引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 audit_bid_scoring_matrix、screen_bid_collusion_signals 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATELESS，运行栈：node_only）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "本引擎严格以离线确定性方式运行，不主动访问外部互联网或调用宿主 GUI/Office 组件。"
+    ],
+    "upstream_fixes_applied": [
+      "Strip `lib/index.d.mts`, `rules/evidence/`, `host-plugin.patch.yml`, `locale/`, `docs/`, `samples/`, `icon.svg`, `CHANGELOG.md`, `README*.md`, `SECURITY.md`, `TROUBLESHOOTING.md`, `package.json`.",
+      "CRITICAL DE-HOST SHIM in `lib/index.mjs:L4-5`: replace `host-runtime-sdk` (`defineTool`) and `@deepseek-ai/schemastery` (`Schema`) imports with a 12-line local zero-dep shim and explicitly export `{ parseMaterial, loadRulesetFile, runCheck, buildView, screenTenderCollusionSignals }`.",
+      "ANTI-LEAK SCRUB in `lib/index.mjs:L2815` & `rules/tender-matrix.yaml:L32`: rename `name = 'upstream-module'` and `plugin: upstream-module` to `bid-scoring-collusion-audit`.",
+      "HIGH DOMAIN BUG FIX in `lib/index.mjs:L2781,L2792` (`screenTenderCollusionSignals`): (1) `a.authorMetadata && b.authorMetadata && a.authorMetadata.trim() === b.authorMetadata.trim()` false-positives when two bidders both have whitespace-only `'   '` metadata -> require `a.authorMetadata.trim().length > 0`; (2) guard `Number.isFinite(priceA) && Number.isFinite(priceB) && priceA > 0 && priceB > 0` and `a.bidderId !== b.bidderId` before computing price ratio clustering.",
+      "SECURITY FIX in `lib/index.mjs:L2830,L2853`: `resolvePackageFile` and `readMaterial` read arbitrary absolute filesystem paths; confine caller `file` strictly inside `--data` and pin default `rulesFile` strictly inside package `rules/tender-matrix.yaml`.",
+      "[HIGH] lib/index.mjs:L2781,L2792: CONFIRMED LOGIC BUG: `screenTenderCollusionSignals` false-positives on whitespace-only `authorMetadata` (`'   '.trim() === ''.trim()`), and omits `Number.isFinite`/positive checks on `price` and distinct `bidderId` check.",
+      "[HIGH] lib/index.mjs:L4-5,L2815,L2830,L2853 & rules/tender-matrix.yaml:L32: Imports `host-runtime-sdk` and `@deepseek-ai/schemastery`, embeds `upstream-module`, and accepts arbitrary absolute file paths without sandbox check."
+    ]
+  },
+  "tools": [
+    {
+      "name": "audit_bid_scoring_matrix",
+      "description": "Audit a procurement bid-evaluation scoring matrix (CSV/TSV/JSON inside --data or inline text) against statutory PRC tendering rules (weight sum = 100%, price-weight band, objective vs subjective balance, arithmetic score recomputation).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "material_path": {
+            "type": "string",
+            "description": "Relative path inside --data to bid scoring matrix file"
+          },
+          "material_text": {
+            "type": "string",
+            "description": "Inline CSV/Markdown/JSON bid scoring matrix"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "summary",
+          "findings"
+        ],
+        "properties": {
+          "summary": {
+            "type": "object"
+          },
+          "findings": {
+            "type": "array"
+          },
+          "view": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "csv",
+          "tsv",
+          "json",
+          "md"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "screen_bid_collusion_signals",
+      "description": "Screen multi-bidder submissions for quantitative bid-rigging / collusion signals (identical document author metadata, narrow price-clustering bands, identical error patterns) with whitespace and non-finite price guards.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "bids"
+        ],
+        "properties": {
+          "bids": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "bidderId",
+                "price"
+              ],
+              "properties": {
+                "bidderId": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "authorMetadata": {
+                  "type": "string"
+                },
+                "ipAddress": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "cluster_threshold_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 1
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "signals",
+          "flagged_pairs"
+        ],
+        "properties": {
+          "signals": {
+            "type": "array"
+          },
+          "flagged_pairs": {
+            "type": "integer"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

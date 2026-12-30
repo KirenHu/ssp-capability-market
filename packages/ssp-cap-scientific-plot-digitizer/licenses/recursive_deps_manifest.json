@@ -1,0 +1,24 @@
+[
+  {
+    "service_id": "ssp-cap-scientific-plot-digitizer",
+    "service_name": "科研图表坐标轴标定与像素级曲线数据反演引擎",
+    "ecosystem": "npm",
+    "pkg": "jpeg-js",
+    "version": "0.4.4",
+    "spdx": "BSD-3-Clause",
+    "license_rel_path": "licenses/deps/jpeg-js@0.4.4-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-scientific-plot-digitizer",
+    "service_name": "科研图表坐标轴标定与像素级曲线数据反演引擎",
+    "ecosystem": "npm",
+    "pkg": "pngjs",
+    "version": "7.0.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/pngjs@7.0.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

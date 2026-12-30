@@ -1,0 +1,46 @@
+[
+  {
+    "service_id": "ssp-cap-cn-softcopyright-packager",
+    "service_name": "软著登记鉴别材料自动排页打包引擎",
+    "ecosystem": "bundled",
+    "pkg": "cn-softcopyright-packager-core",
+    "version": "0.7.5",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/cn-softcopyright-packager-core@0.7.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-cn-softcopyright-packager",
+    "service_name": "软著登记鉴别材料自动排页打包引擎",
+    "ecosystem": "PyPI",
+    "pkg": "python-docx",
+    "version": "1.2.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/python-docx@1.2.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-cn-softcopyright-packager",
+    "service_name": "软著登记鉴别材料自动排页打包引擎",
+    "ecosystem": "PyPI",
+    "pkg": "typing_extensions",
+    "version": "4.16.0",
+    "spdx": "PSF-2.0",
+    "license_rel_path": "licenses/deps/typing_extensions@4.16.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-cn-softcopyright-packager",
+    "service_name": "软著登记鉴别材料自动排页打包引擎",
+    "ecosystem": "PyPI",
+    "pkg": "lxml",
+    "version": "6.2.1",
+    "spdx": "BSD-3-Clause",
+    "license_rel_path": "licenses/deps/lxml@6.2.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-table-reconciler",
+  "version": "1.0.0",
+  "description": "Offline cross-workbook primary-key table reconciliation and diff XLSX generator.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-table-reconciler": "./bin/cli.mjs",
+    "ssp-table-reconciler-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

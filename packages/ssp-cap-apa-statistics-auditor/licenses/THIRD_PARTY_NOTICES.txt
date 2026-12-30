@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-apa-statistics-auditor
+Service Name: 科研与实验报告统计量（t/F/r/χ²/z）p 值一致性核验引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] apa-statistics-auditor-core@0.1.19 | SPDX: Apache-2.0 | License: licenses/deps/apa-statistics-auditor-core@0.1.19-LICENSE | Notice: licenses/deps/apa-statistics-auditor-core@0.1.19-NOTICE | Status: GREEN_PERMISSIVE

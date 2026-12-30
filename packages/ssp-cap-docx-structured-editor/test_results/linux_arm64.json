@@ -1,0 +1,155 @@
+{
+  "service_id": "ssp-cap-docx-structured-editor",
+  "version": "1.0.0",
+  "uname_m": "aarch64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [
+    "python_docx-1.2.0-py3-none-any.whl",
+    "typing_extensions-4.16.0-py3-none-any.whl",
+    "lxml-6.2.1-cp311-cp311-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl"
+  ],
+  "tested_at": "2026-12-29T11:10:56.743Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "aarch64",
+      "actual_uname_m": "aarch64",
+      "node_arch": "arm64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 86,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-docx-structured-editor",
+        "version": "1.0.0",
+        "arch": "arm64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "python_version": "3.11.2",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "python_runtime_and_wheels",
+            "passed": true,
+            "value": {
+              "python": "3.11.2",
+              "docx": "1.2.0",
+              "lxml": "6.2.1",
+              "plugin": "0.2.0"
+            }
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 4
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 3,
+      "tool_names": [
+        "inspect_docx_structure",
+        "edit_docx_inplace",
+        "create_docx_from_spec"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 20,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-docx-structured-editor",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 3,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 1377,
+      "report": {
+        "service_id": "ssp-cap-docx-structured-editor",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "dirty_data_cases": 4,
+        "cases": [
+          {
+            "name": "T1_image_path_traversal_escape_blocked",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 360
+          },
+          {
+            "name": "T2_create_inspect_edit_cjk_ooxml_roundtrip",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 441
+          },
+          {
+            "name": "T3_corrupt_docx_and_legacy_doc_rejection",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 125
+          },
+          {
+            "name": "T4_xml_special_chars_and_control_bytes",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 226
+          },
+          {
+            "name": "e2e_security_traversal_symlink_prompt_injection_and_strip",
+            "dirty_data": false,
+            "passed": true,
+            "duration_ms": 207
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:arm64",
+  "platform": "linux/arm64",
+  "expected_uname_m": "aarch64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 4204,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 4,
+    "leak_hits": []
+  }
+}

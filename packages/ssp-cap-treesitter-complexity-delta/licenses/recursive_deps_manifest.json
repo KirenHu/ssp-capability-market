@@ -1,0 +1,79 @@
+[
+  {
+    "service_id": "ssp-cap-treesitter-complexity-delta",
+    "service_name": "Tree-sitter WASM 多语言函数圈复杂度与演进增量分析引擎",
+    "ecosystem": "bundled",
+    "pkg": "tree-sitter-typescript",
+    "version": "0.23.2",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/tree-sitter-typescript@0.23.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-treesitter-complexity-delta",
+    "service_name": "Tree-sitter WASM 多语言函数圈复杂度与演进增量分析引擎",
+    "ecosystem": "bundled",
+    "pkg": "tree-sitter-python",
+    "version": "0.25.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/tree-sitter-python@0.25.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-treesitter-complexity-delta",
+    "service_name": "Tree-sitter WASM 多语言函数圈复杂度与演进增量分析引擎",
+    "ecosystem": "bundled",
+    "pkg": "tree-sitter-go",
+    "version": "0.25.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/tree-sitter-go@0.25.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-treesitter-complexity-delta",
+    "service_name": "Tree-sitter WASM 多语言函数圈复杂度与演进增量分析引擎",
+    "ecosystem": "npm",
+    "pkg": "ignore",
+    "version": "7.0.18",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/ignore@7.0.18-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-treesitter-complexity-delta",
+    "service_name": "Tree-sitter WASM 多语言函数圈复杂度与演进增量分析引擎",
+    "ecosystem": "npm",
+    "pkg": "picomatch",
+    "version": "4.0.7",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/picomatch@4.0.7-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-treesitter-complexity-delta",
+    "service_name": "Tree-sitter WASM 多语言函数圈复杂度与演进增量分析引擎",
+    "ecosystem": "npm",
+    "pkg": "web-tree-sitter",
+    "version": "0.27.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/web-tree-sitter@0.27.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-treesitter-complexity-delta",
+    "service_name": "Tree-sitter WASM 多语言函数圈复杂度与演进增量分析引擎",
+    "ecosystem": "npm",
+    "pkg": "zod",
+    "version": "4.6.6",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/zod@4.6.6-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-cn-official-doc-typesetter",
+  "version": "1.0.0",
+  "description": "国标公文（GB/T 9704）自动排版引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cn-official-doc-typesetter": "./bin/cli.mjs",
+    "ssp-cn-official-doc-typesetter-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

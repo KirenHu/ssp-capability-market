@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-docx-structured-editor",
+  "version": "1.0.0",
+  "description": "Offline Word/WPS-compatible .docx structural inspector, atomic format-preserving editor, and structured DocSpec generator with dual-arch Linux wheels.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-docx-structured-editor": "./bin/cli.mjs",
+    "ssp-docx-structured-editor-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-docx-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-docx-test-data"
+  }
+}

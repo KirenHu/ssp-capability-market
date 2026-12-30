@@ -1,0 +1,167 @@
+[
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "ajv",
+    "version": "8.21.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/ajv@8.21.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "fast-deep-equal",
+    "version": "3.1.5",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/fast-deep-equal@3.1.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "json-schema-traverse",
+    "version": "1.0.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/json-schema-traverse@1.0.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "fast-uri",
+    "version": "4.2.4",
+    "spdx": "BSD-3-Clause",
+    "license_rel_path": "licenses/deps/fast-uri@4.2.4-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "ajv-formats",
+    "version": "3.0.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/ajv-formats@3.0.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "xmlchars",
+    "version": "2.2.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/xmlchars@2.2.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "saxes",
+    "version": "6.0.0",
+    "spdx": "ISC",
+    "license_rel_path": "licenses/deps/saxes@6.0.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "yaml",
+    "version": "2.9.1",
+    "spdx": "ISC",
+    "license_rel_path": "licenses/deps/yaml@2.9.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "@vue/shared",
+    "version": "3.5.48",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/vue__shared@3.5.48-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "entities",
+    "version": "9.0.0",
+    "spdx": "BSD-2-Clause",
+    "license_rel_path": "licenses/deps/entities@9.0.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "@vue/compiler-core",
+    "version": "3.5.48",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/vue__compiler-core@3.5.48-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "@babel/parser",
+    "version": "8.1.9",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/babel__parser@8.1.9-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "estree-walker",
+    "version": "3.0.3",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/estree-walker@3.0.3-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "source-map-js",
+    "version": "1.3.0",
+    "spdx": "BSD-3-Clause",
+    "license_rel_path": "licenses/deps/source-map-js@1.3.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-i18n-ast-auditor",
+    "service_name": "企业多语言国际化（i18n）AST 硬编码文案与词条一致性审计引擎",
+    "ecosystem": "bundled",
+    "pkg": "@vue/compiler-dom",
+    "version": "3.5.48",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/vue__compiler-dom@3.5.48-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

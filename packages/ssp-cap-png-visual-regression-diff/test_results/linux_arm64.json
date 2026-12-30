@@ -1,0 +1,134 @@
+{
+  "service_id": "ssp-cap-png-visual-regression-diff",
+  "version": "1.0.0",
+  "uname_m": "aarch64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [],
+  "tested_at": "2026-12-29T11:14:41.115Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "aarch64",
+      "actual_uname_m": "aarch64",
+      "node_arch": "arm64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 114,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-png-visual-regression-diff",
+        "version": "1.0.0",
+        "arch": "arm64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 24
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 3,
+      "tool_names": [
+        "compare_visual_png",
+        "heal_broken_selectors",
+        "compile_user_journey"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 61,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-png-visual-regression-diff",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 3,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 1076,
+      "report": {
+        "service_id": "ssp-cap-png-visual-regression-diff",
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "dirty_data_cases": 4,
+        "cases": [
+          {
+            "name": "T1_mismatched_dimensions_png",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 13
+          },
+          {
+            "name": "T2_corrupt_truncated_png_and_fake_ext",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 5
+          },
+          {
+            "name": "T3_threshold_zero_and_ignore_region_oob",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 962
+          },
+          {
+            "name": "T4_path_traversal_and_home_isolation",
+            "dirty_data": true,
+            "passed": true,
+            "duration_ms": 2
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:arm64",
+  "platform": "linux/arm64",
+  "expected_uname_m": "aarch64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 2089,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 24,
+    "leak_hits": []
+  }
+}

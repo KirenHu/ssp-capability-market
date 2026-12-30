@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-tabular-dataset-diff",
+  "version": "1.0.0",
+  "description": "零依赖表格数据集快照建模、字段统计画像、模式漂移/类型漂移/分布差异比对与标准化报告导出引擎，支持 CSV、TSV 与 JSONL，源数据严格只读且写盘采用内容寻址原子落盘。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-tabular-dataset-diff": "./bin/cli.mjs",
+    "ssp-tabular-dataset-diff-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-versioned-ontology-store",
+  "service_name": "可演进企业语义本体库与受控知识图谱查询引擎",
+  "version": "1.0.0",
+  "upstream_version": "1.2.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P2",
+  "enterprise_domain": "SQL_DATABASE_BI_ANALYTICS",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "带本地 SQLite 状态库（--data/store.db）的多租户隔离服务，所有查询数据源与本体数据库均严格限定在 --data 沙箱内，绝不回退至用户主目录。"
+  },
+  "capability": {
+    "product_summary": "基于 Node.js 22 内置 node:sqlite 的可演进企业语义本体库与受控只读知识图谱查询引擎，支持版本化术语/映射/约束/证据节点提交、发布、差异对比与回滚，并在独立超时隔离线程内对沙箱 SQLite/CSV/JSON 数据源执行严格只读 SQL 查询。",
+    "usable_boundaries": "适用于单租户 --data/store.db 本地本体知识库管理及 <= 32 MiB / 50,000 行的本地 SQLite/CSV/JSON 只读探索查询；写入类与多语句 SQL 均被强制拦截。",
+    "known_limitations": [
+      "依赖 Node.js 22 内置 node:sqlite（DatabaseSync），在部分 Node 22 小版本上可能需要 --experimental-sqlite 标志（Node 22.13+ 默认启用）。",
+      "单次只读查询默认上限 100 行、单单元格截断 2000 字符、默认超时 5000ms（超时后强制终止工作线程）。"
+    ],
+    "upstream_fixes_applied": [
+      "修复 lib/query-worker.js 直接调用 Node 24 才有的方法 source.db.setAuthorizer() 导致 Node 22 运行必现 TypeError 崩溃的致命兼容性缺陷：改用能力检测 + PRAGMA query_only = ON + 工作线程内二次只读 SQL 关键字/多语句阻断校验。",
+      "修复 lib/source.js 允许打开磁盘任意路径的越界缺陷，强制将数据源路径与 store.db 严格限定在 --data 沙箱内并剥离旧宿主默认路径模块。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "commit_ontology_draft",
+      "description": "Create or evolve a versioned enterprise semantic ontology draft in the tenant-isolated SQLite store (`--data/store.db`) with validated typed nodes (`term`, `mapping`, `constraint`, `evidence`), typed edges, and optional publish/revert lifecycle.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "operation"
+        ],
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "commit",
+              "publish",
+              "revert",
+              "discard",
+              "status",
+              "list_versions",
+              "diff_versions"
+            ]
+          },
+          "version_id": {
+            "type": "string"
+          },
+          "from_version": {
+            "type": "string"
+          },
+          "to_version": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "object"
+          },
+          "diff": {
+            "type": "object"
+          },
+          "status": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "sqlite"
+        ],
+        "produced_formats": [
+          "json",
+          "sqlite"
+        ]
+      }
+    },
+    {
+      "name": "resolve_and_search_ontology",
+      "description": "Search and resolve business terms, column mappings, constraints, and lineage edges from the active (or specified) ontology version in `--data/store.db`.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "term",
+              "mapping",
+              "constraint",
+              "evidence"
+            ]
+          },
+          "version_id": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "version_id",
+          "nodes",
+          "edges"
+        ],
+        "properties": {
+          "version_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nodes": {
+            "type": "array"
+          },
+          "edges": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "sqlite"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "query_data_source_readonly",
+      "description": "Execute a single read-only SQL `SELECT`/`WITH` query in an isolated timeout-bounded worker thread against a sandboxed `.sqlite`/`.csv`/`.json` dataset inside `--data` (enforcing `PRAGMA query_only = ON`, row limit, and cell truncation).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "source_path",
+          "sql"
+        ],
+        "properties": {
+          "source_path": {
+            "type": "string",
+            "description": "Relative path inside --data to .sqlite/.db/.csv/.json file"
+          },
+          "sql": {
+            "type": "string",
+            "description": "Single read-only SELECT or WITH SQL statement"
+          },
+          "table": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 15000,
+            "default": 5000
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "sqlite",
+          "db",
+          "csv",
+          "tsv",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

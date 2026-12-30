@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-sealed-evidence-report-verifier",
+  "service_name": "研究报告不可篡改证据账本与离线验真引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.5.9",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "VERTICAL_INDUSTRY_SCIENCE_EDU_MED",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态加密验真与签名服务，所有待验封存报告目录、证据账本目录及 Ed25519 密钥与签名文件严格限定在单租户 --data <dir> 沙箱内，强制拦截路径穿越、清单恶意路径、符号链接逃逸与非信任报告文本提示注入。"
+  },
+  "capability": {
+    "product_summary": "纯离线零外部依赖的封存研究报告防篡改校验与 Ed25519 数字签名引擎。基于 node:crypto 重新计算 manifest 封存哈希、报告正文哈希、审计日志哈希及全部封存文件字节级校验和，执行逐字/数值引用与 CSV 单元格锚点复核，并支持输出结构化 JSON 与标准 SARIF 2.1.0 审计报告。",
+    "usable_boundaries": "适用于离线校验含 manifest.json、report.md、审计日志及随包或挂载证据账本的封存报告，以及 Ed25519 离线签名与验签；本引擎严格执行字节级与数值级确定性核验，不依赖大语言模型或外部网络抓取。",
+    "known_limitations": [
+      "已剥离在线网页抓取（gather/ssrf）、宿主模型审阅（advisory）与外部运行时依赖，聚焦纯离线确定性密码学封存与字节级引用验真。",
+      "论断核验（verifyClaimText）采用严格逐字与数值匹配原则，对不含具体数字或逐字引文的纯语义改写论断将明确标示为 unverified 而不会放行。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离 client.js、lib/index.js、gather.js、provider-local.js、advisory*.js、service.js 与 tools/ 等宿主耦合与网络采集模块，实现零外部运行时依赖（纯 Node 22 ESM + node:crypto）。",
+      "全面清理 lib/cli.js、lib/signature-B7SVp8fS.js、lib/types/verify-sealed.js 及核心类型模块中的旧宿主标识与默认工具名，将 SARIF 2.1.0 driver.name 与验证 Schema 统一更名为 ssp-cap-sealed-evidence-report-verifier。",
+      "移除宿主环境变量签名密钥路径隐式读取，所有报告目录、证据账本、Ed25519 密钥与签名文件路径均通过单租户 --data 沙箱校验并拦截符号链接逃逸。",
+      "补齐空目录无封存清单场景的友好结构化返回（NO_SEALED_REPORT_FOUND），并在验真链路中集成非信任报告文本的提示注入检测。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "verify_sealed_report",
+      "description": "离线独立重算封存报告的 SHA-256 封存哈希、正文/日志/文件清单哈希，校验可选 Ed25519 数字签名，并基于随包或挂载证据账本重跑严格字节级与数值引用核验，输出 JSON 或标准 SARIF 2.1.0 报告。",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["json", "md", "csv", "pem"],
+        "produced_formats": ["json", "sarif"]
+      },
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["report_dir"],
+        "properties": {
+          "report_dir": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的封存报告目录路径（如 '.' 或 'reports/q4'）"
+          },
+          "expected_seal_sha256": {
+            "type": "string",
+            "description": "可选：期望比对的 64 位十六进制封存 SHA-256 哈希"
+          },
+          "ledger_dir": {
+            "type": "string",
+            "description": "可选：相对 --data 的外部证据账本根目录（用于未随包打包证据的报告复核）"
+          },
+          "public_key_path": {
+            "type": "string",
+            "description": "可选：相对 --data 的 Ed25519 公钥 PEM 文件路径（用于校验 signature.json）"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "sarif"],
+            "default": "json",
+            "description": "输出格式：json（默认）或 sarif（附带完整 SARIF 2.1.0 文档）"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "seal_valid", "claims_summary"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "verified": { "type": "boolean" },
+          "status": { "type": "string" },
+          "seal_valid": { "type": "boolean" },
+          "seal_hash": { "type": ["string", "null"] },
+          "signature_valid": { "type": ["boolean", "null"] },
+          "claims_summary": { "type": "object" },
+          "findings": { "type": "array" },
+          "sarif": { "type": "object" },
+          "prompt_injection_flags": { "type": "array" }
+        }
+      }
+    },
+    {
+      "name": "sign_and_verify_manifest",
+      "description": "使用 --data 沙箱内的 Ed25519 私钥为封存报告 manifest.json 生成独立 signature.json 签名，或使用 Ed25519 公钥验签。",
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["json", "pem"],
+        "produced_formats": ["json"]
+      },
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "manifest_path", "key_path"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["sign", "verify"],
+            "description": "操作类型：sign（签名生成 signature.json）或 verify（验签）"
+          },
+          "manifest_path": {
+            "type": "string",
+            "description": "相对 --data 的 manifest.json 文件路径"
+          },
+          "key_path": {
+            "type": "string",
+            "description": "相对 --data 的 Ed25519 私钥（sign）或公钥（verify）PEM 文件路径"
+          },
+          "signature_path": {
+            "type": "string",
+            "description": "可选：相对 --data 的 signature.json 路径（默认为 manifest.json 同目录下的 signature.json）"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "action": { "type": "string" },
+          "fingerprint": { "type": ["string", "null"] },
+          "signature_valid": { "type": "boolean" },
+          "signature_path": { "type": "string" }
+        }
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

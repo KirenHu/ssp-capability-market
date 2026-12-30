@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-structured-diagram-renderer",
+  "version": "1.0.0",
+  "description": "Headless offline structured technical diagram HTML/SVG renderer, readability auditor, and draw.io/Excalidraw/Mermaid IR extractor.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-structured-diagram-renderer": "./bin/cli.mjs",
+    "ssp-structured-diagram-renderer-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

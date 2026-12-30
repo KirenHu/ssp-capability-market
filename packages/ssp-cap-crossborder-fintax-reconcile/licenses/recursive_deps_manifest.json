@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-crossborder-fintax-reconcile",
+    "service_name": "跨境电商月结核对与对公回单算税引擎",
+    "ecosystem": "bundled",
+    "pkg": "crossborder-fintax-core",
+    "version": "0.9.5",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/crossborder-fintax-core@0.9.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

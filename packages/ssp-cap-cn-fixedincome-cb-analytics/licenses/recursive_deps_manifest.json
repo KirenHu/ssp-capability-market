@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-cn-fixedincome-cb-analytics",
+    "service_name": "债券与可转债 YTM/久期/条款触发定价分析引擎",
+    "ecosystem": "bundled",
+    "pkg": "cn-fixedincome-cb-analytics-core",
+    "version": "0.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/cn-fixedincome-cb-analytics-core@0.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

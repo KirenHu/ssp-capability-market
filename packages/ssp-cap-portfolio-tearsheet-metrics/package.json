@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-portfolio-tearsheet-metrics",
+  "version": "1.0.0",
+  "description": "纯 Python 3 标准库投资组合绩效归因与风险指标 Tearsheet 引擎，离线计算 CAGR、Sharpe、Sortino、Calmar、最大回撤、历史 VaR/CVaR、Ulcer 指数、基准相对 Alpha/Beta/信息比率并支持安全 SVG/HTML 报表导出。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-portfolio-tearsheet-metrics": "./bin/cli.mjs",
+    "ssp-portfolio-tearsheet-metrics-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

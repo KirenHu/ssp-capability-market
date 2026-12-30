@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-code-coverage-report-analyzer",
+    "service_name": "多格式代码测试覆盖率解析与缺口定位引擎",
+    "ecosystem": "bundled",
+    "pkg": "code-coverage-report-analyzer-core",
+    "version": "0.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/code-coverage-report-analyzer-core@0.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

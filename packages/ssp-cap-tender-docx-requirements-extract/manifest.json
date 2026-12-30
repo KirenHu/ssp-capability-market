@@ -1,0 +1,181 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-tender-docx-requirements-extract",
+  "service_name": "招标文件 DOCX 关键时间/保证金与标书组成抽取引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.21",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P2",
+  "enterprise_domain": "TRAVEL_EXPENSE_PROCUREMENT",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态只读文档抽取服务，所有 .docx 文件路径均严格限定在 --data 沙箱内并实施文件与解压字节双上限保护。"
+  },
+  "capability": {
+    "product_summary": "纯 JS 离线招标文件（.docx）关键时间节点、保证金要求、投标文件组成清单与中文/阿拉伯数字正副本份数抽取引擎，区分「未检索到」与「零元」，并生成结构化 RequirementsPack 与 Markdown 审计报告。",
+    "usable_boundaries": "适用于标准 OOXML .docx 招标主文件（<= 32 MiB）离线抽取与份数解析；不支持传统二进制 .doc 文件或纯扫描图片型 PDF。",
+    "known_limitations": [
+      "仅解析标准 OOXML .docx 招标主文件，不含后续澄清与补遗文件自动合并。",
+      "单文件读取及 word/document.xml 解压上限均为 32 MiB，超出将显式阻断以防 ZIP 炸弹 OOM。"
+    ],
+    "upstream_fixes_applied": [
+      "修复 rawDocxText 无上限调用 inflateRawSync 引发 DOCX ZIP 炸弹 OOM 的严重 DoS 漏洞，新增 32 MiB maxOutputLength 硬上限并校验 ZIP 中央目录偏移边界。",
+      "修复 decodeEntities 对越界数值实体（如 &#x999999;）抛出 RangeError 导致整份原文回退丢失的缺陷。",
+      "内联内置中立 Apache-2.0 解析组件 table-ingest-core@0.2.20 并保留完整许可文件，清除外部插件导入、技能加载及规则元数据中的宿主标识。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "extract_tender_docx_requirements",
+      "description": "Extract structured procurement tender essentials from a `.docx` tender document inside --data: key schedule dates (deadline/opening), bid deposit requirements, submission composition & copy counts (Arabic + Chinese numerals), missing-item audit, and RequirementsPack / Markdown report.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "docx_path"
+        ],
+        "properties": {
+          "docx_path": {
+            "type": "string",
+            "description": "Relative path inside --data to tender .docx file"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "pack",
+              "summary"
+            ],
+            "default": "pack"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "found_count",
+          "missing_count",
+          "composition_count",
+          "items",
+          "markdown"
+        ],
+        "properties": {
+          "found_count": {
+            "type": "integer"
+          },
+          "missing_count": {
+            "type": "integer"
+          },
+          "composition_count": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array"
+          },
+          "requirements_pack": {
+            "type": "object"
+          },
+          "markdown": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "docx"
+        ],
+        "produced_formats": [
+          "json",
+          "md"
+        ]
+      }
+    },
+    {
+      "name": "inspect_tender_copy_counts",
+      "description": "Parse Chinese/Arabic original and duplicate bid submission copy counts (e.g. `正本一份，副本四份`) and key dates from raw tender clauses without requiring a full .docx container.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "original",
+          "duplicate",
+          "raw"
+        ],
+        "properties": {
+          "original": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "duplicate": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "raw": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "txt",
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-apa-statistics-auditor",
+  "service_name": "科研与实验报告统计量（t/F/r/χ²/z）p 值一致性核验引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.19",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "DETERMINISTIC_MATH_STATS_VALIDATION",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态计算服务，可选输入手稿与输出 SARIF/Markdown 报告路径严格限定在单租户 --data <dir> 沙箱目录内，内置非信任文稿提示注入检测。"
+  },
+  "capability": {
+    "product_summary": "离线从科研论文与实验报告文本中抽取 APA 格式统计量（t、F、χ²、r、z 及 95% 置信区间），基于高精度不完全 Beta/Gamma 分布函数重算精确 p 值，识别报告误差与显著性决策反转错误（Decision Error），并支持受控 GRIM 均值粒度一致性核验与 Markdown/SARIF 2.1.0 输出。",
+    "usable_boundaries": "适用于标准 APA 文本/Markdown/LaTeX/HTML 报告；GRIM 均值粒度校验严格限定于 N < 100 且为整数刻度（如 Likert 量表/计数），大样本或连续变量自动返回不适用以避免误报。",
+    "known_limitations": [
+      "依赖标准 APA 统计量报告语法，非标准自定义表格排版或图片公式需先转为文本。",
+      "双尾检验为默认重算口径，单尾检验需调用方显式指定 one_tailed=true。"
+    ],
+    "upstream_fixes_applied": [
+      "移除外部 peer 依赖并采用内置 node:crypto SHA-256 实现确定性 stableId，实现零外部运行时依赖。",
+      "修复原版 candidatesOf 正则仅识别 ASCII 减号 '-' 而漏检 Word/LaTeX 常见 Unicode 负号 '−' (U+2212) 与 en-dash (U+2013) 的缺陷。",
+      "支持自定义 alpha 阈值决策反转错误计数（decision_error_count）与单尾 p 值口径。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "audit_apa_statistics",
+      "description": "从内联文本或沙箱手稿文件中抽取 APA 统计量（t/F/χ²/r/z），重算精确 p 值、识别不一致项与决策反转错误，并按需导出 JSON/Markdown/SARIF 2.1.0。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "description": "内联实验/论文文本（与 input_path 二选一）" },
+          "input_path": { "type": "string", "description": "相对 --data 的手稿文件路径（.txt/.md/.tex/.html）" },
+          "alpha": { "type": "number", "default": 0.05 },
+          "one_tailed": { "type": "boolean", "default": false },
+          "format": { "type": "string", "enum": ["json", "markdown", "sarif"], "default": "json" },
+          "out_path": { "type": "string", "description": "可选：相对 --data 的报告输出路径" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["total_found", "consistent_count", "inconsistent_count", "decision_error_count", "findings"],
+        "properties": {
+          "total_found": { "type": "integer" },
+          "consistent_count": { "type": "integer" },
+          "inconsistent_count": { "type": "integer" },
+          "decision_error_count": { "type": "integer" },
+          "findings": { "type": "array" },
+          "rendered": { "type": "string" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": true, "accepted_formats": ["txt", "md", "tex", "html"], "produced_formats": ["json", "md", "sarif"] }
+    },
+    {
+      "name": "recompute_stat_pvalue",
+      "description": "根据单个统计量类型（t/F/chi2/r/z）、统计量数值与自由度确定性重算精确 p 值，并判定与报告 p 值的一致性。",
+      "input_schema": {
+        "type": "object",
+        "required": ["kind", "statistic"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["t", "F", "chi2", "r", "z"] },
+          "statistic": { "type": "number" },
+          "df": { "type": "array", "items": { "type": "number" } },
+          "reported_p": { "type": "number" },
+          "comparator": { "type": "string", "enum": ["=", "<", ">", "<=", ">="], "default": "=" },
+          "alpha": { "type": "number", "default": 0.05 },
+          "one_tailed": { "type": "boolean", "default": false }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["computed_p"],
+        "properties": {
+          "computed_p": { "type": "number" },
+          "consistent": { "type": "boolean" },
+          "decision_error": { "type": "boolean" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": false, "writes_to_data_dir": false, "accepted_formats": [], "produced_formats": ["json"] }
+    },
+    {
+      "name": "check_grim_mean_granularity",
+      "description": "执行带严格适用边界门控（N < 100 且整数刻度）的 GRIM 均值粒度一致性核验。",
+      "input_schema": {
+        "type": "object",
+        "required": ["sample_size", "reported_mean", "decimals", "is_integer_scale"],
+        "properties": {
+          "sample_size": { "type": "integer" },
+          "reported_mean": { "type": "number" },
+          "decimals": { "type": "integer", "minimum": 1, "maximum": 4 },
+          "is_integer_scale": { "type": "boolean" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["applicable", "reason"],
+        "properties": {
+          "applicable": { "type": "boolean" },
+          "consistent": { "type": "boolean" },
+          "reason": { "type": "string" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": false, "writes_to_data_dir": false, "accepted_formats": [], "produced_formats": ["json"] }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

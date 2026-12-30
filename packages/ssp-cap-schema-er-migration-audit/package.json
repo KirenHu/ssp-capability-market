@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-schema-er-migration-audit",
+  "version": "1.0.0",
+  "description": "Offline headless SQL/Prisma/Drizzle ER schema inspector, PostgreSQL WASM (libpg-query) SQL migration risk auditor (0..100), rolled-back in-memory SQLite dry-run sandbox, and FK-ordered synthetic seed generator.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-schema-er-migration-audit": "./bin/cli.mjs",
+    "ssp-schema-er-migration-audit-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

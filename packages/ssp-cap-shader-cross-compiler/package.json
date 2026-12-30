@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-shader-cross-compiler",
+  "version": "1.0.0",
+  "description": "零依赖跨平台着色器 AST 转译与 SPIR-V 二进制编译引擎，纯内存将 GLSL 片元着色器转译为 HLSL（SM 5.0）、Metal Shading Language（MSL）、SPIR-V 二进制（0x07230203 魔数）与 SPIR-V 汇编，并提供有界步数 CPU 语义求值器。",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-shader-cross-compiler": "./bin/cli.mjs",
+    "ssp-shader-cross-compiler-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

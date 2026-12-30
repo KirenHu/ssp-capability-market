@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-gbt1526-flowchart-svg",
+    "service_name": "国标 GB/T 1526 工程流程图纯矢量 SVG 编译渲染引擎",
+    "ecosystem": "bundled",
+    "pkg": "gbt1526-flowchart-svg-core",
+    "version": "0.1.5",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/gbt1526-flowchart-svg-core@0.1.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

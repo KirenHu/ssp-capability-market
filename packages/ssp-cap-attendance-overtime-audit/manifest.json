@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-attendance-overtime-audit",
+  "service_name": "考勤打卡与法定加班工时合规核对引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.17",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "HR_RECRUIT_PAYROLL_OA",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态确定性计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Resolve `csv_path` and optional `export_dir` strictly inside `--data` via `sandbox.resolveInDataDir(dataDir, p)`; default `export_dir` to `path.join(dataDir, 'exports')` and reject any symlink or path escaping `--data`."
+  },
+  "capability": {
+    "product_summary": "考勤打卡与法定加班工时合规核对引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 audit_attendance_overtime、check_statutory_overtime_cap 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATELESS，运行栈：node_only）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "Classifies rest days purely by Saturday/Sunday without a built-in PRC State Council statutory holiday / make-up workday (调休) calendar unless caller supplies explicit holiday overrides."
+    ],
+    "upstream_fixes_applied": [
+      "Strip `lib/plugin/` (host-plugin host plugin, `host-runtime-sdk`, `@deepseek-ai/schemastery`), `*.d.ts`, `host-plugin.patch.yml`, `locale/`, `docs/`, `samples/`, `THIRD-PARTY-NOTICES`; import core functions directly from `lib/core/ingest.js`, `lib/core/check.js`, `lib/core/export.js`, `lib/core/source.js`, and `lib/v2-compliance-v2.js`.",
+      "SECURITY FIX in `lib/core/safe-path.js`: `ensureInside(baseDir, candidate)` calls `realpath(baseDir)` but does NOT `lstat` target or intermediate symlinks before `writeFile` in `lib/core/export.js`. Patch `lib/core/safe-path.js` to reject any symlink component via `lstat` on existing target/parent and verify `realpath` containment under `--data`.",
+      "SANDBOX FIX in `lib/core/source.js`: `readAttendanceSource(filePath)` accepts arbitrary paths without root containment; wrap all file reads (`csv_path`, `out_dir`) through `sandbox.resolveInDataDir(dataDir, p)` in `src/service.mjs`.",
+      "Preserve upstream Apache-2.0 `LICENSE` and `NOTICE` under `licenses/` (never expose upstream package name from `NOTICE` in runtime tool responses).",
+      "[HIGH] lib/core/safe-path.js: `ensureInside` resolves `realpath(baseDir)` but only `path.resolve`s the candidate without `lstat` checking the target file, so a pre-existing symlink inside `exportsDir` pointing outside `--data` can be overwritten on `writeFile`.",
+      "[MEDIUM] lib/core/source.js::readAttendanceSource: Reads any caller-supplied file path with no workspace/data-dir root boundary check."
+    ]
+  },
+  "tools": [
+    {
+      "name": "audit_attendance_overtime",
+      "description": "Ingest employee punch-card CSV/TSV logs from --data or inline text and audit statutory PRC Labor Law Art. 41/44 overtime limits (daily > 3h, monthly > 36h), missing clock-ins/outs, and rest-day/holiday overtime buckets.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "csv_path": {
+            "type": "string",
+            "description": "Relative path inside --data to attendance CSV/TSV file"
+          },
+          "csv_text": {
+            "type": "string",
+            "description": "Inline UTF-8 CSV/TSV attendance log text (alternative to csv_path)"
+          },
+          "rules": {
+            "type": "object",
+            "description": "Optional rule overrides (dailyRegularMinutes, dailyOvertimeCapMinutes, monthlyOvertimeCapMinutes, restDays)"
+          },
+          "export_dir": {
+            "type": "string",
+            "description": "Optional relative output directory inside --data for CSV/Markdown audit reports"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "summary",
+          "findings",
+          "employees"
+        ],
+        "properties": {
+          "summary": {
+            "type": "object"
+          },
+          "findings": {
+            "type": "array"
+          },
+          "employees": {
+            "type": "array"
+          },
+          "exported_files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "csv",
+          "tsv"
+        ],
+        "produced_formats": [
+          "json",
+          "csv",
+          "md"
+        ]
+      }
+    },
+    {
+      "name": "check_statutory_overtime_cap",
+      "description": "Evaluate a single employee or batch of monthly/daily overtime minute totals against PRC Labor Law Art. 41 statutory ceilings (3h/day, 36h/month) and return deterministic compliance status.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "records"
+        ],
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "employee_id",
+                "monthly_overtime_hours"
+              ],
+              "properties": {
+                "employee_id": {
+                  "type": "string"
+                },
+                "daily_overtime_hours": {
+                  "type": "number"
+                },
+                "monthly_overtime_hours": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "compliant",
+          "violations"
+        ],
+        "properties": {
+          "compliant": {
+            "type": "boolean"
+          },
+          "violations": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

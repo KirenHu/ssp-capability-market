@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-jupyter-repro-auditor",
+  "service_name": "Jupyter Notebook 执行顺序与实验可复现性静态审计引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.20",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P2",
+  "enterprise_domain": "CODE_AST_LINT_QUALITY",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态只读审计服务，所有 .ipynb 与同目录环境文件扫描均严格限定在 --data 沙箱内并阻断逃逸符号链接。"
+  },
+  "capability": {
+    "product_summary": "零依赖 Jupyter Notebook（.ipynb）静态可复现性审计与单元输出凭据脱敏引擎，无需执行内核即可检测乱序执行计数、未执行单元、硬编码绝对路径、未设随机种子、缺失环境锁文件与内嵌密钥，并支持 SARIF 输出。",
+    "usable_boundaries": "适用于 nbformat 3/4 标准 .ipynb JSON 文件或内联 JSON 对象；仅作静态结构分析，不启动 Jupyter 内核执行代码。",
+    "known_limitations": [
+      "静态规则无法替代真实运行期依赖重放，仅针对已保存的 .ipynb 文本与同目录环境声明文件做确定性核验。",
+      "凭据脱敏默认覆盖 sk-/ghp_/AKIA 等常见令牌模式，自定义私密格式需在上游补充规则。"
+    ],
+    "upstream_fixes_applied": [
+      "修复 lib/capture.js 扫描环境声明文件（requirements.txt 等）时未校验 lstat/realpath 导致外部符号链接文件大小与 SHA-256 泄露的安全缺陷。",
+      "替换 SARIF driver.name 与源码模块头注释中的旧宿主命名，剥离外部运行时封装实现零外部依赖。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "audit_jupyter_notebook",
+      "description": "Statically audit a `.ipynb` Jupyter notebook inside --data (or inline JSON) for non-monotonic execution counts, unexecuted cells, hardcoded absolute paths, unseeded randomness, missing environment lockfiles, and embedded secrets, returning structured findings and optional SARIF.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "notebook_path": {
+            "type": "string",
+            "description": "Relative path inside --data to .ipynb file"
+          },
+          "notebook_json": {
+            "type": "object",
+            "description": "Inline parsed .ipynb JSON object"
+          },
+          "include_sarif": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "findings",
+          "summary"
+        ],
+        "properties": {
+          "summary": {
+            "type": "object"
+          },
+          "findings": {
+            "type": "array"
+          },
+          "sarif": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "ipynb",
+          "json"
+        ],
+        "produced_formats": [
+          "json",
+          "sarif",
+          "md"
+        ]
+      }
+    },
+    {
+      "name": "sanitize_notebook_cell_secrets",
+      "description": "Redact embedded API keys and tokens (`sk-...`, `ghp_...`, `AKIA...`) from Jupyter notebook cell outputs before archiving or sharing.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "cells"
+        ],
+        "properties": {
+          "cells": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "sanitized",
+          "redacted_count"
+        ],
+        "properties": {
+          "sanitized": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "redacted_count": {
+            "type": "integer"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

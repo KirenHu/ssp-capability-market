@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-declarative-vector-plate-compiler",
+    "service_name": "声明式矢量图表与因果图示编译引擎",
+    "ecosystem": "bundled",
+    "pkg": "declarative-vector-plate-compiler-core",
+    "version": "0.1.5",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/declarative-vector-plate-compiler-core@0.1.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

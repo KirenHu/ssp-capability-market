@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-equity-financial-valuation-checkup",
+    "service_name": "上市公司财务健康度与估值分位离线体检引擎",
+    "ecosystem": "bundled",
+    "pkg": "equity-financial-valuation-checkup-core",
+    "version": "0.1.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/equity-financial-valuation-checkup-core@0.1.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-exact-symbolic-finmath",
+  "service_name": "精确有理数、符号计算与金融工程引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.3.9",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "DETERMINISTIC_MATH_STATS_VALIDATION",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.11.0",
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": true
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "Python 符号计算引擎强制通过 SSP_DATA_DIR/CALC_HOME 绑定至单租户 --data <dir>，历史记录 history.jsonl 与自定义汇率 currency.json 严格隔离于租户目录；计算层采用纯 AST 白名单求值杜绝任意代码执行并内置大指数 DoS 限额。"
+  },
+  "capability": {
+    "product_summary": "基于离线预装 SymPy 与 mpmath 轮子提供精确有理数（消除 IEEE-754 0.1+0.2 精度漂移）、符号微积分/方程求解、金融工程（NPV/IRR/多根校验/Black-Scholes/债券定价）、统计分布、单位换算及中文财税/人力/经营公式多步求值，并在租户沙箱内自动记录可审计计算历史。",
+    "usable_boundaries": "内置汇率表为离线静态参考值，实时汇率需由租户在 --data/currency.json 中写入覆盖；内置中文个税模板函数为单月速算演示口径，企业年度累计预扣正式算薪请使用 ssp-cap-cn-statutory-payroll-calc。",
+    "known_limitations": [
+      "packs/currency.py 默认内置静态参考汇率，生产多币种换算需在租户目录 --data/currency.json 提供实时汇率。",
+      "packs/templates_hr.py 中的个税函数为月度速算简化公式，非年度累计预扣法（累计预扣法由 ssp-cap-cn-statutory-payroll-calc 提供）。"
+    ],
+    "upstream_fixes_applied": [
+      "修复 worker.py::calc_home() 与 packs/currency.py::_home() 静默回退写入 ~/.calc 或当前工作目录 .calc 的隔离漏洞，强制要求 SSP_DATA_DIR/CALC_HOME 且剥离旧宿主环境变量与 Windows 硬编码路径。",
+      "修复高危 CPU/内存 DoS 漏洞：原版 calc_core.py::_pow 对大指数（如 9**9**9）缺少指数与位宽上限导致进程无限挂起，现增加 max_exponent(10000) 与 max_pow_bits(100000) 硬拦截并实时返回 ValueError。",
+      "将 sympy@1.14.0 与 mpmath@1.3.0 离线纯 Python 轮子完整内置于 vendor/wheels/common/，并在容器无网环境下通过 /tmp/venv 自动离线安装验证。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "query_calc_history",
+      "description": "读取单租户沙箱 <dataDir>/history.jsonl 中的近期精确计算审计日志。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "history_path": { "type": "string", "description": "可选：相对 --data 的历史日志路径（默认 history.jsonl）" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 200, "default": 20 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["entries"],
+        "properties": { "entries": { "type": "array" } }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": false, "accepted_formats": ["jsonl"], "produced_formats": ["json"] }
+    },
+    {
+      "name": "evaluate_exact_math",
+      "description": "基于 AST 白名单安全求值精确有理数、符号代数、金融工程（NPV/IRR/期权/债券）、统计分布、单位换算及中文业务公式，支持多步命名中间变量。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "expr": { "type": "string", "description": "最终求值表达式（提供 steps 时可选）" },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "expr"],
+              "properties": { "name": { "type": "string" }, "expr": { "type": "string" } }
+            }
+          },
+          "defs": { "type": "object", "description": "可选自定义变量或函数定义" },
+          "record_history": { "type": "boolean", "default": true }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["ok", "value"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "value": { "type": ["string", "null"] },
+          "exact": { "type": ["string", "null"] },
+          "decimal": { "type": ["string", "null"] },
+          "step_results": { "type": "array" },
+          "error_type": { "type": "string" },
+          "error": { "type": "string" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": true, "accepted_formats": ["json"], "produced_formats": ["json"] }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

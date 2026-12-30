@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-python-pytest-impact",
+  "service_name": "Python 工程 AST 反向导入依赖图与 Pytest 精准回归选测引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "CODE_AST_LINT_QUALITY",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.11.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "本地状态持久化计算服务，所有读写路径与持久化目录严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与非信任文本提示注入。 Resolve `repo_dir` via sandbox.resolveInDataDir(dataDir, repo_dir), bind `cacheDir = path.join(dataDir, '.impact_cache')`, and disallow `~` or external paths before invoking `lib/runner.js::runBridge`."
+  },
+  "capability": {
+    "product_summary": "Python 工程 AST 反向导入依赖图与 Pytest 精准回归选测引擎（离线零宿主依赖标准能力包，支持 Linux x86_64 与 ARM64 双架构离线运行），提供 pytest_impact_analyze、pytest_impact_query 等确定性工具接口。",
+    "usable_boundaries": "适用于在单租户 --data 沙箱内通过 CLI 或标准 stdio MCP 协议执行的离线确定性任务（状态模型：STATEFUL_LOCAL_STORE，运行栈：node_and_python）。所有输入输出路径须位于 --data 内，不依赖宿主网络、桌面环境或办公套件。",
+    "known_limitations": [
+      "Requires Python >=3.11 (for stdlib `tomllib`); dynamic string `importlib.import_module(...)` imports cannot be statically resolved and are surfaced in `unresolved`."
+    ],
+    "upstream_fixes_applied": [
+      "Strip host-plugin adapter index.js (which imports host-runtime-sdk and @deepseek-ai/schemastery) and bin/upstream-module.mjs (forbidden filename/env token).",
+      "Patch lib/runner.js:L4, L22-23, L186 to replace env var `HOST_ENV_VAR` with host-neutral `SSP_PYTHON_BIN`.",
+      "Scrub 'upstream-module' / 'upstream host' docstring mentions in python/test_impact/__init__.py:L1, cli.py:L1, errors.py:L4, and report.py:L1.",
+      "In src/service.mjs, ALWAYS pass explicit sandbox-validated `repo` and `cacheDir = path.join(dataDir, '.impact_cache')` into `lib/runner.js::runBridge` so python/test_impact/cli.py never expands `~` or writes cache outside --data.",
+      "[HIGH] python/test_impact/cli.py:L105-313 & lib/runner.js:L22, L186: `cli.py` expands `~` via `Path(...).expanduser().resolve()` with no workspace confinement, and `lib/runner.js` reads forbidden env var `HOST_ENV_VAR`."
+    ]
+  },
+  "tools": [
+    {
+      "name": "pytest_impact_analyze",
+      "description": "Analyze a Python repository via static AST import graphs (never importing or executing project code) to select impacted pytest files for given changed files or git base ref.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "repo_dir"
+        ],
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "Relative Python repository root inside --data"
+          },
+          "changed_files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Explicit relative changed file paths (works without git)"
+          },
+          "base_ref": {
+            "type": "string",
+            "description": "Optional git base ref (e.g. HEAD~1)"
+          },
+          "use_cache": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "selectedTests",
+          "changedFiles"
+        ],
+        "properties": {
+          "changedFiles": {
+            "type": "array"
+          },
+          "selectedTests": {
+            "type": "array"
+          },
+          "unresolved": {
+            "type": "array"
+          },
+          "impactPaths": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "py",
+          "toml",
+          "ini",
+          "cfg"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "pytest_impact_query",
+      "description": "Query the static AST reverse-import graph to explain which tests depend on a specific Python source file or module and inspect cache status.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "repo_dir",
+          "action"
+        ],
+        "properties": {
+          "repo_dir": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "query",
+              "index",
+              "clear_cache"
+            ]
+          },
+          "target_file": {
+            "type": "string",
+            "description": "Relative Python file path when action='query'"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "result": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "py"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

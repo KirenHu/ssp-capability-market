@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-procurement-rfq-compare
+Service Name: 采购多供应商多币种报价标准化比价引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] procurement-rfq-core@0.2.16 | SPDX: Apache-2.0 | License: licenses/deps/procurement-rfq-core@0.2.16-LICENSE | Notice: licenses/deps/procurement-rfq-core@0.2.16-NOTICE | Status: GREEN_PERMISSIVE

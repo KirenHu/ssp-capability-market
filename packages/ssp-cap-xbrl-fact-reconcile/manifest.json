@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-xbrl-fact-reconcile",
+  "service_name": "XBRL 财务事实勾稽与重述差异比对引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.5",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "FINANCE_ACCOUNTING_AUDIT",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态计算服务，所有 JSON 事实文件均严格从 --data 沙箱只读加载，零磁盘写入，强制拦截路径穿越与符号链接逃逸。"
+  },
+  "capability": {
+    "product_summary": "零依赖 XBRL 财务事实勾稽与重述差异比对引擎，支持 US-GAAP、IFRS 与中国 CAS 中英文财务科目别名，离线校验资产负债表与利润表恒等式、重述变动及跨币种单位冲突告警。",
+    "usable_boundaries": "适用于规范化 XBRL JSON 事实快照（内联或 --data 沙箱 JSON 文件）；不直接解析原始 iXBRL HTML/ZIP 申报压缩包。",
+    "known_limitations": [
+      "输入为结构化 XBRL JSON 事实数组或文档对象，原始 iXBRL HTML/ZIP 需由上游先提取为 JSON 事实快照。",
+      "当同一恒等式或同一重述科目出现跨币种/跨计量单位混用时，将显式输出 unitWarnings[] 告警提示。"
+    ],
+    "upstream_fixes_applied": [
+      "补充恒等式校验与重述比对的显式计量单位/币种一致性检查（unitWarnings[]），防止 USD 与 CNY 混用时静默通过勾稽或漏报单位变更。",
+      "剥离旧命令行入口并清除核心模块注释中的外部宿主命名残留，所有文件读取绑定 --data 沙箱。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "xbrl_check_identities",
+      "description": "Validate core XBRL accounting identities (`Assets = Liabilities + Equity` and `Revenue - Expenses = Net Income`) across US-GAAP/IFRS/CAS Chinese-English concept aliases with configurable absolute tolerance and unit-mismatch warnings.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "facts_path": {
+            "type": "string",
+            "description": "Relative XBRL facts JSON path inside --data"
+          },
+          "facts_doc": {
+            "type": "object",
+            "description": "Optional inline XBRL facts JSON object"
+          },
+          "tolerance": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0.01
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "balanceSheet",
+          "incomeStatement",
+          "unitWarnings"
+        ],
+        "properties": {
+          "balanceSheet": {
+            "type": "object"
+          },
+          "incomeStatement": {
+            "type": "object"
+          },
+          "unitWarnings": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "xbrl_diff_restatement",
+      "description": "Compare two XBRL financial fact snapshots (prior vs restated filing) by normalized concept name to report added, removed, and numerically changed facts with exact delta, percentage change, and unit-change warnings.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "before_path": {
+            "type": "string",
+            "description": "Relative prior XBRL facts JSON path inside --data"
+          },
+          "after_path": {
+            "type": "string",
+            "description": "Relative restated XBRL facts JSON path inside --data"
+          },
+          "before_doc": {
+            "type": "object"
+          },
+          "after_doc": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "hasChanges",
+          "added",
+          "removed",
+          "changed",
+          "unitWarnings"
+        ],
+        "properties": {
+          "hasChanges": {
+            "type": "boolean"
+          },
+          "added": {
+            "type": "array"
+          },
+          "removed": {
+            "type": "array"
+          },
+          "changed": {
+            "type": "array"
+          },
+          "unitWarnings": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

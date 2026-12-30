@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-code-coverage-report-analyzer",
+  "version": "1.0.0",
+  "description": "多格式代码测试覆盖率解析与缺口定位引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-code-coverage-report-analyzer": "./bin/cli.mjs",
+    "ssp-code-coverage-report-analyzer-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

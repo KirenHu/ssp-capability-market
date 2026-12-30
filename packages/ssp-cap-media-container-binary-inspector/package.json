@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-media-container-binary-inspector",
+  "version": "1.0.0",
+  "description": "Zero-dependency offline audio/video container magic-byte sniffer and binary header inspector.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-media-container-binary-inspector": "./bin/cli.mjs",
+    "ssp-media-container-binary-inspector-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

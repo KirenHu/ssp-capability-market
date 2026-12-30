@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-attendance-overtime-audit
+Service Name: 考勤打卡与法定加班工时合规核对引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] attendance-overtime-audit-core@0.2.17 | SPDX: Apache-2.0 | License: licenses/deps/attendance-overtime-audit-core@0.2.17-LICENSE | Notice: licenses/deps/attendance-overtime-audit-core@0.2.17-NOTICE | Status: GREEN_PERMISSIVE

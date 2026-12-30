@@ -1,0 +1,24 @@
+[
+  {
+    "service_id": "ssp-cap-crm-customer-data-ops",
+    "service_name": "多源企业 CRM 客户清洗合并与 RFM 分层引擎",
+    "ecosystem": "bundled",
+    "pkg": "crm-customer-data-ops-core",
+    "version": "0.13.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/crm-customer-data-ops-core@0.13.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-crm-customer-data-ops",
+    "service_name": "多源企业 CRM 客户清洗合并与 RFM 分层引擎",
+    "ecosystem": "bundled",
+    "pkg": "xlsx-sheetjs",
+    "version": "0.18.x",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/xlsx-sheetjs@0.18.x-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

@@ -1,0 +1,285 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-pcb-dfm-gerber-verifier",
+  "service_name": "PCB 电气核算与 Gerber 几何核验引擎",
+  "version": "1.0.0",
+  "upstream_version": "1.0.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "MANUFACTURING_SCM_LOGISTICS_ERP",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.11.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": true
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "全离线 PCB 电气核算与 Gerber 几何栅格核验引擎，Gerber 目录、快照 JSON 及输出文件严格隔离在租户 --data 沙箱内；所有 Python 子进程强制绑定 HOME=<dataDir> 与 PCB_MEMORY_HOME=<dataDir>/memory，绝不读写宿主机用户目录或调用本地桌面 EDA 网关。"
+  },
+  "capability": {
+    "product_summary": "纯离线提供三大硬件工程可制造性能力：（1）IPC-2221 载流/线宽、Hammerstad-Jensen 单端/差分微带阻抗及 IPC-7525 钢网面积比/宽厚比快速核算；（2）基于独立双架构离线 Pillow 轮子的 Gerber 栅格几何核验（板框包围盒、丝印压阻焊开窗重叠加簇面积与板坐标、焊盘-阻焊/钢网对位及钻孔统计）；（3）离线 PCB JSON 快照几何审计（线宽直方图、瓶颈段检测、过孔统一率与同/异网盘中孔碰撞检查）。",
+    "usable_boundaries": "适用于标准 RS-274X Gerber 目录（含 .GKO/.GTL/.GTS/.GTO 等）与离线导出的 PCB JSON 快照；不支持在线连接桌面 EDA RPC 网关，栅格分辨率受限于 scale ∈ [10, 100] px/mm 以防内存耗尽。",
+    "known_limitations": [
+      "纯离线环境移除了桌面 EDA 实时桥接（lc_gateway.py），PCB 快照审计需先导出离线 JSON 文件放入租户 --data 目录。",
+      "载流采用 IPC-2221 工程拟合初值、微带阻抗为 Hammerstad-Jensen 近似，投板前仍需以板厂叠层阻抗计算书复核为准。"
+    ],
+    "upstream_fixes_applied": [
+      "剥离桌面 EasyEDA 桥接客户端 lc_gateway.py 与宿主插件壳层；改造 pcb_audit.py 强制要求显式离线快照路径并禁用桌面网关回退。",
+      "修复 pcb_calc.py 缺失非正物理参数校验导致 oz=0 / er=-1 / w=0 / t=0 触发 Python ZeroDivisionError 或 math domain error 的缺陷。",
+      "修复 gerber_check.py 无 --scale 上限（防止 scale=5000 引发 Pillow 多 GB 图像 OOM）以及缺 .GKO 板框或空包围盒崩溃问题，并补强 pcb_audit.py 对 tracks 别名与 null 宽度的空安全容错。",
+      "全离线内置 Linux x86_64 与 aarch64 双架构 Pillow 13.0.0（MIT-CMU）manylinux 轮子与完整许可证原文。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "pcb_electrical_calc",
+      "description": "离线执行 IPC-2221 线宽/载流、Hammerstad-Jensen 单端/差分微带阻抗（z0/zdiff/zdiff_solve）及 IPC-7525 钢网开孔面积比核算，强制拦截零值或负物理尺寸。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subcommand"
+        ],
+        "properties": {
+          "subcommand": {
+            "type": "string",
+            "enum": [
+              "width",
+              "current",
+              "z0",
+              "zdiff",
+              "zdiff_solve",
+              "area"
+            ]
+          },
+          "current": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "oz": {
+            "type": "number",
+            "default": 1
+          },
+          "dT": {
+            "type": "number",
+            "default": 10
+          },
+          "layer": {
+            "type": "string",
+            "enum": [
+              "outer",
+              "inner"
+            ],
+            "default": "outer"
+          },
+          "margin": {
+            "type": "number",
+            "default": 1.3
+          },
+          "w": {
+            "type": "number"
+          },
+          "s": {
+            "type": "number"
+          },
+          "h": {
+            "type": "number"
+          },
+          "er": {
+            "type": "number"
+          },
+          "target": {
+            "type": "number"
+          },
+          "t": {
+            "type": "number",
+            "default": 0.12
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "result_text"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "subcommand": {
+            "type": "string"
+          },
+          "result_text": {
+            "type": "string"
+          },
+          "parsed": {
+            "type": "object"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "verify_gerber_dfm",
+      "description": "基于离线 Pillow 栅格核验租户沙箱内 Gerber 目录的板框尺寸、丝印压阻焊开窗重叠面积与簇坐标、焊盘-阻焊/钢网对位偏差与钻孔统计（强制 scale <= 100 防 OOM）。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gerber_dir"
+        ],
+        "properties": {
+          "gerber_dir": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的 Gerber 目录路径"
+          },
+          "scale": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 100,
+            "default": 50,
+            "description": "栅格分辨率 px/mm（范围 10-100）"
+          },
+          "margin": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20,
+            "default": 1,
+            "description": "板框留边 mm"
+          },
+          "out_json_path": {
+            "type": "string",
+            "description": "可选：相对 --data 输出详细核验 JSON 路径"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "report"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "report": {
+            "type": "object"
+          },
+          "out_json_path": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "gbr",
+          "gko",
+          "gtl",
+          "gto",
+          "gts",
+          "gtp",
+          "drl"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "audit_pcb_snapshot",
+      "description": "离线审计租户沙箱内 PCB JSON 快照的线宽直方图、突然变细瓶颈段、过孔规格统一率及同/异网盘中孔（VIP）风险。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "snapshot_path"
+        ],
+        "properties": {
+          "snapshot_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的 PCB 快照 JSON 文件路径"
+          },
+          "out_json_path": {
+            "type": "string",
+            "description": "可选：相对 --data 输出审计指标 JSON 路径"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "metrics"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "summary_text": {
+            "type": "string"
+          },
+          "out_json_path": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

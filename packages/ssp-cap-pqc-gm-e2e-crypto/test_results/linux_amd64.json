@@ -1,0 +1,146 @@
+{
+  "service_id": "ssp-cap-pqc-gm-e2e-crypto",
+  "version": "1.0.0",
+  "uname_m": "x86_64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [
+    "argon2_cffi-25.1.0-py3-none-any.whl",
+    "pycparser-3.12-py3-none-any.whl",
+    "typing_extensions-4.16.0-py3-none-any.whl",
+    "argon2_cffi_bindings-26.2.0-cp310-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl",
+    "cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "cryptography-51.0.1-cp311-abi3-manylinux_2_28_x86_64.whl"
+  ],
+  "tested_at": "2026-12-29T12:15:32.444Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "x86_64",
+      "actual_uname_m": "x86_64",
+      "node_arch": "x64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 258,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-pqc-gm-e2e-crypto",
+        "version": "1.0.0",
+        "arch": "x64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 7
+          },
+          {
+            "name": "python_version",
+            "passed": true,
+            "value": "Python 3.11.2"
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 3,
+      "tool_names": [
+        "pqc_gm_keygen",
+        "pqc_gm_encrypt_envelope",
+        "pqc_gm_decrypt_envelope"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 455,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-pqc-gm-e2e-crypto",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 3,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 3526,
+      "report": {
+        "service_id": "ssp-cap-pqc-gm-e2e-crypto",
+        "passed": 5,
+        "failed": 0,
+        "dirty_data_cases": 4,
+        "results": [
+          {
+            "name": "E2E_mlkem1024_and_sm2_roundtrip",
+            "dirty": false,
+            "passed": true
+          },
+          {
+            "name": "W2C_S47_T1_tampered_ciphertext_c3_and_aead_rejected",
+            "dirty": true,
+            "passed": true
+          },
+          {
+            "name": "W2C_S47_T2_argon2_random_salt_no_fixed_salt",
+            "dirty": true,
+            "passed": true
+          },
+          {
+            "name": "W2C_S47_T3_unpacker_output_path_traversal_blocked",
+            "dirty": true,
+            "passed": true
+          },
+          {
+            "name": "W2C_S47_T4_truncated_envelope_and_wrong_key_length",
+            "dirty": true,
+            "passed": true
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:amd64",
+  "platform": "linux/amd64",
+  "expected_uname_m": "x86_64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 8665,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 7,
+    "leak_hits": []
+  }
+}

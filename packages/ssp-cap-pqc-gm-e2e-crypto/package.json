@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-pqc-gm-e2e-crypto",
+  "version": "1.0.0",
+  "description": "后量子（ML-KEM/ML-DSA）与国密（SM2/SM3/SM4）混合端到端加密协议库 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-pqc-gm-e2e-crypto": "./bin/cli.mjs",
+    "ssp-pqc-gm-e2e-crypto-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

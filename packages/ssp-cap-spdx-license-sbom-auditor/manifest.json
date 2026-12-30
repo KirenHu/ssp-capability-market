@@ -1,0 +1,227 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-spdx-license-sbom-auditor",
+  "service_name": "SPDX 布尔表达式许可证合规判定与软件物料清单（SBOM）生成引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "SECURITY_SAST_SBOM_CRYPTO",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态离线合规审计服务，仓库扫描目录及 SPDX 2.3 JSON / THIRD_PARTY_NOTICES.md 产物写入路径均严格限定在租户 --data 沙箱内，强制拦截路径穿越、符号链接逃逸与非信任包元数据提示注入。"
+  },
+  "capability": {
+    "product_summary": "纯离线扫描 npm、Python 与 Cargo 项目依赖清单及锁文件，基于递归下降 SPDX 2.3 布尔表达式解析器（支持括号嵌套、AND/OR 优先级与 WITH 例外）按企业商业策略判定合规状态、识别跨包许可证冲突（如 Apache-2.0 与 GPL-2.0-only、AGPL/SSPL 网络传染），并输出标准 SPDX 2.3 JSON SBOM 与 THIRD_PARTY_NOTICES.md。",
+    "usable_boundaries": "适用于包含 package.json / package-lock.json / node_modules、requirements.txt / pyproject.toml / .venv dist-info 或 Cargo.toml / Cargo.lock 的本地代码仓库；不联网拉取远程注册表，缺失许可证声明的组件将显式标记为 NOASSERTION 并在严格商业策略下阻断。",
+    "known_limitations": [
+      "仅解析静态清单与本地已安装元数据，不执行联网远程包注册表查询或源码逐行许可证扫描。",
+      "对极端非标准自定义许可证全文仅做启发式匹配，未匹配时保守归类为 unknown/NOASSERTION 供法务复核。"
+    ],
+    "upstream_fixes_applied": [
+      "彻底剥离原版 server/service.mjs 中硬编码宿主机目录与 process.cwd() 的存储逻辑，完全基于 --data 沙箱运行。",
+      "修复 server/sbom.mjs 中产物元数据硬编码外部工具标识的问题，并补强 safeResolveWithin 符号链接 realpath 逃逸校验。",
+      "增强 server/collectors.mjs：对损坏的 package.json / package-lock.json / pyproject.toml / Cargo.toml 显式记录结构化 warnings 而不静默吞错或中断其他生态的 AGPL/GPL 风险检出，并补充 Cargo.toml / pyproject.toml 静态依赖回退采集。",
+      "在 server/spdx.mjs 中兼容策略别名 strict-mit-apache 与 allow-weak-copyleft，确保标准策略枚举与核心策略表完全一致。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "audit_repo_licenses_sbom",
+      "description": "离线扫描租户沙箱内代码仓库的 npm/Python/Cargo 依赖清单，按指定策略执行 SPDX 布尔表达式合规判定、跨包许可证冲突检测，并生成 SPDX 2.3 JSON SBOM 与第三方声明。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repo_dir"
+        ],
+        "properties": {
+          "repo_dir": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的待审计仓库路径"
+          },
+          "policy": {
+            "type": "string",
+            "enum": [
+              "commercial-permissive",
+              "strict-mit-apache",
+              "allow-weak-copyleft",
+              "mit-apache-only",
+              "weak-copyleft-ok",
+              "open-source-gpl3"
+            ],
+            "default": "commercial-permissive",
+            "description": "许可证合规策略"
+          },
+          "include_dev": {
+            "type": "boolean",
+            "default": true,
+            "description": "是否包含开发依赖"
+          },
+          "write_sbom_rel_path": {
+            "type": "string",
+            "description": "可选：相对 --data 输出 SPDX 2.3 JSON 文件路径"
+          },
+          "write_notices_rel_path": {
+            "type": "string",
+            "description": "可选：相对 --data 输出 THIRD_PARTY_NOTICES.md 文件路径"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "compliant",
+          "total_packages",
+          "blocked",
+          "conflicts",
+          "sbom"
+        ],
+        "properties": {
+          "compliant": {
+            "type": "boolean"
+          },
+          "total_packages": {
+            "type": "integer"
+          },
+          "blocked": {
+            "type": "array"
+          },
+          "review": {
+            "type": "array"
+          },
+          "conflicts": {
+            "type": "array"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "prompt_injection_flags": {
+            "type": "array"
+          },
+          "sbom": {
+            "type": "object"
+          },
+          "notices_md": {
+            "type": "string"
+          },
+          "written_files": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json",
+          "toml",
+          "txt",
+          "lock"
+        ],
+        "produced_formats": [
+          "json",
+          "md"
+        ]
+      }
+    },
+    {
+      "name": "evaluate_spdx_expression",
+      "description": "解析并判定单条 SPDX 2.3 布尔许可证表达式（支持括号嵌套、AND/OR、WITH 例外与遗留写法）在指定商业合规策略下的准入结论。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expression"
+        ],
+        "properties": {
+          "expression": {
+            "type": "string",
+            "description": "SPDX 许可证表达式（如 (MIT OR GPL-3.0-only)）"
+          },
+          "policy": {
+            "type": "string",
+            "enum": [
+              "commercial-permissive",
+              "strict-mit-apache",
+              "allow-weak-copyleft",
+              "mit-apache-only",
+              "weak-copyleft-ok",
+              "open-source-gpl3"
+            ],
+            "default": "commercial-permissive"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "allowed",
+          "concluded",
+          "tier"
+        ],
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "concluded": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "reasons": {
+            "type": "array"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,20 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-supplier-three-way-recon
+Service Name: 采购三单匹配对账引擎（PO/送货单/发票）
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 10 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] supplier-three-way-recon-core@1.0.1 | SPDX: MIT | License: licenses/deps/supplier-three-way-recon-core@1.0.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] adler-32@1.3.1 | SPDX: Apache-2.0 | License: licenses/deps/adler-32@1.3.1-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] cfb@1.2.2 | SPDX: Apache-2.0 | License: licenses/deps/cfb@1.2.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] codepage@1.15.0 | SPDX: Apache-2.0 | License: licenses/deps/codepage@1.15.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] crc-32@1.2.2 | SPDX: Apache-2.0 | License: licenses/deps/crc-32@1.2.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] frac@1.1.2 | SPDX: Apache-2.0 | License: licenses/deps/frac@1.1.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] ssf@0.11.2 | SPDX: Apache-2.0 | License: licenses/deps/ssf@0.11.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] wmf@1.0.2 | SPDX: Apache-2.0 | License: licenses/deps/wmf@1.0.2-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] word@0.3.0 | SPDX: Apache-2.0 | License: licenses/deps/word@0.3.0-LICENSE | Status: GREEN_PERMISSIVE
+- [npm] xlsx@0.18.5 | SPDX: Apache-2.0 | License: licenses/deps/xlsx@0.18.5-LICENSE | Status: GREEN_PERMISSIVE

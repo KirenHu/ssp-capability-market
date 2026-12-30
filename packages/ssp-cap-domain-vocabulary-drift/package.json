@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-domain-vocabulary-drift",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "企业业务领域词表与多语言代码语义漂移检测引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-domain-vocabulary-drift": "./bin/cli.mjs",
+    "ssp-cap-domain-vocabulary-drift-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

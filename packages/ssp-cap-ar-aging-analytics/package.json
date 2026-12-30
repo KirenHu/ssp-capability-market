@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-ar-aging-analytics",
+  "version": "1.0.0",
+  "description": "应收账款五档账龄分析与逾期敞口引擎 — offline SSP enterprise capability package.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-ar-aging-analytics": "./bin/cli.mjs",
+    "ssp-ar-aging-analytics-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

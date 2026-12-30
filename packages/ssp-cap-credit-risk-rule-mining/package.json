@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-credit-risk-rule-mining",
+  "version": "1.0.0",
+  "description": "Offline credit & fraud risk rule mining and parallel OR ruleset optimization engine.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-credit-risk-rule-mining": "./bin/cli.mjs",
+    "ssp-credit-risk-rule-mining-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

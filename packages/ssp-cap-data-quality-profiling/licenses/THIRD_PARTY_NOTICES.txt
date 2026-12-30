@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-data-quality-profiling
+Service Name: 企业结构化数据质量剖析、规则清洗与契约校验引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] data-quality-profiling-core@0.3.44 | SPDX: Apache-2.0 | License: licenses/deps/data-quality-profiling-core@0.3.44-LICENSE | Notice: licenses/deps/data-quality-profiling-core@0.3.44-NOTICE | Status: GREEN_PERMISSIVE

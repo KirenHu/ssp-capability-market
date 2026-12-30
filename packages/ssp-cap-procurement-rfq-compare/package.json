@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-procurement-rfq-compare",
+  "version": "1.0.0",
+  "description": "Offline multi-supplier, multi-currency procurement RFQ standardization, anomaly detection, weighted landed-cost scoring, and formula-safe CSV comparison engine.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-procurement-rfq-compare": "./bin/cli.mjs",
+    "ssp-procurement-rfq-compare-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

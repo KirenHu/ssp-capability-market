@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-bmc-ffdc-log-analyzer
+Service Name: 服务器 OpenBMC / OneTree FFDC 硬件诊断日志解包与 14 域资产清点引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] bmc-ffdc-log-analyzer-core@0.1.9 | SPDX: MIT | License: licenses/deps/bmc-ffdc-log-analyzer-core@0.1.9-LICENSE | Status: GREEN_PERMISSIVE

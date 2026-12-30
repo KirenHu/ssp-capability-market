@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-data-quality-profiling",
+    "service_name": "企业结构化数据质量剖析、规则清洗与契约校验引擎",
+    "ecosystem": "bundled",
+    "pkg": "data-quality-profiling-core",
+    "version": "0.3.44",
+    "spdx": "Apache-2.0",
+    "license_rel_path": "licenses/deps/data-quality-profiling-core@0.3.44-LICENSE",
+    "notice_rel_path": "licenses/deps/data-quality-profiling-core@0.3.44-NOTICE",
+    "status": "GREEN_PERMISSIVE"
+  }
+]

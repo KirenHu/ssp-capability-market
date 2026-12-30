@@ -1,0 +1,13 @@
+[
+  {
+    "service_id": "ssp-cap-diff-mutation-testing",
+    "service_name": "Git 变更范围精准变异测试（Mutation Testing）质量门禁引擎",
+    "ecosystem": "bundled",
+    "pkg": "diff-mutation-testing-core",
+    "version": "1.0.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/diff-mutation-testing-core@1.0.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]

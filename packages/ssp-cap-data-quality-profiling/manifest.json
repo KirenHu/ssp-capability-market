@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-data-quality-profiling",
+  "service_name": "企业结构化数据质量剖析、规则清洗与契约校验引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.3.44",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "DATA_ETL_PARQUET_CSV_JSON",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "所有待剖析/清洗的数据集与输出的清洗产物、HTML/JSON 报告均严格限定于单租户 --data <dir> 沙箱内，内置真实路径符号链接拦截、Gzip 解压限额与 ReDoS 正则安全编译。"
+  },
+  "capability": {
+    "product_summary": "离线对 CSV/TSV/JSON/JSONL（含 .gz 压缩）结构化数据集执行全列剖析、缺失率/重复率统计与 6 维度数据质量评分卡计算；支持确定性清洗规则链（去重、缺值填充、类型转换、单位归一化、值映射、空白裁剪）并输出清洗前后契约 Diff；支持基于 Schema、断言规则与单元格定位引文的自动校验。",
+    "usable_boundaries": "原生覆盖 CSV/TSV/JSON/JSONL 及对应 .gz 压缩文件（自动识别 UTF-8 BOM 与逗号/分号分隔符），不支持直接读取 .xlsx/.xls/.ods（此类电子表格请先交由 ssp-cap-xlsx-native-engine 转换）。",
+    "known_limitations": [
+      "刻意剥离桌面/宿主 Office 桥接模块，不直接读取 .xlsx/.xls/.ods，遇到时显式报错并提示转交原生电子表格引擎。",
+      "默认单文件解压与读取上限 50 MiB、行数上限 200,000 行，超大数据集需抽样或分片处理。"
+    ],
+    "upstream_fixes_applied": [
+      "引入 10 行零依赖 HarnessError shim 彻底剥离原版全部 21 个宿主私有依赖与 zod，实现零外部运行时依赖。",
+      "在 loadTable 中接入 v2-locale-parser::detectCsvDelimiter 自动识别分号（;）与逗号分隔 CSV，并替换原版 Office 桥接报错为清晰的格式边界说明。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "profile_dataset",
+      "description": "对 --data 沙箱内的 CSV/TSV/JSON/JSONL（含 .gz）数据集执行列统计、重复检测与 6 维数据质量评分卡剖析，支持导出 JSON/HTML 报告。",
+      "input_schema": {
+        "type": "object",
+        "required": ["input_path"],
+        "properties": {
+          "input_path": { "type": "string", "description": "相对 --data 的数据集路径" },
+          "max_rows": { "type": "integer", "default": 200000 },
+          "preset": { "type": "string" },
+          "out_report_path": { "type": "string", "description": "可选：相对 --data 的报告输出路径" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["row_count", "columns", "scorecard"],
+        "properties": {
+          "row_count": { "type": "integer" },
+          "columns": { "type": "array" },
+          "scorecard": { "type": "object" },
+          "duplicate_rows": { "type": "integer" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": true, "accepted_formats": ["csv", "tsv", "json", "jsonl", "gz"], "produced_formats": ["json", "html"] }
+    },
+    {
+      "name": "clean_dataset",
+      "description": "按确定性规则链（dedupe/fill-missing/coerce-type/normalize-unit/trim/map-values）清洗数据集，写入清洗后产物并返回前后契约差异。",
+      "input_schema": {
+        "type": "object",
+        "required": ["input_path", "rules", "output_path"],
+        "properties": {
+          "input_path": { "type": "string" },
+          "rules": { "type": "array", "items": { "type": "object" } },
+          "output_path": { "type": "string" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["output_path", "rows_in", "rows_out", "contract_diff"],
+        "properties": {
+          "output_path": { "type": "string" },
+          "rows_in": { "type": "integer" },
+          "rows_out": { "type": "integer" },
+          "contract_diff": { "type": "object" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": true, "accepted_formats": ["csv", "tsv", "json", "jsonl"], "produced_formats": ["csv", "tsv", "json"] }
+    },
+    {
+      "name": "verify_dataset_contract",
+      "description": "依据 Schema、规则断言（not-null/unique/range/regex/enum/cross-column）及数据单元格引文定位对数据集进行自动化契约核验。",
+      "input_schema": {
+        "type": "object",
+        "required": ["input_path"],
+        "properties": {
+          "input_path": { "type": "string" },
+          "schema": { "type": "object" },
+          "expectations": { "type": "array", "items": { "type": "object" } },
+          "citations": { "type": "array", "items": { "type": "object" } }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["passed", "violations"],
+        "properties": {
+          "passed": { "type": "boolean" },
+          "violations": { "type": "array" },
+          "citation_results": { "type": "array" }
+        }
+      },
+      "file_io": { "reads_from_data_dir": true, "writes_to_data_dir": false, "accepted_formats": ["csv", "tsv", "json", "jsonl"], "produced_formats": ["json"] }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

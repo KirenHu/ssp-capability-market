@@ -1,0 +1,125 @@
+{
+  "service_id": "ssp-cap-diff-mutation-testing",
+  "version": "1.0.0",
+  "uname_m": "x86_64",
+  "node_version": "v22.24.0",
+  "python_version": "Python 3.11.2",
+  "network_mode": "none",
+  "package_mount": "ro",
+  "offline_venv_wheels_installed": [],
+  "tested_at": "2026-12-29T12:05:59.030Z",
+  "overall_status": "PASS",
+  "checks": {
+    "arch_verification": {
+      "passed": true,
+      "expected_uname_m": "x86_64",
+      "actual_uname_m": "x86_64",
+      "node_arch": "x64"
+    },
+    "self_check": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 340,
+      "summary": {
+        "ok": true,
+        "service_id": "ssp-cap-diff-mutation-testing",
+        "version": "1.0.0",
+        "arch": "x64",
+        "platform": "linux",
+        "node_version": "v22.24.0",
+        "data_dir": "/tmp/data",
+        "checks": [
+          {
+            "name": "node_version",
+            "passed": true,
+            "value": "v22.24.0"
+          },
+          {
+            "name": "tenant_sandbox_rw",
+            "passed": true
+          },
+          {
+            "name": "license_manifest_integrity",
+            "passed": true,
+            "audited_components": 1
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    "cli_contract": {
+      "passed": true,
+      "help_exit_code": 0,
+      "help_leaks": [],
+      "list_tools_exit_code": 0,
+      "tool_count": 4,
+      "tool_names": [
+        "mutation_list_mutants",
+        "mutation_slop_audit",
+        "mutation_run_gate",
+        "mutation_history"
+      ]
+    },
+    "path_traversal_rejection": {
+      "passed": true,
+      "relative_traversal_exit": 1,
+      "input_file_traversal_exit": 1,
+      "absolute_etc_exit": 1,
+      "passwd_leaked": false,
+      "stderr_sample": "{\"ok\":false,\"error\":{\"code\":\"E_SANDBOX_VIOLATION\",\"message\":\"Path escapes tenant sandbox root: ../../etc/passwd\"}}"
+    },
+    "mcp_stdio_roundtrip": {
+      "passed": true,
+      "duration_ms": 419,
+      "timed_out": false,
+      "server_info": {
+        "name": "ssp-cap-diff-mutation-testing",
+        "version": "1.0.0"
+      },
+      "mcp_tool_count": 4,
+      "valid_call_is_error": false,
+      "traversal_call_is_error": true,
+      "stderr": ""
+    },
+    "package_test_suite": {
+      "passed": true,
+      "exit_code": 0,
+      "duration_ms": 2025,
+      "report": {
+        "service_id": "ssp-cap-diff-mutation-testing",
+        "passed": 3,
+        "failed": 0,
+        "dirty_data_cases": 3,
+        "results": [
+          {
+            "name": "T05_1_mut_shell_injection_blocked",
+            "dirty": true,
+            "passed": true
+          },
+          {
+            "name": "T05_2_mut_zero_assertion_and_secret_slop_detection",
+            "dirty": true,
+            "passed": true
+          },
+          {
+            "name": "T05_3_mut_non_git_empty_diff_and_homedir_isolation",
+            "dirty": true,
+            "passed": true
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  },
+  "docker_image": "ssp-linux-runner:amd64",
+  "platform": "linux/amd64",
+  "expected_uname_m": "x86_64",
+  "docker_exit_code": 0,
+  "total_duration_ms": 5595,
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "audited_deps_count": 1,
+    "leak_hits": []
+  }
+}

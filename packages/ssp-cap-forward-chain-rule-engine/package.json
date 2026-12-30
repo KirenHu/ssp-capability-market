@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-forward-chain-rule-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "171 原子确定性前向链业务规则推理引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-forward-chain-rule-engine": "./bin/cli.mjs",
+    "ssp-cap-forward-chain-rule-engine-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-regex-redos-stress-auditor",
+  "service_name": "正则表达式灾难性回溯（ReDoS）Worker 隔离压测审计引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.1.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P1",
+  "enterprise_domain": "CODE_AST_LINT_QUALITY",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "完全无状态计算服务，正则压测运行于独立 node:worker_threads 并强制超时终止，仓库扫描严格限制在 --data 沙箱内并跳过越界符号链接。"
+  },
+  "capability": {
+    "product_summary": "无状态正则表达式灾难性回溯（ReDoS）静态结构分析与 Worker 线程隔离压测审计引擎：支持对单条正则进行嵌套量词/歧义分支/重叠通配符检测及隔离线程耗时增长压测，并可批量扫描 JS/TS/Python 仓库中的正则风险。",
+    "usable_boundaries": "适用于单条 JavaScript 正则表达式压测以及沙箱目录内 JS/TS/Python 源码静态扫描；压测超时上限 2000ms、单步 pump 重复次数上限 64，防止压测本身造成宿主机内存或 CPU 耗尽。",
+    "known_limitations": [
+      "动态压测基于 V8 正则引擎行为，不同语言运行时（如 RE2 线性引擎）不存在同类回溯。",
+      "批量仓库扫描单次上限 500 个源码文件、单文件上限 1 MiB。"
+    ],
+    "upstream_fixes_applied": [
+      "移除上游宿主适配入口、Web 界面、HTTP 鉴权及写入用户家目录历史记录的有状态包装层，仅保留纯无状态扫描与 Worker 压测核心。",
+      "在 server/profiler.mjs 与服务适配层强制校验 steps（单步 <= 64，长度 <= 16）与 timeout_ms（50..2000ms），彻底阻断 pump.repeat(n) 内存耗尽 DoS。",
+      "对仓库扫描路径增加 --data 沙箱校验与越界符号链接拦截。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "redos_stress_regex",
+      "description": "Perform static structural backtracking analysis and isolated worker_threads latency stress testing on a single regular expression without ever blocking the main event loop.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "pattern"
+        ],
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "description": "Regular expression pattern body"
+          },
+          "flags": {
+            "type": "string",
+            "default": ""
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 2000,
+            "default": 220
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            },
+            "default": [
+              8,
+              14,
+              20,
+              25
+            ]
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": false,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "redos_scan_repository",
+      "description": "Scan JS/TS/Python/Go/Java source files inside --data to extract regex literals/constructors, classify backtracking risk, and optionally stress-probe high-risk patterns in worker threads.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "target_dir"
+        ],
+        "properties": {
+          "target_dir": {
+            "type": "string",
+            "description": "Relative directory inside --data"
+          },
+          "probe_high_risk": {
+            "type": "boolean",
+            "default": true
+          },
+          "timeout_ms": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 2000,
+            "default": 220
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "js",
+          "ts",
+          "mjs",
+          "cjs",
+          "py",
+          "go",
+          "java"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

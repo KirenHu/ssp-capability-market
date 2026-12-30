@@ -1,0 +1,197 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-doc-evidence-anchor",
+  "service_name": "多格式文档纯 JS 解析与可定位证据锚点引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.31",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P0",
+  "enterprise_domain": "PDF_OFD_PROCESSING",
+  "state_model": "STATEFUL_LOCAL_STORE",
+  "runtime": {
+    "stack": "node_only",
+    "node_min_version": "22.0.0",
+    "python_min_version": null,
+    "linux_arches": ["x86_64", "aarch64"],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "所有待锚定文档读取及内容寻址快照仓库（<dataDir>/.anchors/）严格隔离在单租户 --data <dir> 沙箱目录内，强制拦截路径穿越、符号链接逃逸与文档内嵌提示注入，并在读取历史快照时重算 SHA-256 完整性防篡改。"
+  },
+  "capability": {
+    "product_summary": "纯 JavaScript 离线解析 PDF、HTML、LaTeX、Markdown 与纯文本文档，将原文件与提取文本写入 SHA-256 内容寻址本地证据仓库，生成带页码/章节/表格/段落字符偏移的可验证锚点，支持按引文、锚点或表格精确回溯并内置非信任文档提示注入告警。",
+    "usable_boundaries": "适用于含文本层的 PDF 1.4/1.5+、HTML/XHTML、LaTeX、Markdown 与纯文本文件；严禁解压 ZIP/DOCX/ODT/EPUB 压缩容器（防压缩炸弹），对加密 PDF 与空文档采用失败关闭策略显式报错。",
+    "known_limitations": [
+      "纯 JS 内置 PDF 解析器不执行图像 OCR，纯扫描图像型 PDF 或缺失 ToUnicode 映射表的自定义 CID/Type3 字体会显式返回告警，需由上游 OCR 能力预处理。",
+      "PDF 表格不做启发式猜测重构，调用表格提取模式将返回空表并附带说明；HTML <table>、LaTeX tabular 与 Markdown 管道表格支持结构化提取。",
+      "ZIP、DOCX、ODT、EPUB、RAR、7z 与图片格式被显式拒绝且绝不解压，规避压缩炸弹与非文本误解析风险。"
+    ],
+    "upstream_fixes_applied": [
+      "彻底移除可选外部 pdftotext 子进程模块（lib/extract/pdf-command.js）及其导入，消除 Poppler GPL 运行依赖风险，强制 100% 纯 JS 内置解析。",
+      "将证据快照内容寻址存储内核（EvidenceStore/RepStoreError/stableId/validateRep）以纯 JS 内联为无宿主耦合模块 src/core/evidence-store-core/ 并完整保留 Apache-2.0 原始许可文本。",
+      "接入单租户沙箱路径/符号链接逃逸拦截与目录探测安全处理，所有锚点定位、按 anchor_id 查询与表格回溯路径均强制执行 SHA-256 快照字节防篡改校验。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "anchor_document",
+      "description": "离线提取沙箱内 PDF/HTML/LaTeX/Markdown/纯文本文件的正文、结构锚点与表格元数据，写入 SHA-256 内容寻址快照仓库并返回页码/字符偏移锚点及提示注入告警。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file_path"],
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "相对 --data 沙箱目录的文档路径（支持 pdf/html/tex/md/txt；传入目录路径时返回可锚定文件清单）"
+          },
+          "media_type": {
+            "type": "string",
+            "description": "可选显式 MIME 类型（如 application/pdf、text/html、text/x-latex、text/markdown、text/plain）"
+          },
+          "max_pages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000,
+            "default": 200,
+            "description": "PDF 最大解析页数上限"
+          },
+          "max_anchors": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 500,
+            "description": "单文档最大锚点数量上限"
+          },
+          "persist": {
+            "type": "boolean",
+            "default": true,
+            "description": "是否持久化写入 <dataDir>/.anchors/ 内容寻址仓库"
+          },
+          "title": {
+            "type": "string",
+            "description": "可选文档展示标题"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["snapshot_id", "format", "blocks", "injection_warnings"],
+        "properties": {
+          "snapshot_id": { "type": "string" },
+          "original_snapshot_id": { "type": "string" },
+          "text_snapshot_id": { "type": "string" },
+          "evidence_id": { "type": "string" },
+          "format": { "type": "string" },
+          "page_count": { "type": "integer" },
+          "chars": { "type": "integer" },
+          "blocks": { "type": "array" },
+          "table_count": { "type": "integer" },
+          "injection_suspected": { "type": "boolean" },
+          "injection_warnings": { "type": "array" },
+          "parse_warnings": { "type": "array" },
+          "record_path": { "type": "string" },
+          "directory_entries": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": ["pdf", "html", "tex", "md", "txt"],
+        "produced_formats": ["json"]
+      }
+    },
+    {
+      "name": "locate_evidence_anchor",
+      "description": "基于已锚定快照（校验 SHA-256 字节完整性防篡改）按引文字符串、锚点标识检索精确字符偏移与页码，或按 tables 模式提取结构化表格。",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["snapshot_id"],
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "description": "由 anchor_document 返回的 snapshot_id（sha256:...）或 evidence_id（ev-...）"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["locate", "tables"],
+            "default": "locate",
+            "description": "locate：精确定位引文或锚点；tables：提取 HTML/LaTeX/Markdown 结构化表格"
+          },
+          "query": {
+            "type": "string",
+            "description": "locate 模式下待精确定位的逐字引文字符串"
+          },
+          "anchor_id": {
+            "type": "string",
+            "description": "locate 模式下按锚点标识检索（如 p.1、para.1、t.1 或章节标题）"
+          },
+          "ignore_case": {
+            "type": "boolean",
+            "default": false,
+            "description": "引文检索是否忽略大小写"
+          },
+          "max_results": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20,
+            "description": "最多返回命中条数"
+          },
+          "max_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000,
+            "default": 200,
+            "description": "tables 模式下单表最大返回行数"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["snapshot_id", "matches"],
+        "properties": {
+          "snapshot_id": { "type": "string" },
+          "evidence_id": { "type": "string" },
+          "mode": { "type": "string" },
+          "matches": { "type": "array" },
+          "tables": { "type": "array" },
+          "warnings": { "type": "array" }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": ["json"],
+        "produced_formats": ["json"]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "Apache-2.0",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-sql-ast-security-firewall",
+  "version": "1.0.0",
+  "description": "Offline multi-dialect SQL AST security firewall for table/column governance, anti-evasion inspection, strict cross-schema grant isolation, and redacted tenant audit logging.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-sql-ast-security-firewall": "./bin/cli.mjs",
+    "ssp-sql-ast-security-firewall-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

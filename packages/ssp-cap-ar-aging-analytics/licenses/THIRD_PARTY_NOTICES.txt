@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-ar-aging-analytics
+Service Name: 应收账款五档账龄分析与逾期敞口引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] ar-aging-analytics-core@0.2.18 | SPDX: Apache-2.0 | License: licenses/deps/ar-aging-analytics-core@0.2.18-LICENSE | Notice: licenses/deps/ar-aging-analytics-core@0.2.18-NOTICE | Status: GREEN_PERMISSIVE

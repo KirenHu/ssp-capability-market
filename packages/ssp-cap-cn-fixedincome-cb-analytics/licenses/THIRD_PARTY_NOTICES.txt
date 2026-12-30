@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-cn-fixedincome-cb-analytics
+Service Name: 债券与可转债 YTM/久期/条款触发定价分析引擎
+Package Own License: MIT (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] cn-fixedincome-cb-analytics-core@0.1.0 | SPDX: MIT | License: licenses/deps/cn-fixedincome-cb-analytics-core@0.1.0-LICENSE | Status: GREEN_PERMISSIVE

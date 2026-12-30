@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-cn-einvoice-expense-packer",
+  "version": "1.0.0",
+  "description": "Offline Chinese e-invoice (OFD/XML/PDF) parser, deduplication auditor, payment-slip reconciler, reimbursement CSV exporter, and A4 print-layout PDF generator.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cn-einvoice-expense-packer": "./bin/cli.mjs",
+    "ssp-cn-einvoice-expense-packer-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check --data /tmp/ssp-self-check",
+    "test": "node tests/run_tests.mjs --data /tmp/ssp-test-data"
+  }
+}

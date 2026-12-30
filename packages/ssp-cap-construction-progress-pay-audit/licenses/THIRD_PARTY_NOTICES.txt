@@ -1,0 +1,11 @@
+SSP Enterprise Capability Third-Party Notices
+Service ID: ssp-cap-construction-progress-pay-audit
+Service Name: 工程进度款申报与合同 BOQ 基线核对引擎
+Package Own License: Apache-2.0 (licenses/LICENSE)
+Total Audited Components: 1 (0 unverified)
+Compliance Status: GREEN_PERMISSIVE
+
+================================================================================
+Audited Components & Bundled / Transitive Dependencies
+================================================================================
+- [bundled] construction-progress-pay-audit-core@0.2.16 | SPDX: Apache-2.0 | License: licenses/deps/construction-progress-pay-audit-core@0.2.16-LICENSE | Status: GREEN_PERMISSIVE

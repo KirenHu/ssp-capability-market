@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0.0",
+  "service_id": "ssp-cap-strategy-walkforward-optimizer",
+  "service_name": "交易策略网格/走步参数优化与防过拟合评估引擎",
+  "version": "1.0.0",
+  "upstream_version": "0.2.0",
+  "pool": "POOL_A_DETERMINISTIC_OOTB",
+  "priority": "P2",
+  "enterprise_domain": "DETERMINISTIC_MATH_STATS_VALIDATION",
+  "state_model": "STATELESS",
+  "runtime": {
+    "stack": "node_and_python",
+    "node_min_version": "22.0.0",
+    "python_min_version": "3.10.0",
+    "linux_arches": [
+      "x86_64",
+      "aarch64"
+    ],
+    "offline_runnable": true,
+    "headless_zero_gui_office": true,
+    "vendor_node_modules": false,
+    "vendor_python_wheels": false
+  },
+  "entrypoints": {
+    "cli": "bin/cli.mjs",
+    "mcp": "bin/mcp.mjs",
+    "tests": "tests/run_tests.mjs"
+  },
+  "isolation": {
+    "data_dir_flag": "--data",
+    "data_dir_env": "SSP_DATA_DIR",
+    "path_traversal_guard": true,
+    "symlink_escape_guard": true,
+    "prompt_injection_guard": true,
+    "description": "无状态量化计算服务，所有 OHLCV 输入文件与可选优化报告输出均严格限制在 --data 沙箱目录内，强制校验 symbol 字符集阻断路径穿越。"
+  },
+  "capability": {
+    "product_summary": "纯 Python 3 标准库交易策略网格/走步（Walk-Forward）参数优化与随机入场/块重采样防过拟合显著性评估引擎，零第三方依赖，支持确定性随机种子复现。",
+    "usable_boundaries": "适用于历史 OHLCV K 线 JSON 序列（建议 >= 120 根柱）的趋势交叉与过滤策略走步评估与统计显著性检验；不接入实盘撮合或实时行情源。",
+    "known_limitations": [
+      "历史样本少于 120 根柱时将明确拒绝切分训练/测试窗口以避免虚高过拟合结论。",
+      "蒙特卡洛显著性评估依赖历史收益块重采样与随机入场对照，仅用于策略筛选，不构成投资建议。"
+    ],
+    "upstream_fixes_applied": [
+      "修复 optimize.py 在 --save 写入 opts/{symbol}-opt.json 时直接拼接未校验 symbol 导致的路径穿越漏洞及文件句柄未关闭问题，强制校验 symbol 格式并限定输出在 --data 沙箱内。",
+      "修复 optimize.py 与 significance.py 未拒绝 bool/NaN/Inf/close<=0 导致 math.log 值域异常与除零崩溃的数值缺陷。",
+      "修复 significance.py 使用脆弱 rsplit(\"/\") 导入路径及空 {} JSON 崩溃问题，并清除源码注释/帮助文案中的外部标识。"
+    ]
+  },
+  "tools": [
+    {
+      "name": "optimize_strategy_walkforward",
+      "description": "Run grid/walk-forward parameter optimization on historical OHLCV bars (JSON inside --data or inline) with in-sample / out-of-sample split and overfitting diagnostics (pure Python 3 stdlib).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "strategy"
+        ],
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "description": "Built-in strategy name (e.g. sma_cross, rsi_reversion, breakout)"
+          },
+          "bars_path": {
+            "type": "string",
+            "description": "Relative path inside --data to OHLCV bars JSON"
+          },
+          "bars": {
+            "type": "array",
+            "description": "Inline OHLCV bar array"
+          },
+          "symbol": {
+            "type": "string",
+            "default": "ASSET"
+          },
+          "folds": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 20,
+            "default": 4
+          },
+          "out_path": {
+            "type": "string",
+            "description": "Optional relative JSON report output path inside --data"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "best_params",
+          "walkforward_metrics"
+        ],
+        "properties": {
+          "best_params": {
+            "type": "object"
+          },
+          "walkforward_metrics": {
+            "type": "object"
+          },
+          "overfit_ratio": {
+            "type": "number"
+          },
+          "out_path": {
+            "type": "string"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": true,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    },
+    {
+      "name": "evaluate_strategy_significance",
+      "description": "Run permutation/bootstrap statistical significance and deflated-Sharpe anti-overfitting evaluation over strategy returns or optimization results inside --data.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "bars_path": {
+            "type": "string"
+          },
+          "bars": {
+            "type": "array"
+          },
+          "params": {
+            "type": "object"
+          },
+          "permutations": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 5000,
+            "default": 200
+          },
+          "seed": {
+            "type": "integer",
+            "default": 42
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "p_value",
+          "significant"
+        ],
+        "properties": {
+          "p_value": {
+            "type": "number"
+          },
+          "significant": {
+            "type": "boolean"
+          },
+          "observed_sharpe": {
+            "type": "number"
+          }
+        }
+      },
+      "file_io": {
+        "reads_from_data_dir": true,
+        "writes_to_data_dir": false,
+        "accepted_formats": [
+          "json"
+        ],
+        "produced_formats": [
+          "json"
+        ]
+      }
+    }
+  ],
+  "licensing": {
+    "own_spdx": "MIT",
+    "own_license_path": "licenses/LICENSE",
+    "notices_path": "licenses/THIRD_PARTY_NOTICES.txt",
+    "recursive_deps_manifest_path": "licenses/recursive_deps_manifest.json",
+    "compliance_status": "GREEN_PERMISSIVE",
+    "unverified_count": 0
+  },
+  "verification": {
+    "test_mode": "REAL_E2E_OFFLINE",
+    "linux_amd64_result_path": "test_results/linux_amd64.json",
+    "linux_arm64_result_path": "test_results/linux_arm64.json"
+  }
+}

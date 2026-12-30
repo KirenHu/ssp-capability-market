@@ -1,0 +1,19 @@
+{
+  "name": "ssp-cap-loan-apr-schedule-audit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "贷款真实年化 IRR、摊销表与银行流水核对引擎",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssp-cap-loan-apr-schedule-audit": "./bin/cli.mjs",
+    "ssp-cap-loan-apr-schedule-audit-mcp": "./bin/mcp.mjs"
+  },
+  "scripts": {
+    "self-check": "node bin/cli.mjs --self-check",
+    "test": "node tests/run_tests.mjs"
+  }
+}

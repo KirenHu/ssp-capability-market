@@ -1,0 +1,90 @@
+[
+  {
+    "service_id": "ssp-cap-codegraph-blast-radius",
+    "service_name": "多语言代码依赖图谱与变更爆炸半径影响面分析引擎",
+    "ecosystem": "bundled",
+    "pkg": "ajv",
+    "version": "8.21.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/ajv@8.21.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-codegraph-blast-radius",
+    "service_name": "多语言代码依赖图谱与变更爆炸半径影响面分析引擎",
+    "ecosystem": "bundled",
+    "pkg": "fast-deep-equal",
+    "version": "3.1.5",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/fast-deep-equal@3.1.5-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-codegraph-blast-radius",
+    "service_name": "多语言代码依赖图谱与变更爆炸半径影响面分析引擎",
+    "ecosystem": "bundled",
+    "pkg": "json-schema-traverse",
+    "version": "1.0.0",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/json-schema-traverse@1.0.0-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-codegraph-blast-radius",
+    "service_name": "多语言代码依赖图谱与变更爆炸半径影响面分析引擎",
+    "ecosystem": "bundled",
+    "pkg": "fast-uri",
+    "version": "4.2.4",
+    "spdx": "BSD-3-Clause",
+    "license_rel_path": "licenses/deps/fast-uri@4.2.4-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-codegraph-blast-radius",
+    "service_name": "多语言代码依赖图谱与变更爆炸半径影响面分析引擎",
+    "ecosystem": "bundled",
+    "pkg": "ajv-formats",
+    "version": "3.0.1",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/ajv-formats@3.0.1-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-codegraph-blast-radius",
+    "service_name": "多语言代码依赖图谱与变更爆炸半径影响面分析引擎",
+    "ecosystem": "bundled",
+    "pkg": "zod",
+    "version": "4.6.7",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/zod@4.6.7-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-codegraph-blast-radius",
+    "service_name": "多语言代码依赖图谱与变更爆炸半径影响面分析引擎",
+    "ecosystem": "bundled",
+    "pkg": "@modelcontextprotocol/sdk",
+    "version": "1.32.3",
+    "spdx": "MIT",
+    "license_rel_path": "licenses/deps/modelcontextprotocol__sdk@1.32.3-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  },
+  {
+    "service_id": "ssp-cap-codegraph-blast-radius",
+    "service_name": "多语言代码依赖图谱与变更爆炸半径影响面分析引擎",
+    "ecosystem": "bundled",
+    "pkg": "zod-to-json-schema",
+    "version": "3.25.2",
+    "spdx": "ISC",
+    "license_rel_path": "licenses/deps/zod-to-json-schema@3.25.2-LICENSE",
+    "notice_rel_path": null,
+    "status": "GREEN_PERMISSIVE"
+  }
+]
